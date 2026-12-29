@@ -38,6 +38,8 @@ import {
   SalesRecord,
 } from '../../types';
 import { getCurrencySymbol } from '../../utils/currency';
+import { inventoryAttention, saleDate, saleTotal, expectedDrawerCash } from '../../utils/dashboardMetrics';
+import { getTodayISODate } from '../../utils/dateUtils';
 import { formatPatientId, stripPatientIdPrefix } from '../../utils/patientUtils';
 
 export type ModalType =
@@ -80,19 +82,20 @@ export const UniversalDetailsModal: React.FC<UniversalDetailsModalProps> = ({
   expenses,
   selectedPatient,
 }) => {
+  const [searchTerm, setSearchTerm] = useState('');
   if (!type) return null;
 
   const currencySymbol = getCurrencySymbol(invoiceConfig?.currency);
-  const [searchTerm, setSearchTerm] = useState('');
+  const today = getTodayISODate();
+  const stockAttention = inventoryAttention(medicines, today);
 
-  // 1. Short expiry list (<= 6 months from mid-2026, e.g. <= 2026-12)
-  const expiringMeds = medicines
-    .filter(m => m.expiry && m.expiry <= '2026-12')
+  // Keep drill-down results consistent with the dashboard's stocked batch alerts.
+  const expiringMeds = [...stockAttention.expired, ...stockAttention.expiring]
     .filter(m => m.name.toLowerCase().includes(searchTerm.toLowerCase()) || (m.batch || '').toLowerCase().includes(searchTerm.toLowerCase()));
 
   // 2. OPD revisits
   const upcomingRevisits = opdVisits
-    .filter(v => v.rvdate && v.rvdate >= '2026-08-17')
+    .filter(v => v.rvdate && v.rvdate >= today)
     .filter(v => v.name.toLowerCase().includes(searchTerm.toLowerCase()) || (v.doc || '').toLowerCase().includes(searchTerm.toLowerCase()));
 
   // 3. Due list
@@ -112,6 +115,7 @@ export const UniversalDetailsModal: React.FC<UniversalDetailsModalProps> = ({
 
   // 4. Sales list
   const salesList = salesHistory
+    .filter(s => type !== 'today_sales' || saleDate(s) === today)
     .filter(s => {
       const q = searchTerm.toLowerCase();
       return (
@@ -121,25 +125,16 @@ export const UniversalDetailsModal: React.FC<UniversalDetailsModalProps> = ({
       );
     });
 
-  const totalSalesSum = salesList.reduce((sum, s) => sum + (Number(s.total || s.amt) || 0), 0);
+  const totalSalesSum = salesList.reduce((sum, s) => sum + saleTotal(s), 0);
 
-  // 5. Cash drawer calculations
-  const openingBD = dailyRegister.prevBD ?? dailyRegister.openingCash ?? 1200;
-  const grossTodaySales = dailyRegister.todaySell ?? totalSalesSum;
-  const phonePeOnline = dailyRegister.phonePe ?? dailyRegister.upiSales ?? 225;
-  const recordedExpenses = dailyRegister.expenses ?? 640;
-  const bankDeposit = dailyRegister.bankShift ?? 600;
-
-  const totalCashSales = salesHistory
-    .filter(s => s.mode === 'Cash' || s.mode.toLowerCase().includes('cash'))
-    .reduce((sum, s) => sum + (Number(s.paidAmount !== undefined ? s.paidAmount : (s.total || s.amt)) || 0), 0);
-
-  const totalUpiSales = salesHistory
-    .filter(s => s.mode === 'PhonePe' || s.mode.toLowerCase().includes('upi') || s.mode.toLowerCase().includes('online'))
-    .reduce((sum, s) => sum + (Number(s.paidAmount !== undefined ? s.paidAmount : (s.total || s.amt)) || 0), 0);
-
-  const totalExpenseSum = expenses.reduce((sum, e) => sum + (Number(e.amt) || 0), 0);
-  const netDrawerCash = Math.max(0, openingBD + grossTodaySales - phonePeOnline - recordedExpenses - bankDeposit);
+  // This register estimate is not a saved physical cash count.
+  const registerSales = salesHistory.filter(s => saleDate(s) === dailyRegister.date);
+  const openingBD = dailyRegister.prevBD ?? dailyRegister.openingCash ?? 0;
+  const phonePeOnline = dailyRegister.phonePe ?? dailyRegister.upiSales ?? 0;
+  const recordedExpenses = dailyRegister.expenses ?? dailyRegister.totalExpenses ?? 0;
+  const bankDeposit = dailyRegister.bankShift ?? 0;
+  const netDrawerCash = expectedDrawerCash(registerSales, dailyRegister) ?? 0;
+  const cashReceipts = netDrawerCash - openingBD + recordedExpenses + bankDeposit;
 
   // 6. Stock SKUs
   const filteredMeds = medicines.filter(
@@ -219,7 +214,7 @@ export const UniversalDetailsModal: React.FC<UniversalDetailsModalProps> = ({
               <div>
                 <h3 className="text-sm font-bold text-text">Daily Cash Drawer Reconciliation</h3>
                 <p className="text-[11px] text-emerald-700 dark:text-emerald-300 font-bold">
-                  Closing Cash In Drawer: {currencySymbol} {netDrawerCash.toFixed(2)}
+                  Expected Cash In Drawer: {currencySymbol} {netDrawerCash.toFixed(2)}
                 </p>
               </div>
             </div>
@@ -254,6 +249,8 @@ export const UniversalDetailsModal: React.FC<UniversalDetailsModalProps> = ({
           )}
 
           <button
+            type="button"
+            aria-label="Close details"
             onClick={onClose}
             className="p-1.5 rounded-xl bg-surface hover:bg-bg text-text-muted hover:text-text transition cursor-pointer"
           >
@@ -462,7 +459,7 @@ export const UniversalDetailsModal: React.FC<UniversalDetailsModalProps> = ({
                           </span>
                         </td>
                         <td className="p-3 font-mono font-bold text-text text-right">
-                          {currencySymbol} {Number(s.total || s.amt || 0).toFixed(2)}
+                          {currencySymbol} {saleTotal(s).toFixed(2)}
                         </td>
                       </tr>
                     ))
@@ -483,15 +480,15 @@ export const UniversalDetailsModal: React.FC<UniversalDetailsModalProps> = ({
                   </h4>
                 </div>
                 <div className="bg-success/10 p-4 rounded-2xl border border-success/20 backdrop-blur-md">
-                  <span className="text-[10px] text-success uppercase font-bold">+ Gross Sales Inflow</span>
+                  <span className="text-[10px] text-success uppercase font-bold">+ Recorded Cash Receipts</span>
                   <h4 className="text-base font-bold text-success font-mono mt-1">
-                    {currencySymbol} {grossTodaySales.toFixed(2)}
+                    {currencySymbol} {cashReceipts.toFixed(2)}
                   </h4>
                 </div>
                 <div className="bg-warning/10 p-4 rounded-2xl border border-warning/20 backdrop-blur-md">
-                  <span className="text-[10px] text-warning uppercase font-bold">- Deductions (Online+Exp+Bank)</span>
+                  <span className="text-[10px] text-warning uppercase font-bold">- Cash Expenses and Bank Transfers</span>
                   <h4 className="text-base font-bold text-warning font-mono mt-1">
-                    {currencySymbol} {(phonePeOnline + recordedExpenses + bankDeposit).toFixed(2)}
+                    {currencySymbol} {(recordedExpenses + bankDeposit).toFixed(2)}
                   </h4>
                 </div>
               </div>
@@ -499,7 +496,7 @@ export const UniversalDetailsModal: React.FC<UniversalDetailsModalProps> = ({
               <div className="p-5 bg-success/12 border border-success/30 text-text rounded-3xl shadow-xl flex justify-between items-center flex-wrap gap-4">
                 <div>
                   <span className="text-[11px] uppercase tracking-wider text-success font-bold block">
-                    Net Physical Cash Balance in Drawer
+                    Expected Drawer Cash, Before Physical Count
                   </span>
                   <h3 className="text-3xl font-extrabold font-mono text-success mt-1">
                     {currencySymbol} {netDrawerCash.toFixed(2)}
@@ -734,6 +731,8 @@ export const UniversalDetailsModal: React.FC<UniversalDetailsModalProps> = ({
         {/* Footer */}
         <div className="flex justify-end pt-3 border-t border-border">
           <button
+            type="button"
+            aria-label="Close details"
             onClick={onClose}
             className="px-4 py-2 bg-bg hover:bg-border text-text font-semibold rounded-2xl transition cursor-pointer"
           >

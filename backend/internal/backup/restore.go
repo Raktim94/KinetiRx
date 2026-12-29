@@ -1,8 +1,11 @@
 package backup
 
 import (
+	"bytes"
 	"context"
+	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"os"
 	"os/exec"
@@ -39,6 +42,9 @@ func restoreFromFile(ctx context.Context, databaseURL, srcPath string) error {
 	if out, err := exec.CommandContext(ctx, "pg_restore", "--no-owner", "--no-privileges", "--file="+script, srcPath).CombinedOutput(); err != nil {
 		return fmt.Errorf("pg_restore failed: %w: %s", err, out)
 	}
+	if err := dropNewerSettings(script); err != nil {
+		return err
+	}
 	cmd := exec.CommandContext(ctx, "psql", "--no-psqlrc", "--quiet", "--single-transaction", "--set=ON_ERROR_STOP=1",
 		"--file="+prefix, "--file="+script, "--dbname="+databaseURL)
 	cmd.Stdout = nil
@@ -48,6 +54,28 @@ func restoreFromFile(ctx context.Context, databaseURL, srcPath string) error {
 		return fmt.Errorf("restore failed and was rolled back: %w: %s", err, stderr.String())
 	}
 	return nil
+}
+
+// dropNewerSettings comments out, in place, the session setting that pg_restore
+// 17 and later writes into the script header and an older server rejects. Only
+// the header is touched, never the data.
+func dropNewerSettings(script string) error {
+	f, err := os.OpenFile(script, os.O_RDWR, 0o600)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	head := make([]byte, 4096)
+	n, err := f.ReadAt(head, 0)
+	if err != nil && !errors.Is(err, io.EOF) {
+		return err
+	}
+	if i := bytes.Index(head[:n], []byte("\nSET transaction_timeout = 0;")); i >= 0 {
+		if _, err := f.WriteAt([]byte("--"), int64(i+1)); err != nil {
+			return err
+		}
+	}
+	return f.Close()
 }
 
 // CheckDrillTarget refuses any target that could be the live database. A

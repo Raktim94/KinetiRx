@@ -8,6 +8,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"kinetirx/backend/internal/httpx"
+	"kinetirx/backend/internal/middleware"
 	"kinetirx/backend/internal/models"
 )
 
@@ -49,6 +50,10 @@ func (d *Deps) ListPatientsDue(c *gin.Context) {
 			return
 		}
 		out = append(out, p)
+	}
+	if rows.Err() != nil {
+		httpx.Internal(c, "The list could not be read completely")
+		return
 	}
 	httpx.OK(c, out)
 }
@@ -106,13 +111,13 @@ func (d *Deps) UpdatePatientDue(c *gin.Context) {
 
 	const q = `
 		UPDATE patients_due SET
-			patient_id = $2, name = $3, phone = $4, addr = $5, doc = $6, reason = $7, due = $8, last_date = $9,
+			patient_id = $2, name = $3, phone = $4, addr = $5, doc = $6, reason = $7, due = CASE WHEN $10::boolean THEN $8 ELSE due END, last_date = $9,
 			updated_at = now()
 		WHERE id = $1
 		RETURNING ` + patientDueColumns
 
 	row := d.DB.QueryRow(c.Request.Context(), q, c.Param("id"), in.PatientID, in.Name, in.Phone, in.Addr, in.Doc,
-		in.Reason, in.Due, in.LastDate)
+		in.Reason, in.Due, in.LastDate, middleware.Role(c) == "admin")
 	p, err := scanPatientDue(row)
 	if errors.Is(err, pgx.ErrNoRows) {
 		httpx.NotFound(c, "Due-khata entry not found")
@@ -128,7 +133,7 @@ func (d *Deps) UpdatePatientDue(c *gin.Context) {
 
 // DeletePatientDue handles DELETE /api/due-khata/:id.
 func (d *Deps) DeletePatientDue(c *gin.Context) {
-	tag, err := d.DB.Exec(c.Request.Context(), `DELETE FROM patients_due WHERE id = $1`, c.Param("id"))
+	tag, err := d.DB.Exec(c.Request.Context(), `DELETE FROM patients_due WHERE id = $1 AND (due <= 0 OR $2)`, c.Param("id"), middleware.Role(c) == "admin")
 	if err != nil {
 		httpx.Internal(c, "Failed to delete due-khata entry")
 		return

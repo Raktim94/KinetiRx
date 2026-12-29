@@ -47,6 +47,13 @@ export interface Medicine {
   trackStock?: boolean;
   itemType?: 'medicine' | 'lab_test';
   barcode?: string;
+  /** Exact stock in smallest units; `stock` is the same quantity in packs. */
+  stockUnits?: number;
+  recalled?: boolean;
+  recallReason?: string;
+  reorderPoint?: number;
+  reorderQty?: number;
+  updatedAt?: string;
 }
 
 export interface LabTest {
@@ -127,6 +134,75 @@ export interface SalesRecord {
   ageGender?: string;
   paidAmount?: number;
   dueAmount?: number;
+  kind?: 'sale' | 'return' | 'exchange';
+  currency?: string;
+  taxAmount?: number;
+  refundAmount?: number;
+  tenderedAmount?: number;
+  changeAmount?: number;
+  lines?: SaleLine[];
+}
+
+export interface SaleLine {
+  lineNo: number;
+  medicineId?: string;
+  name: string;
+  batch: string;
+  unitType: 'pack' | 'loose' | 'legacy';
+  qty: number;
+  returnedQty: number;
+  netTotal: number;
+  isReturn: boolean;
+}
+
+export interface CheckoutRequest {
+  idempotencyKey: string;
+  date: string;
+  customer: {
+    patientId: string;
+    name: string;
+    phone: string;
+    phoneE164: string;
+    age: string;
+    gender: string;
+    address: string;
+    doctor: string;
+  };
+  lines: Array<{ medicineId: string; unit: 'pack' | 'loose'; qty: number }>;
+  returns: Array<{ saleId: string; lineNo: number; qty: number; restock: boolean }>;
+  discountPercent: number;
+  payment: {
+    method: 'cash' | 'upi' | 'card' | 'bank' | 'other' | 'due';
+    label: string;
+    tendered?: number;
+    split?: { method: 'upi' | 'card' | 'bank' | 'other'; amount: number };
+  };
+  expectedTotal: number;
+}
+
+export interface CheckoutResult {
+  sale: SalesRecord;
+  medicines: Medicine[];
+  patient?: PatientRecord;
+}
+
+export interface DispensedLine {
+  invoiceNo: string;
+  date: string;
+  customer: string;
+  phone: string;
+  batch: string;
+  qty: number;
+  returnedQty: number;
+  unitType: string;
+}
+
+export interface RegisterSummary {
+  date: string;
+  billed: number;
+  received: Partial<Record<'cash' | 'upi' | 'card' | 'bank' | 'other', number>>;
+  expenses: number;
+  untrackedSales: number;
 }
 
 export interface ExpenseRecord {
@@ -139,6 +215,8 @@ export interface ExpenseRecord {
 
 export interface DailyRegisterState {
   date?: string;
+  /** Sent back on save; the server refuses a save based on an older copy. */
+  version?: number;
   prevBD: number;
   todaySell: number;
   phonePe: number;
@@ -265,6 +343,13 @@ export interface InvoiceConfig {
   currency?: string;
   printerType?: string;
   headerTheme?: string;
+  country?: string;
+  locale?: string;
+  timezone?: string;
+  pricesIncludeTax?: boolean;
+  taxLabel?: string;
+  expiryWarningDays?: number;
+  defaultReorderPoint?: number;
 }
 
 export interface CartItem {
@@ -293,6 +378,12 @@ export interface CartItem {
   looseUnits?: number;
   tabsPerStrip?: number;
   totalPrice?: number;
+  /** Return lines only. */
+  saleId?: string;
+  lineNo?: number;
+  restock?: boolean;
+  refund?: number;
+  maxQty?: number;
 }
 
 export interface InvoicePrintData {

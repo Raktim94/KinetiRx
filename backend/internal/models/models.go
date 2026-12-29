@@ -22,31 +22,37 @@ var AllTabTypes = []TabType{
 
 // Medicine is a pharmacy inventory item (medicine or lab test).
 type Medicine struct {
-	ID           string    `json:"id"`
-	Name         string    `json:"name"`
-	Company      string    `json:"company"`
-	Dist         string    `json:"dist"`
-	Distributor  *string   `json:"distributor,omitempty"`
-	HSN          string    `json:"hsn"`
-	Batch        string    `json:"batch"`
-	Pack         string    `json:"pack"`
-	Salt         string    `json:"salt"`
-	Generic      *string   `json:"generic,omitempty"`
-	Group        string    `json:"group"`
-	Rack         string    `json:"rack"`
-	Stock        float64   `json:"stock"`
-	Rate         float64   `json:"rate"`
-	OMRP         float64   `json:"omrp"`
-	MRP          float64   `json:"mrp"`
-	Scheme       string    `json:"scheme"`
-	GST          float64   `json:"gst"`
-	Disc         float64   `json:"disc"`
-	TabsPerStrip float64   `json:"tabsPerStrip"`
-	Expiry       string    `json:"expiry"`
-	IsLabTest    bool      `json:"isLabTest"`
-	TrackStock   bool      `json:"trackStock"`
-	ItemType     string    `json:"itemType"`
-	Barcode      *string   `json:"barcode,omitempty"`
+	ID           string  `json:"id"`
+	Name         string  `json:"name"`
+	Company      string  `json:"company"`
+	Dist         string  `json:"dist"`
+	Distributor  *string `json:"distributor,omitempty"`
+	HSN          string  `json:"hsn"`
+	Batch        string  `json:"batch"`
+	Pack         string  `json:"pack"`
+	Salt         string  `json:"salt"`
+	Generic      *string `json:"generic,omitempty"`
+	Group        string  `json:"group"`
+	Rack         string  `json:"rack"`
+	Stock        float64 `json:"stock"`
+	Rate         float64 `json:"rate"`
+	OMRP         float64 `json:"omrp"`
+	MRP          float64 `json:"mrp"`
+	Scheme       string  `json:"scheme"`
+	GST          float64 `json:"gst"`
+	Disc         float64 `json:"disc"`
+	TabsPerStrip float64 `json:"tabsPerStrip"`
+	Expiry       string  `json:"expiry"`
+	IsLabTest    bool    `json:"isLabTest"`
+	TrackStock   bool    `json:"trackStock"`
+	ItemType     string  `json:"itemType"`
+	Barcode      *string `json:"barcode,omitempty"`
+	// StockUnits is the exact quantity in smallest units; Stock is in packs.
+	StockUnits   int64     `json:"stockUnits"`
+	Recalled     bool      `json:"recalled"`
+	RecallReason string    `json:"recallReason,omitempty"`
+	ReorderPoint *float64  `json:"reorderPoint,omitempty"`
+	ReorderQty   *float64  `json:"reorderQty,omitempty"`
 	CreatedAt    time.Time `json:"createdAt"`
 	UpdatedAt    time.Time `json:"updatedAt"`
 }
@@ -99,10 +105,38 @@ type PatientDue struct {
 
 // SalesItemDetail is one line item within a SalesRecord.
 type SalesItemDetail struct {
-	Name  string  `json:"name"`
-	Qty   float64 `json:"qty"`
-	Price float64 `json:"price"`
-	Total float64 `json:"total"`
+	Name   string  `json:"name"`
+	Qty    float64 `json:"qty"`
+	Price  float64 `json:"price"`
+	Total  float64 `json:"total"`
+	HSN    string  `json:"hsn,omitempty"`
+	GST    float64 `json:"gst,omitempty"`
+	Batch  string  `json:"batch,omitempty"`
+	Expiry string  `json:"expiry,omitempty"`
+}
+
+// SaleLine is the immutable record of what one invoice line dispensed.
+type SaleLine struct {
+	ID             string  `json:"id"`
+	SaleID         string  `json:"saleId"`
+	LineNo         int     `json:"lineNo"`
+	MedicineID     string  `json:"medicineId,omitempty"`
+	Name           string  `json:"name"`
+	Batch          string  `json:"batch"`
+	Expiry         string  `json:"expiry"`
+	UnitType       string  `json:"unitType"`
+	Qty            float64 `json:"qty"`
+	Units          int64   `json:"units"`
+	UnitsPerPack   int64   `json:"unitsPerPack"`
+	UnitPrice      float64 `json:"unitPrice"`
+	NetTotal       float64 `json:"netTotal"`
+	TaxRate        float64 `json:"taxRate"`
+	TaxAmount      float64 `json:"taxAmount"`
+	HSN            string  `json:"hsn,omitempty"`
+	ReturnedQty    float64 `json:"returnedQty"`
+	ReturnOfLineID string  `json:"returnOfLineId,omitempty"`
+	Restocked      bool    `json:"restocked"`
+	IsReturn       bool    `json:"isReturn"`
 }
 
 // SalesRecord is a POS invoice / sale.
@@ -129,6 +163,13 @@ type SalesRecord struct {
 	AgeGender       *string           `json:"ageGender,omitempty"`
 	PaidAmount      *float64          `json:"paidAmount,omitempty"`
 	DueAmount       *float64          `json:"dueAmount,omitempty"`
+	Kind            string            `json:"kind"`
+	Currency        *string           `json:"currency,omitempty"`
+	TaxAmount       *float64          `json:"taxAmount,omitempty"`
+	RefundAmount    *float64          `json:"refundAmount,omitempty"`
+	TenderedAmount  *float64          `json:"tenderedAmount,omitempty"`
+	ChangeAmount    *float64          `json:"changeAmount,omitempty"`
+	Lines           []SaleLine        `json:"lines,omitempty"`
 	CreatedAt       time.Time         `json:"createdAt"`
 	UpdatedAt       time.Time         `json:"updatedAt"`
 }
@@ -147,6 +188,7 @@ type ExpenseRecord struct {
 // DailyRegister is the singleton-per-org daily cash register / closing state.
 type DailyRegister struct {
 	Date                *string        `json:"date,omitempty"`
+	Version             int            `json:"version"`
 	PrevBD              float64        `json:"prevBD"`
 	TodaySell           float64        `json:"todaySell"`
 	PhonePe             float64        `json:"phonePe"`
@@ -283,5 +325,12 @@ type InvoiceConfig struct {
 	Currency              *string   `json:"currency,omitempty"`
 	PrinterType           *string   `json:"printerType,omitempty"`
 	HeaderTheme           *string   `json:"headerTheme,omitempty"`
+	Country               string    `json:"country"`
+	Locale                string    `json:"locale"`
+	Timezone              string    `json:"timezone"`
+	PricesIncludeTax      bool      `json:"pricesIncludeTax"`
+	TaxLabel              string    `json:"taxLabel"`
+	ExpiryWarningDays     int       `json:"expiryWarningDays"`
+	DefaultReorderPoint   float64   `json:"defaultReorderPoint"`
 	UpdatedAt             time.Time `json:"updatedAt"`
 }

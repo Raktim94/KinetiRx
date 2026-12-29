@@ -42,6 +42,10 @@ func (d *Deps) ListMedicineGroups(c *gin.Context) {
 		}
 		out = append(out, g)
 	}
+	if rows.Err() != nil {
+		httpx.Internal(c, "The list could not be read completely")
+		return
+	}
 	httpx.OK(c, out)
 }
 

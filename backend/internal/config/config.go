@@ -36,6 +36,8 @@ type Config struct {
 	// validated lazily, only when an operator actually tries to save S3
 	// backup config. Set via BACKUP_ENCRYPTION_KEY (hex, `openssl rand -hex 32`).
 	BackupEncryptionKey []byte
+	// BackupDrillDatabaseURL is a scratch database that restore tests erase.
+	BackupDrillDatabaseURL string
 }
 
 // Load reads configuration from the environment and validates required values.
@@ -47,6 +49,7 @@ func Load() (*Config, error) {
 		DatabaseURL:            os.Getenv("DATABASE_URL"),
 		JWTSecret:              os.Getenv("JWT_SECRET"),
 		GeminiAPIKey:           os.Getenv("GEMINI_API_KEY"),
+		BackupDrillDatabaseURL: os.Getenv("BACKUP_DRILL_DATABASE_URL"),
 		AdminBootstrapPassword: os.Getenv("KINETIRX_ADMIN_PASSWORD"),
 		GinMode:                getEnvDefault("GIN_MODE", "release"),
 		JWTAccessTokenTTL:      12 * time.Hour,

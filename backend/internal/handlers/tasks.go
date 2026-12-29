@@ -49,6 +49,10 @@ func (d *Deps) ListTasks(c *gin.Context) {
 		}
 		out = append(out, t)
 	}
+	if rows.Err() != nil {
+		httpx.Internal(c, "The list could not be read completely")
+		return
+	}
 	httpx.OK(c, out)
 }
 

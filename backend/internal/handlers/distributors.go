@@ -51,6 +51,10 @@ func (d *Deps) ListDistributors(c *gin.Context) {
 		}
 		out = append(out, dist)
 	}
+	if rows.Err() != nil {
+		httpx.Internal(c, "The list could not be read completely")
+		return
+	}
 	httpx.OK(c, out)
 }
 

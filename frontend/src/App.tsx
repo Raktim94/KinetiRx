@@ -149,7 +149,9 @@ import { useLiveSync } from './hooks/useLiveSync';
 const salesCrud: CrudClient<SalesRecord> = {
   list: () => salesApi.list(),
   get: id => salesApi.get(id),
-  create: item => salesApi.create(item),
+  create: async () => {
+    throw new ApiError({ type: 'not_supported', title: 'Sales are recorded only through checkout.', status: 405 });
+  },
   update: async () => {
     throw new ApiError({
       type: 'not_supported',
@@ -409,6 +411,12 @@ export function App() {
         break;
       case 'dailyRegister':
         dailyRegisterApi.get().then(setDailyRegisterRaw).catch(() => {});
+        break;
+      case 'patients':
+        patientsApi.list().then(setPatientsRaw).catch(() => {});
+        break;
+      case 'expenses':
+        expensesApi.list().then(setExpensesRaw).catch(() => {});
         break;
       case 'neededMeds':
         neededMedsApi.list().then(setNeededMedsRaw).catch(() => {});
@@ -947,13 +955,16 @@ export function App() {
                 setCart={setCart}
                 invoiceConfig={invoiceConfig}
                 salesHistory={salesHistory}
-                setSalesHistory={setSalesHistory}
-                dailyRegister={dailyRegister}
-                setDailyRegister={setDailyRegister}
                 patientsDue={patientsDue}
-                setPatientsDue={setPatientsDue}
                 patients={patients}
-                setPatients={setPatients}
+                onSaleComplete={result => {
+                  setMedicinesRaw(prev => prev.map(m => result.medicines.find(x => x.id === m.id) ?? m));
+                  setSalesHistoryRaw(prev => [result.sale, ...prev.filter(x => x.id !== result.sale.id)]);
+                  const saved = result.patient;
+                  if (saved) setPatientsRaw(prev => [saved, ...prev.filter(x => x.id !== saved.id)]);
+                  dueKhataAsPatientRecordApi.list().then(setPatientsDueRaw).catch(() => {});
+                  dailyRegisterApi.get().then(setDailyRegisterRaw).catch(() => {});
+                }}
                 onPrintInvoice={data => setInvoicePrintData(data)}
                 onOpenAIFinderWithQuery={q => {
                   setAiFinderQuery(q);

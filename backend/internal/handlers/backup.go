@@ -1,8 +1,11 @@
 package handlers
 
 import (
+	"log"
+
 	"context"
 	"fmt"
+	"kinetirx/backend/internal/db"
 	"net/http"
 	"time"
 
@@ -216,6 +219,9 @@ func (d *Deps) RestoreBackup(c *gin.Context) {
 		httpx.Error(c, http.StatusInternalServerError, "restore_failed", "Restore failed: "+err.Error())
 		return
 	}
+	if !d.upgradeAfterRestore(c) {
+		return
+	}
 	httpx.OK(c, gin.H{"restored": true, "backupId": rec.ID})
 }
 
@@ -265,5 +271,60 @@ func (d *Deps) RestoreFromUpload(c *gin.Context) {
 		httpx.Error(c, http.StatusInternalServerError, "restore_failed", "Restore failed: "+err.Error())
 		return
 	}
+	if !d.upgradeAfterRestore(c) {
+		return
+	}
 	httpx.OK(c, gin.H{"restored": true})
+}
+
+// upgradeAfterRestore brings a restored database up to this version's schema.
+func (d *Deps) upgradeAfterRestore(c *gin.Context) bool {
+	d.DB.Reset() // the schema was recreated; drop cached statements
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
+	defer cancel()
+	if d.Migrations == nil {
+		return true
+	}
+	if err := db.Migrate(ctx, d.DB, d.Migrations); err != nil {
+		log.Printf("restore: upgrade failed: %v", err)
+		httpx.Error(c, http.StatusInternalServerError, "restore_upgrade_failed",
+			"The data was restored but could not be upgraded. Restart the server and check its log.")
+		return false
+	}
+	return true
+}
+
+// DrillBackup handles POST /api/backup/:id/drill: restore a backup into the
+// scratch drill database and report what was found. The live database is not
+// written apart from recording the result.
+func (d *Deps) DrillBackup(c *gin.Context) {
+	if !d.requireBackupEncryptionKey(c) {
+		return
+	}
+	if err := appbackup.CheckDrillTarget(d.DatabaseURL, d.DrillDatabaseURL); err != nil {
+		httpx.BadRequest(c, err.Error())
+		return
+	}
+	rec, err := appbackup.GetHistoryRecord(c.Request.Context(), d.DB, c.Param("id"))
+	if err != nil {
+		httpx.Internal(c, "Failed to load backup record")
+		return
+	}
+	if rec == nil {
+		httpx.NotFound(c, "Backup not found")
+		return
+	}
+	cfg, err := appbackup.GetConfig(c.Request.Context(), d.DB, d.BackupEncryptionKey)
+	if err != nil {
+		httpx.Internal(c, "Failed to load backup configuration")
+		return
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Minute)
+	defer cancel()
+	result, err := appbackup.Drill(ctx, d.DB, *cfg, d.DatabaseURL, d.DrillDatabaseURL, *rec, d.Migrations)
+	if err != nil {
+		httpx.Error(c, http.StatusUnprocessableEntity, "drill_failed", "Restore test failed: "+err.Error())
+		return
+	}
+	httpx.OK(c, gin.H{"restoreTested": true, "found": result})
 }

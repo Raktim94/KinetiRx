@@ -45,4 +45,7 @@ type Record struct {
 	Error       *string    `json:"error,omitempty"`
 	StartedAt   time.Time  `json:"startedAt"`
 	CompletedAt *time.Time `json:"completedAt,omitempty"`
+	// Set only by a restore drill; "verified" alone means checksum only.
+	RestoreTestedAt  *time.Time `json:"restoreTestedAt,omitempty"`
+	RestoreTestError *string    `json:"restoreTestError,omitempty"`
 }

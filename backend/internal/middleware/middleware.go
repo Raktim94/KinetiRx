@@ -4,6 +4,7 @@ package middleware
 
 import (
 	"log"
+	"slices"
 	"strings"
 	"time"
 
@@ -147,6 +148,23 @@ func RequirePermission(tab models.TabType) gin.HandlerFunc {
 		perms := Permissions(c)
 		for _, p := range perms {
 			if p == string(tab) {
+				c.Next()
+				return
+			}
+		}
+		httpx.Forbidden(c, "You do not have permission to access this resource")
+	}
+}
+
+// RequireAnyPermission admits an admin or an employee holding any of the tabs.
+func RequireAnyPermission(tabs ...string) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		if Role(c) == "admin" {
+			c.Next()
+			return
+		}
+		for _, p := range Permissions(c) {
+			if slices.Contains(tabs, p) {
 				c.Next()
 				return
 			}

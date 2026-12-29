@@ -77,6 +77,7 @@ func main() {
 
 	tokens := auth.NewTokenIssuer(cfg.JWTSecret, cfg.JWTAccessTokenTTL)
 	deps := handlers.NewDeps(pool, tokens, cfg.GeminiAPIKey, cfg.DatabaseURL, cfg.BackupEncryptionKey)
+	deps.Migrations, deps.DrillDatabaseURL = os.DirFS(migrationsDir), cfg.BackupDrillDatabaseURL
 	if cfg.GeminiAPIKey == "" {
 		log.Println("startup: GEMINI_API_KEY not set — /api/ocr/parse-bill and /api/ai/ask will return fallback responses")
 	}

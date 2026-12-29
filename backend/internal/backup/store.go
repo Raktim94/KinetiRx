@@ -89,7 +89,7 @@ func DeleteConfig(ctx context.Context, pool *pgxpool.Pool) error {
 // ListHistory returns backup attempts, most recent first.
 func ListHistory(ctx context.Context, pool *pgxpool.Pool, limit int) ([]Record, error) {
 	rows, err := pool.Query(ctx,
-		`SELECT id, source, status, s3_key, size_bytes, sha256, error, started_at, completed_at
+		`SELECT id, source, status, s3_key, size_bytes, sha256, error, started_at, completed_at, restore_tested_at, restore_test_error
 		 FROM backup_history ORDER BY started_at DESC LIMIT $1`, limit)
 	if err != nil {
 		return nil, fmt.Errorf("list backup history: %w", err)
@@ -99,21 +99,21 @@ func ListHistory(ctx context.Context, pool *pgxpool.Pool, limit int) ([]Record, 
 	var out []Record
 	for rows.Next() {
 		var r Record
-		if err := rows.Scan(&r.ID, &r.Source, &r.Status, &r.S3Key, &r.SizeBytes, &r.SHA256, &r.Error, &r.StartedAt, &r.CompletedAt); err != nil {
+		if err := rows.Scan(&r.ID, &r.Source, &r.Status, &r.S3Key, &r.SizeBytes, &r.SHA256, &r.Error, &r.StartedAt, &r.CompletedAt, &r.RestoreTestedAt, &r.RestoreTestError); err != nil {
 			return nil, fmt.Errorf("scan backup history row: %w", err)
 		}
 		out = append(out, r)
 	}
-	return out, nil
+	return out, rows.Err()
 }
 
 // GetHistoryRecord fetches one backup_history row by id.
 func GetHistoryRecord(ctx context.Context, pool *pgxpool.Pool, id string) (*Record, error) {
 	var r Record
 	row := pool.QueryRow(ctx,
-		`SELECT id, source, status, s3_key, size_bytes, sha256, error, started_at, completed_at
+		`SELECT id, source, status, s3_key, size_bytes, sha256, error, started_at, completed_at, restore_tested_at, restore_test_error
 		 FROM backup_history WHERE id = $1`, id)
-	if err := row.Scan(&r.ID, &r.Source, &r.Status, &r.S3Key, &r.SizeBytes, &r.SHA256, &r.Error, &r.StartedAt, &r.CompletedAt); err != nil {
+	if err := row.Scan(&r.ID, &r.Source, &r.Status, &r.S3Key, &r.SizeBytes, &r.SHA256, &r.Error, &r.StartedAt, &r.CompletedAt, &r.RestoreTestedAt, &r.RestoreTestError); err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, nil
 		}

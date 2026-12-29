@@ -30,6 +30,7 @@ type patientInput struct {
 	LastVisitDate   *string                       `json:"lastVisitDate"`
 	TotalVisits     *int                          `json:"totalVisits"`
 	PurchaseHistory []models.PurchaseHistoryEntry `json:"purchaseHistory"`
+	PhoneE164       *string                       `json:"phoneE164"`
 	BloodTests      []string                      `json:"bloodTests"`
 }
 
@@ -70,6 +71,10 @@ func (d *Deps) ListPatients(c *gin.Context) {
 			return
 		}
 		out = append(out, p)
+	}
+	if rows.Err() != nil {
+		httpx.Internal(c, "The list could not be read completely")
+		return
 	}
 	httpx.OK(c, out)
 }
@@ -147,7 +152,8 @@ func (d *Deps) UpdatePatient(c *gin.Context) {
 	const q = `
 		UPDATE patients SET
 			name = $2, phone = $3, age = $4, gender = $5, age_gender = $6, addr = $7, address = $8, doc = $9,
-			doctor = $10, reason = $11, total_due = $12, due_amount = $13, last_date = $14, last_visit_date = $15,
+			doctor = $10, reason = $11, total_due = COALESCE((SELECT due FROM patients_due WHERE patient_id = $1 OR id = $1 LIMIT 1), $12),
+			due_amount = COALESCE((SELECT due FROM patients_due WHERE patient_id = $1 OR id = $1 LIMIT 1), $13), last_date = $14, last_visit_date = $15,
 			total_visits = $16, purchase_history = $17, blood_tests = $18, updated_at = now()
 		WHERE id = $1
 		RETURNING ` + patientColumns

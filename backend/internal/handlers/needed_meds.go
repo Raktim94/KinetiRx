@@ -54,6 +54,10 @@ func (d *Deps) ListNeededMeds(c *gin.Context) {
 		}
 		out = append(out, n)
 	}
+	if rows.Err() != nil {
+		httpx.Internal(c, "The list could not be read completely")
+		return
+	}
 	httpx.OK(c, out)
 }
 

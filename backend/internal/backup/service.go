@@ -35,26 +35,6 @@ func dumpToFile(ctx context.Context, databaseURL, destPath string) error {
 	return nil
 }
 
-// restoreFromFile shells out to pg_restore. --clean --if-exists drops
-// existing objects before recreating them, so the restore is idempotent
-// against a database that already has this schema (the normal case: you're
-// restoring INTO the live app database, not an empty one).
-func restoreFromFile(ctx context.Context, databaseURL, srcPath string) error {
-	cmd := exec.CommandContext(ctx, "pg_restore",
-		"--clean",
-		"--if-exists",
-		"--no-owner",
-		"--no-privileges",
-		"--dbname="+databaseURL,
-		srcPath,
-	)
-	output, err := cmd.CombinedOutput()
-	if err != nil {
-		return fmt.Errorf("pg_restore failed: %w: %s", err, string(output))
-	}
-	return nil
-}
-
 func sha256File(path string) (string, error) {
 	f, err := os.Open(path)
 	if err != nil {
@@ -69,9 +49,8 @@ func sha256File(path string) (string, error) {
 }
 
 // Run executes one full backup: dump -> upload -> download back and
-// checksum-compare (verification — some S3-compatible servers can silently
-// truncate or corrupt an upload, and a backup nobody has confirmed is
-// restorable is not a backup) -> record the result -> enforce retention.
+// checksum-compare (transfer integrity only: "verified" does not mean the
+// backup has been restored; see Drill for that) -> record the result -> enforce retention.
 // Every step's outcome is recorded even on failure, so backup history always
 // reflects what actually happened.
 func Run(ctx context.Context, pool *pgxpool.Pool, cfg Config, databaseURL, source string) (*Record, error) {
@@ -224,47 +203,56 @@ func enforceRetention(ctx context.Context, pool *pgxpool.Pool, cfg Config) error
 	return nil
 }
 
-// RestoreFromS3 downloads the given verified backup and restores it into
-// the live database, checksum-verifying the download before touching
-// anything. Destructive — callers must gate this behind admin auth and an
-// explicit typed confirmation from the operator.
+// RestoreFromS3 downloads the given backup and restores it into the live
+// database, checksum-verifying the download before touching anything.
+// Destructive: callers must require admin auth and a typed confirmation.
 func RestoreFromS3(ctx context.Context, cfg Config, databaseURL string, rec Record) error {
+	path, cleanup, err := fetch(ctx, cfg, rec)
+	if err != nil {
+		return err
+	}
+	defer cleanup()
+	return restoreFromFile(ctx, databaseURL, path)
+}
+
+// fetch downloads a backup to a temporary file and verifies its checksum.
+func fetch(ctx context.Context, cfg Config, rec Record) (path string, cleanup func(), err error) {
 	if rec.S3Key == nil || *rec.S3Key == "" {
-		return fmt.Errorf("backup record has no stored object key")
+		return "", nil, fmt.Errorf("backup record has no stored object key")
 	}
 	tmpDir, err := os.MkdirTemp("", "kinetirx-restore-")
 	if err != nil {
-		return fmt.Errorf("create temp dir: %w", err)
+		return "", nil, fmt.Errorf("create temp dir: %w", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	cleanup = func() { os.RemoveAll(tmpDir) }
+	fail := func(e error) (string, func(), error) { cleanup(); return "", nil, e }
 
 	destPath := filepath.Join(tmpDir, "restore.dump")
 	body, err := downloadFromS3(ctx, cfg, *rec.S3Key)
 	if err != nil {
-		return err
+		return fail(err)
 	}
 	defer body.Close()
 	f, err := os.Create(destPath)
 	if err != nil {
-		return fmt.Errorf("create local file: %w", err)
+		return fail(fmt.Errorf("create local file: %w", err))
 	}
 	if _, err := io.Copy(f, body); err != nil {
 		f.Close()
-		return fmt.Errorf("download backup: %w", err)
+		return fail(fmt.Errorf("download backup: %w", err))
 	}
 	f.Close()
 
 	if rec.SHA256 != nil && *rec.SHA256 != "" {
 		checksum, err := sha256File(destPath)
 		if err != nil {
-			return fmt.Errorf("checksum downloaded backup: %w", err)
+			return fail(fmt.Errorf("checksum downloaded backup: %w", err))
 		}
 		if checksum != *rec.SHA256 {
-			return fmt.Errorf("downloaded backup failed checksum verification (expected %s, got %s) — refusing to restore", *rec.SHA256, checksum)
+			return fail(fmt.Errorf("downloaded backup failed checksum verification (expected %s, got %s); refusing to use it", *rec.SHA256, checksum))
 		}
 	}
-
-	return restoreFromFile(ctx, databaseURL, destPath)
+	return destPath, cleanup, nil
 }
 
 // RestoreFromUpload restores from a dump file streamed in by the operator

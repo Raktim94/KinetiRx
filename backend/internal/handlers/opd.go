@@ -51,6 +51,10 @@ func (d *Deps) ListOPDVisits(c *gin.Context) {
 		}
 		out = append(out, o)
 	}
+	if rows.Err() != nil {
+		httpx.Internal(c, "The list could not be read completely")
+		return
+	}
 	httpx.OK(c, out)
 }
 

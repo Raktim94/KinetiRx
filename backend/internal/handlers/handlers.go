@@ -4,6 +4,7 @@
 package handlers
 
 import (
+	"io/fs"
 	"net/http"
 	"time"
 
@@ -29,6 +30,9 @@ type Deps struct {
 	// deployments never touch this feature.
 	DatabaseURL         string
 	BackupEncryptionKey []byte
+	// Migrations upgrades a restored (possibly older) database.
+	Migrations       fs.FS
+	DrillDatabaseURL string
 }
 
 // NewDeps builds a Deps with a sane default HTTP client (bounded timeout —

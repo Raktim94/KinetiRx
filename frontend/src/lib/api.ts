@@ -5,6 +5,10 @@
 // calls, real JWT auth, and the error envelope documented in API.md.
 
 import {
+  CheckoutRequest,
+  CheckoutResult,
+  DispensedLine,
+  RegisterSummary,
   DailyRegister,
   Distributor,
   Employee,
@@ -295,8 +299,6 @@ export const salesApi = {
     return request<SalesRecord[]>(`/api/sales${suffix}`);
   },
   get: (id: string) => request<SalesRecord>(`/api/sales/${encodeURIComponent(id)}`),
-  create: (item: SalesRecord) =>
-    request<SalesRecord>('/api/sales', { method: 'POST', body: JSON.stringify(item) }),
 };
 
 // Employees: the frontend `Employee` type carries a plaintext `pass` field
@@ -337,9 +339,10 @@ export const employeesApi: CrudClient<Employee> = {
 
 // Singleton-per-org resources (one row, GET / PUT-upsert only).
 export const dailyRegisterApi = {
-  get: () => request<DailyRegister>('/api/daily-register'),
-  put: (value: DailyRegister) =>
-    request<DailyRegister>('/api/daily-register', { method: 'PUT', body: JSON.stringify(value) }),
+  get: (date?: string) => request<DailyRegister>(`/api/daily-register${date ? `?date=${encodeURIComponent(date)}` : ''}`),
+  put: (register: DailyRegister) =>
+    request<DailyRegister>('/api/daily-register', { method: 'PUT', body: JSON.stringify(register) }),
+  summary: (date: string) => request<RegisterSummary>(`/api/daily-register/summary?date=${encodeURIComponent(date)}`),
 };
 
 export const invoiceConfigApi = {
@@ -633,4 +636,33 @@ export const aiProviderApi = {
   saveConfig: (input: AIProviderConfigInput) =>
     request<AIProviderConfigStatus>('/api/ai-config', { method: 'POST', body: JSON.stringify(input) }),
   deleteConfig: () => request<void>('/api/ai-config', { method: 'DELETE' }),
+};
+
+// ---------------------------------------------------------------------------
+// Server-authoritative operations (see backend/API.md)
+// ---------------------------------------------------------------------------
+
+const post = <T>(path: string, body?: unknown) =>
+  request<T>(path, { method: 'POST', body: body === undefined ? undefined : JSON.stringify(body) });
+
+export const checkoutApi = {
+  submit: (body: CheckoutRequest) => post<CheckoutResult>('/api/checkout', body),
+  lookupInvoice: (invoice: string) => request<SalesRecord[]>(`/api/sales-lookup?invoice=${encodeURIComponent(invoice)}`),
+};
+
+export const dueApi = {
+  collect: (id: string, body: { idempotencyKey: string; amount: number; method: string; label: string; date: string }) =>
+    post<{ accountId: string; collected: number; balance: number }>(`/api/due-khata/${encodeURIComponent(id)}/collect`, body),
+};
+
+export const purchaseOrderApi = {
+  create: (body: { idempotencyKey: string; date: string; dist: string; orderIds: string[] }) =>
+    post<{ id: string; number: string }>('/api/purchase-orders', body),
+  confirm: (id: string) => post<{ id: string; number: string }>(`/api/purchase-orders/${encodeURIComponent(id)}/confirm`),
+};
+
+export const recallApi = {
+  set: (id: string, recalled: boolean, reason: string) =>
+    post<Medicine>(`/api/medicines/${encodeURIComponent(id)}/recall`, { recalled, reason }),
+  dispensed: (id: string) => request<DispensedLine[]>(`/api/medicines/${encodeURIComponent(id)}/dispensed`),
 };

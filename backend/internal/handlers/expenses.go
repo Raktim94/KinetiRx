@@ -47,6 +47,10 @@ func (d *Deps) ListExpenses(c *gin.Context) {
 		}
 		out = append(out, e)
 	}
+	if rows.Err() != nil {
+		httpx.Internal(c, "The list could not be read completely")
+		return
+	}
 	httpx.OK(c, out)
 }
 
@@ -84,6 +88,7 @@ func (d *Deps) CreateExpense(c *gin.Context) {
 		httpx.Conflict(c, "Failed to create expense (id may already exist): "+err.Error())
 		return
 	}
+	d.Events.Publish("expenses")
 	httpx.Created(c, e)
 }
 
@@ -106,6 +111,7 @@ func (d *Deps) UpdateExpense(c *gin.Context) {
 		httpx.Internal(c, "Failed to update expense")
 		return
 	}
+	d.Events.Publish("expenses")
 	httpx.OK(c, e)
 }
 
@@ -120,5 +126,6 @@ func (d *Deps) DeleteExpense(c *gin.Context) {
 		httpx.NotFound(c, "Expense not found")
 		return
 	}
+	d.Events.Publish("expenses")
 	httpx.NoContent(c)
 }

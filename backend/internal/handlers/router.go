@@ -43,13 +43,17 @@ func RegisterRoutes(r *gin.Engine, d *Deps) {
 
 		// Medicines / inventory
 		inv := authed.Group("/medicines")
-		inv.Use(middleware.RequirePermission(models.TabType("inventory")))
 		{
-			inv.GET("", d.ListMedicines)
-			inv.GET("/:id", d.GetMedicine)
-			inv.POST("", d.CreateMedicine)
-			inv.PUT("/:id", d.UpdateMedicine)
-			inv.DELETE("/:id", d.DeleteMedicine)
+			// Tills need the stock list to sell; only inventory staff may change it.
+			read := middleware.RequireAnyPermission("inventory", "pos", "inward-ocr", "medicine-orders", "dashboard")
+			write := middleware.RequireAnyPermission("inventory", "inward-ocr")
+			inv.GET("", read, d.ListMedicines)
+			inv.GET("/:id", read, d.GetMedicine)
+			inv.POST("", write, d.CreateMedicine)
+			inv.PUT("/:id", write, d.UpdateMedicine)
+			inv.DELETE("/:id", write, d.DeleteMedicine)
+			inv.POST("/:id/recall", middleware.RequirePermission(models.TabType("inventory")), d.SetRecall)
+			inv.GET("/:id/dispensed", middleware.RequirePermission(models.TabType("inventory")), d.DispensedFrom)
 		}
 
 		// Medicine groups (managed picklist for medicines.group)
@@ -84,6 +88,8 @@ func RegisterRoutes(r *gin.Engine, d *Deps) {
 			due.POST("", d.CreatePatientDue)
 			due.PUT("/:id", d.UpdatePatientDue)
 			due.DELETE("/:id", d.DeletePatientDue)
+			due.POST("/:id/collect", d.CollectDue)
+			due.GET("/:id/payments", d.DuePayments)
 		}
 
 		// Sales (POS invoices) — append-mostly: list/get/create only
@@ -92,6 +98,17 @@ func RegisterRoutes(r *gin.Engine, d *Deps) {
 			sales.GET("", middleware.RequirePermission(models.TabType("daily-sales")), d.ListSales)
 			sales.GET("/:id", middleware.RequirePermission(models.TabType("daily-sales")), d.GetSale)
 			sales.POST("", middleware.RequirePermission(models.TabType("pos")), d.CreateSale)
+		}
+
+		authed.POST("/checkout", middleware.RequirePermission(models.TabType("pos")), d.Checkout)
+		authed.GET("/sales-lookup", middleware.RequirePermission(models.TabType("pos")), d.LookupSale)
+
+		// Purchase orders: numbers are allocated by the server.
+		po := authed.Group("/purchase-orders")
+		po.Use(middleware.RequirePermission(models.TabType("medicine-orders")))
+		{
+			po.POST("", d.CreatePurchaseOrder)
+			po.POST("/:id/confirm", d.ConfirmPurchaseOrder)
 		}
 
 		// Expenses
@@ -172,10 +189,12 @@ func RegisterRoutes(r *gin.Engine, d *Deps) {
 
 		// Daily register (cash closing) — singleton GET/PUT
 		reg := authed.Group("/daily-register")
-		reg.Use(middleware.RequirePermission(models.TabType("daily-calc")))
+		// "daily-calc" is the historical permission name; the screen is "daily-sales".
+		reg.Use(middleware.RequireAnyPermission("daily-calc", "daily-sales"))
 		{
 			reg.GET("", d.GetDailyRegister)
 			reg.PUT("", d.PutDailyRegister)
+			reg.GET("/summary", d.RegisterSummary)
 		}
 
 		// Invoice config — singleton GET/PUT
@@ -223,6 +242,7 @@ func RegisterRoutes(r *gin.Engine, d *Deps) {
 			bk.GET("", d.ListBackups)
 			bk.POST("", d.TriggerBackup)
 			bk.POST("/:id/restore", d.RestoreBackup)
+			bk.POST("/:id/drill", d.DrillBackup)
 			bk.GET("/download", d.DownloadLocalBackup)
 			bk.POST("/restore-upload", d.RestoreFromUpload)
 		}

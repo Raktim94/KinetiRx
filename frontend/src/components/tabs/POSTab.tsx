@@ -1,16 +1,11 @@
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import {
-  AlertCircle,
   Barcode as BarcodeIcon,
   CheckCircle2,
-  CreditCard,
-  DollarSign,
-  FileText,
   MessageCircle,
   Minus,
   PackagePlus,
   Percent,
-  Phone,
   Plus,
   Printer,
   RotateCcw,
@@ -18,16 +13,15 @@ import {
   Search,
   Send,
   Sparkles,
-  Stethoscope,
   Trash2,
   Undo2,
   UserCheck,
-  Wallet,
   Zap,
 } from 'lucide-react';
 import {
   CartItem,
-  DailyRegister,
+  CheckoutRequest,
+  CheckoutResult,
   InvoiceConfig,
   InvoicePrintData,
   LabTest,
@@ -37,13 +31,47 @@ import {
 } from '../../types';
 import { initialLabTests } from '../../data/initialData';
 import { loadDoctors } from '../../data/doctors';
-import { formatWhatsAppPhone } from '../../utils/exportCsv';
 import { getTodayISODate } from '../../utils/dateUtils';
 import { useBarcodeScanner } from '../../hooks/useBarcodeScanner';
 import { CameraScannerModal } from '../modals/CameraScannerModal';
 import { BarcodeModal } from '../modals/BarcodeModal';
 import { getCurrencySymbol } from '../../utils/currency';
-import { formatPatientId, getNextSequentialPatientId, reserveNextPatientId, stripPatientIdPrefix } from '../../utils/patientUtils';
+import { formatPatientId, stripPatientIdPrefix } from '../../utils/patientUtils';
+import { ApiError, checkoutApi } from '../../lib/api';
+import { formatAmount } from '../../utils/region';
+import { samePhone, toE164, whatsappNumber } from '../../utils/phone';
+import { billTotals, expiryState, lineGross, settle } from '../../utils/checkout';
+import { randomId } from '../../utils/random';
+import { ReturnItemsModal } from '../modals/ReturnItemsModal';
+
+// A request whose outcome is unknown survives a reload, so it can be resent
+// unchanged instead of being rung up a second time.
+const PENDING_KEY = 'kx_pending_checkout';
+const loadPending = (): CheckoutRequest | null => {
+  try {
+    return JSON.parse(sessionStorage.getItem(PENDING_KEY) || 'null');
+  } catch {
+    return null;
+  }
+};
+
+const toPrintData = (sale: SalesRecord): InvoicePrintData => ({
+  invNo: sale.invoiceNo || '',
+  date: sale.date,
+  patientId: sale.patientId || '',
+  patientName: sale.cust || '',
+  phone: sale.phone || '',
+  ageGender: sale.ageGender || '',
+  address: sale.address || '',
+  doctor: sale.doctor || '',
+  items: sale.itemsDetail || [],
+  subtotal: sale.subtotal ?? 0,
+  discountPercent: sale.discountPercent ?? 0,
+  grandTotal: sale.total ?? 0,
+  paidAmount: sale.paidAmount ?? 0,
+  dueAmount: sale.dueAmount ?? 0,
+  paymentMode: sale.mode,
+});
 
 export interface POSTabProps {
   medicines: Medicine[];
@@ -52,14 +80,10 @@ export interface POSTabProps {
   cart: CartItem[];
   setCart: React.Dispatch<React.SetStateAction<CartItem[]>>;
   invoiceConfig: InvoiceConfig;
-  salesHistory?: SalesRecord[];
-  setSalesHistory?: React.Dispatch<React.SetStateAction<SalesRecord[]>>;
-  dailyRegister?: DailyRegister;
-  setDailyRegister?: React.Dispatch<React.SetStateAction<DailyRegister>>;
   patientsDue?: PatientRecord[];
-  setPatientsDue?: React.Dispatch<React.SetStateAction<PatientRecord[]>>;
   patients?: PatientRecord[];
-  setPatients?: React.Dispatch<React.SetStateAction<PatientRecord[]>>;
+  /** Called with the server's record once a sale is durably saved. */
+  onSaleComplete: (result: CheckoutResult) => void;
   onPrintInvoice: (data: InvoicePrintData) => void;
   onOpenAIFinder?: (prefillQuery?: string) => void;
   onOpenAIFinderWithQuery?: (prefillQuery?: string) => void;
@@ -73,14 +97,9 @@ export const POSTab: React.FC<POSTabProps> = ({
   cart,
   setCart,
   invoiceConfig,
-  salesHistory = [],
-  setSalesHistory,
-  dailyRegister,
-  setDailyRegister,
   patientsDue = [],
-  setPatientsDue,
   patients = [],
-  setPatients,
+  onSaleComplete,
   onPrintInvoice,
   onOpenAIFinder,
   onOpenAIFinderWithQuery,
@@ -92,10 +111,10 @@ export const POSTab: React.FC<POSTabProps> = ({
 
   // Patient Form States
   const [phone, setPhone] = useState('');
-  const [patientId, setPatientId] = useState(() => getNextSequentialPatientId([...patients, ...patientsDue]));
+  const [patientId, setPatientId] = useState('');
   const [patientName, setPatientName] = useState('');
   const [age, setAge] = useState('');
-  const [gender, setGender] = useState('Male');
+  const [gender, setGender] = useState('');
   const [address, setAddress] = useState('');
   const [docSelect, setDocSelect] = useState('Self Prescribed / OTC');
   const [customDoc, setCustomDoc] = useState('');
@@ -109,69 +128,42 @@ export const POSTab: React.FC<POSTabProps> = ({
   const [doctorGroupFilter, setDoctorGroupFilter] = useState('all');
 
   // Payment states
-  const [payMode, setPayMode] = useState<string>('Cash');
-  const [customPayMode, setCustomPayMode] = useState('');
-  const [paidAmt, setPaidAmt] = useState<number | ''>('');
-  const [lastGeneratedInvoice, setLastGeneratedInvoice] = useState<InvoicePrintData | null>(null);
-  const [checkoutSuccessMsg, setCheckoutSuccessMsg] = useState<string | null>(null);
+  const [method, setMethod] = useState<CheckoutRequest['payment']['method']>('cash');
+  const [otherLabel, setOtherLabel] = useState('');
+  const [received, setReceived] = useState<number | ''>('');
+  const [splitAmount, setSplitAmount] = useState<number | ''>('');
+  const [splitMethod, setSplitMethod] = useState<'upi' | 'card' | 'bank' | 'other'>('upi');
+  const [lastSale, setLastSale] = useState<SalesRecord | null>(null);
+  const [pending, setPending] = useState<CheckoutRequest | null>(loadPending);
+  const [saving, setSaving] = useState(false);
+  const [checkoutError, setCheckoutError] = useState('');
+  const [cartNotice, setCartNotice] = useState('');
+  const [showReturns, setShowReturns] = useState(false);
 
-  // Local-only fallback for the instant initial suggestion and for when the
-  // server reservation below fails (e.g. offline). Shared with every other
-  // patient-creating modal (AddOPDModal etc.) via utils/patientUtils so the
-  // guess is always a plain raw number ("148", never "P/148" baked into the
-  // stored id) and always accounts for patients registered anywhere in the
-  // app — POS previously scanned only patientsDue for ids already carrying
-  // a literal "P/" prefix, so it could suggest a number lower than one
-  // already issued by the OPD modal (which never used that prefix).
-  const allKnownPatients = [...patients, ...patientsDue];
+  const today = getTodayISODate();
+  const warnDays = invoiceConfig.expiryWarningDays ?? 90;
+  const locked = saving || pending !== null;
 
-  // Tracks the last value we auto-filled, so we can tell whether the field
-  // still holds our own guess (vs. one matched from an existing patient, or
-  // typed by hand) when a bill is actually finalized.
-  const autoFilledPatientIdRef = useRef(patientId);
-
-  // Refreshes the locally-guessed "next" Patient ID shown before a bill is
-  // finalized. Deliberately does NOT touch the server: patient_id_seq only
-  // gets consumed once, in reserveConfirmedPatientId below, right before a
-  // genuinely new patient is actually saved. Calling nextval() here instead
-  // (the old behavior) burned a real sequence number on every mount/reload
-  // and every "+ New Bill" click even when no patient was ever created,
-  // which is why the suggested ID kept jumping around and never matched a
-  // real saved patient.
-  const refreshLocalPatientIdGuess = () => {
-    const guess = getNextSequentialPatientId(allKnownPatients);
-    setPatientId(guess);
-    autoFilledPatientIdRef.current = guess;
+  const fillPatient = (matched: PatientRecord) => {
+    setPatientName(matched.name || '');
+    if (matched.addr || matched.address) setAddress(matched.addr || matched.address || '');
+    if (matched.age) setAge(String(matched.age));
+    if (matched.gender) setGender(matched.gender);
+    if (matched.doc || matched.doctor) setDocSelect(matched.doc || matched.doctor || 'Self Prescribed / OTC');
   };
 
-  // Atomically reserves the real next number from patient_id_seq so two POS
-  // terminals can never save the same ID. Only called from
-  // handleGenerateBill, and only when the field is still on our own
-  // unconfirmed guess for a patient that doesn't already exist.
-  const reserveConfirmedPatientId = async (): Promise<string> => {
-    return reserveNextPatientId(allKnownPatients);
-  };
-
-  // Auto match patient by phone
+  // Auto match patient by phone: the whole number, and only if it is unambiguous.
   const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value;
     setPhone(val);
-    const cleaned = val.replace(/[^0-9]/g, '');
-
-    if (cleaned.length >= 7) {
-      const matched =
-        patientsDue.find(p => p.phone && p.phone.replace(/[^0-9]/g, '') === cleaned) ||
-        patients.find(p => p.phone && p.phone.replace(/[^0-9]/g, '') === cleaned);
-
-      if (matched) {
-        setPatientId(matched.id || getNextSequentialPatientId(allKnownPatients));
-        setPatientName(matched.name || '');
-        if (matched.addr || matched.address) setAddress(matched.addr || matched.address || '');
-        if (matched.age) setAge(String(matched.age));
-        if (matched.gender) setGender(matched.gender);
-        if (matched.doc || matched.doctor) setDocSelect(matched.doc || matched.doctor || 'Self Prescribed / OTC');
-      }
-    }
+    if (val.replace(/\D/g, '').length < 7) return;
+    const matches = new Map(
+      [...patientsDue, ...patients].filter(p => p.phone && samePhone(p.phone, val)).map(p => [p.id, p])
+    );
+    if (matches.size !== 1) return;
+    const [matched] = matches.values();
+    setPatientId(matched.id);
+    fillPatient(matched);
   };
 
   // Auto match patient by Patient ID
@@ -186,109 +178,75 @@ export const POSTab: React.FC<POSTabProps> = ({
         patients.find(p => stripPatientIdPrefix(p.id).toLowerCase() === target);
 
       if (matched) {
-        setPatientName(matched.name || '');
         if (matched.phone) setPhone(matched.phone);
-        if (matched.addr || matched.address) setAddress(matched.addr || matched.address || '');
-        if (matched.age) setAge(String(matched.age));
-        if (matched.gender) setGender(matched.gender);
-        if (matched.doc || matched.doctor) setDocSelect(matched.doc || matched.doctor || 'Self Prescribed / OTC');
+        fillPatient(matched);
       }
     }
   };
 
-  // Shared by the manual "+ New Bill" button and by handleGenerateBill once
-  // a bill has actually been finalized — clears the cart and patient form
-  // and puts a fresh local ID guess in place, without touching whatever
-  // invoice/success-message state the caller wants to keep around.
   const resetBillingFields = () => {
     setCart([]);
+    setPatientId('');
     setPhone('');
     setPatientName('');
     setAge('');
+    setGender('');
     setAddress('');
     setDocSelect('Self Prescribed / OTC');
     setCustomDoc('');
-    setPayMode('Cash');
-    setCustomPayMode('');
-    setPaidAmt('');
+    setMethod('cash');
+    setOtherLabel('');
+    setReceived('');
+    setSplitAmount('');
     setDiscountPercent(0);
-    refreshLocalPatientIdGuess();
+    setCartNotice('');
   };
 
   const handleStartNewBill = () => {
+    if (locked) return;
     resetBillingFields();
-    setLastGeneratedInvoice(null);
-    setCheckoutSuccessMsg(null);
+    setLastSale(null);
+    setCheckoutError('');
   };
 
-  // Robust Add Item to cart
-  const handleAddToCart = (
-    item: Medicine | LabTest,
-    unitType: 'strip' | 'loose' | 'return',
-    customQty?: number
-  ) => {
-    const isLoose = unitType === 'loose';
-    const isReturn = unitType === 'return';
-    const tabs = 'tabsPerStrip' in item ? Number(item.tabsPerStrip) || 10 : 1;
-    const baseMrp = Number(item.mrp) || 0;
-
-    let unitPrice = baseMrp;
-    let displayName = item.name;
-
-    if (isLoose) {
-      unitPrice = tabs > 0 ? Number((baseMrp / tabs).toFixed(2)) : baseMrp;
-      displayName = `${item.name} (Loose × ${customQty || 1})`;
-    } else if (isReturn) {
-      unitPrice = -Math.abs(baseMrp);
-      displayName = `[RETURN] ${item.name}`;
+  const handleAddToCart = (item: Medicine | LabTest, unitType: 'strip' | 'loose', qty = 1) => {
+    if (locked) return;
+    const med = item as Medicine;
+    if (med.recalled) {
+      setCartNotice(`${item.name} is recalled and cannot be sold.`);
+      return;
     }
-
-    const qty = customQty !== undefined ? customQty : 1;
-
-    // Check if matching item already exists in cart with same unitType
-    const existingIndex = cart.findIndex(
-      c => (c.itemId === item.id || c.medicineId === item.id) && c.unitType === (isLoose ? 'loose' : isReturn ? 'return' : 'strip')
-    );
-
-    if (existingIndex >= 0 && !isLoose) {
-      setCart(prev =>
-        prev.map((c, idx) => {
-          if (idx === existingIndex) {
-            const nextQty = (c.qty || 1) + qty;
-            return {
-              ...c,
-              qty: nextQty,
-              quantity: nextQty,
-              totalPrice: Number((nextQty * c.price).toFixed(2)),
-            };
-          }
-          return c;
-        })
-      );
-    } else {
-      const newItem: CartItem = {
-        cartId: `${item.id}-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
-        id: item.id,
-        itemId: item.id,
-        medicineId: item.id,
-        name: displayName,
-        batch: 'batch' in item ? item.batch : 'LAB-01',
-        expiry: 'expiry' in item ? item.expiry : '2027-12',
-        qty: isReturn ? -Math.abs(qty) : qty,
-        quantity: isReturn ? -Math.abs(qty) : qty,
-        unitType: isLoose ? 'loose' : isReturn ? 'return' : 'strip',
-        price: unitPrice,
-        unitPrice: unitPrice,
-        mrp: baseMrp,
-        tabsPerStrip: tabs,
-        rack: item.rack,
-        gst: 'gst' in item ? Number(item.gst) || 0 : 0,
-        hsn: 'hsn' in item ? item.hsn : undefined,
-        totalPrice: Number((qty * unitPrice).toFixed(2)),
-      };
-
-      setCart(prev => [...prev, newItem]);
+    if (!med.isLabTest && expiryState(med.expiry, today, warnDays) === 'expired') {
+      setCartNotice(`${item.name} (batch ${med.batch}) expired ${med.expiry} and cannot be sold.`);
+      return;
     }
+    setCartNotice('');
+    const tabs = Math.max(1, Math.round(Number(item.tabsPerStrip) || 1));
+    const mrp = Number(item.mrp) || 0;
+    const price = unitType === 'loose' ? mrp / tabs : mrp;
+
+    setCart(prev => {
+      const existing = prev.find(c => c.itemId === item.id && c.unitType === unitType);
+      if (existing) return prev.map(c => (c === existing ? { ...c, qty: c.qty + qty } : c));
+      return [
+        ...prev,
+        {
+          cartId: randomId(),
+          itemId: item.id,
+          medicineId: item.id,
+          name: unitType === 'loose' ? `${item.name} (loose)` : item.name,
+          batch: med.batch,
+          expiry: med.expiry,
+          qty,
+          unitType,
+          price,
+          mrp,
+          tabsPerStrip: tabs,
+          rack: item.rack,
+          gst: Number(med.gst) || 0,
+        },
+      ];
+    });
   };
 
   // Barcode scan (hardware USB scanner + camera) → find matching medicine/lab test and add to cart
@@ -326,25 +284,23 @@ export const POSTab: React.FC<POSTabProps> = ({
 
   // Quantity modification handlers
   const handleUpdateQty = (cartId: string, newQty: number) => {
+    if (locked) return;
     if (newQty <= 0) {
       handleRemoveItem(cartId);
       return;
     }
     setCart(prev =>
-      prev.map(c =>
-        c.cartId === cartId
-          ? {
-              ...c,
-              qty: newQty,
-              quantity: newQty,
-              totalPrice: Number((newQty * c.price).toFixed(2)),
-            }
-          : c
-      )
+      prev.map(c => {
+        if (c.cartId !== cartId) return c;
+        if (c.unitType !== 'return') return { ...c, qty: newQty };
+        const qty = Math.min(newQty, c.maxQty ?? newQty);
+        return { ...c, qty, refund: (c.price || 0) * qty };
+      })
     );
   };
 
   const handleRemoveItem = (cartId: string) => {
+    if (locked) return;
     setCart(prev => prev.filter(c => c.cartId !== cartId));
   };
 
@@ -359,339 +315,101 @@ export const POSTab: React.FC<POSTabProps> = ({
     }
   };
 
-  // 100% Robust Cart & Totals Calculations
-  const subtotal = cart.reduce((sum, item) => {
-    const itemPrice = Number(item.price ?? item.mrp ?? 0);
-    const itemQty = Number(item.qty ?? item.quantity ?? 1);
-    return sum + (itemPrice * itemQty);
-  }, 0);
-
   const safeDiscountPercent = Math.min(100, Math.max(0, Number(discountPercent) || 0));
-  const discountAmount = Number(((subtotal * safeDiscountPercent) / 100).toFixed(2));
-  const grandTotal = Math.max(0, Number((subtotal - discountAmount).toFixed(2)));
+  const totals = billTotals(cart, safeDiscountPercent, invoiceConfig.pricesIncludeTax ?? true);
+  const split = splitAmount === '' ? 0 : Math.max(0, splitAmount);
+  const tender = settle(totals.total, method, received, method === 'due' ? 0 : split);
+  const refundOwed = totals.total < 0;
 
-  // Effective Paid & Due calculation
-  const effectivePaid =
-    paidAmt === ''
-      ? payMode === 'Due'
-        ? 0
-        : grandTotal
-      : typeof paidAmt === 'number'
-      ? Math.max(0, paidAmt)
-      : 0;
-
-  const effectiveDue = Math.max(0, Number((grandTotal - effectivePaid).toFixed(2)));
-
-  const handlePayModeChange = (mode: string) => {
-    setPayMode(mode);
-    if (mode === 'Cash' || mode === 'PhonePe' || mode === 'Card') {
-      setPaidAmt(grandTotal);
-    } else if (mode === 'Due') {
-      setPaidAmt(0);
-    } else if (mode === 'Partial' || mode === 'PartialOnline') {
-      setPaidAmt(Number((grandTotal / 2).toFixed(2)));
+  const send = async (request: CheckoutRequest) => {
+    setSaving(true);
+    setCheckoutError('');
+    sessionStorage.setItem(PENDING_KEY, JSON.stringify(request));
+    try {
+      const result = await checkoutApi.submit(request);
+      sessionStorage.removeItem(PENDING_KEY);
+      setPending(null);
+      setLastSale(result.sale);
+      resetBillingFields();
+      onSaleComplete(result);
+      onPrintInvoice(toPrintData(result.sale));
+    } catch (err) {
+      // Status 0 or 5xx: the server may or may not have saved it.
+      const unknown = !(err instanceof ApiError) || err.status === 0 || err.status >= 500;
+      if (unknown) {
+        setPending(request);
+        setCheckoutError('Not confirmed by the server. Retry: it cannot charge or deduct twice.');
+      } else {
+        sessionStorage.removeItem(PENDING_KEY);
+        setPending(null);
+        setCheckoutError(err.describe());
+      }
+    } finally {
+      setSaving(false);
     }
   };
 
-  // GENERATE BILL & PRINT PDF
-  const handleGenerateBill = async () => {
-    if (cart.length === 0) {
-      alert('Your cart is empty. Please add medicines or lab tests before generating a bill.');
-      return;
+  const handleGenerateBill = () => {
+    if (saving) return;
+    if (pending) return void send(pending);
+    if (cart.length === 0) return setCheckoutError('Add at least one item to the bill.');
+    if (tender.error) return setCheckoutError(tender.error);
+    if (tender.due > 0 && !patientName.trim() && !patientId.trim()) {
+      return setCheckoutError('Enter the customer name to put money on credit.');
     }
-
-    // The field is still on our own auto-guess (never edited, never matched
-    // to an existing patient by phone/ID lookup) and doesn't already belong
-    // to a known patient — reserve the real, collision-safe ID now, right
-    // before it's actually persisted.
-    let confirmedPatientId = stripPatientIdPrefix(patientId);
-    const isUnconfirmedGuess = patientId === autoFilledPatientIdRef.current;
-    const target = confirmedPatientId.toLowerCase();
-    const alreadyKnownPatient =
-      patients.some(p => stripPatientIdPrefix(p.id).toLowerCase() === target) ||
-      patientsDue.some(p => stripPatientIdPrefix(p.id).toLowerCase() === target);
-    if (isUnconfirmedGuess && !alreadyKnownPatient) {
-      confirmedPatientId = await reserveConfirmedPatientId();
-      setPatientId(confirmedPatientId);
-      autoFilledPatientIdRef.current = confirmedPatientId;
-    }
-    const patientIdForBill = confirmedPatientId;
-
-    const finalDocName = docSelect === 'CUSTOM' ? customDoc.trim() || 'Other Doctor' : docSelect;
-    const finalPayMode = payMode === 'CUSTOM' ? customPayMode.trim() || 'Other' : payMode;
-    const dateStr = getTodayISODate();
-    const invNumber = `INV-${dateStr.replace(/-/g, '').slice(2)}-${String(Math.floor(100 + Math.random() * 900))}`;
-
-    const formattedAgeGender = `${age ? age + ' Yrs' : '--'} / ${gender}`;
-
-    // Itemized invoice lines
-    const invoiceItems = cart.map(c => {
-      const p = Number(c.price ?? c.mrp ?? 0);
-      const q = Number(c.qty ?? c.quantity ?? 1);
-      return {
-        name: c.name,
-        qty: q,
-        price: p,
-        total: Number((p * q).toFixed(2)),
-        hsn: c.hsn,
-        gst: c.gst,
-      };
-    });
-
-    const invoiceData: InvoicePrintData = {
-      invNo: invNumber,
-      date: dateStr,
-      patientId: patientIdForBill || '1',
-      patientName: patientName.trim() || 'Counter Customer',
-      phone: phone.trim() || 'N/A',
-      ageGender: formattedAgeGender,
-      address: address.trim() || 'Local Counter',
-      doctor: finalDocName,
-      items: invoiceItems,
-      subtotal: Number(subtotal.toFixed(2)),
+    void send({
+      idempotencyKey: randomId(),
+      date: today,
+      customer: {
+        patientId: stripPatientIdPrefix(patientId),
+        name: patientName.trim(),
+        phone: phone.trim(),
+        phoneE164: toE164(phone),
+        age: age.trim(),
+        gender,
+        address: address.trim(),
+        doctor: docSelect === 'CUSTOM' ? customDoc.trim() : docSelect,
+      },
+      lines: cart
+        .filter(c => c.unitType !== 'return')
+        .map(c => ({ medicineId: c.medicineId || c.itemId || '', unit: c.unitType === 'loose' ? 'loose' : 'pack', qty: c.qty })),
+      returns: cart
+        .filter(c => c.unitType === 'return')
+        .map(c => ({ saleId: c.saleId!, lineNo: c.lineNo!, qty: c.qty, restock: !!c.restock })),
       discountPercent: safeDiscountPercent,
-      grandTotal: Number(grandTotal.toFixed(2)),
-      paidAmount: Number(effectivePaid.toFixed(2)),
-      dueAmount: Number(effectiveDue.toFixed(2)),
-      paymentMode: finalPayMode,
-    };
-
-    // 1. Deduct Stock from medicines
-    if (setMedicines) {
-      setMedicines(prev =>
-        prev.map(med => {
-          // If lab test with no physical stock tracking, do not reduce physical stock count
-          if (med.isLabTest && !med.trackStock) {
-            return med;
-          }
-
-          const cartMatches = cart.filter(c => c.itemId === med.id || c.medicineId === med.id);
-          if (cartMatches.length === 0) return med;
-
-          let stockReduction = 0;
-          cartMatches.forEach(c => {
-            if (c.unitType === 'strip') {
-              stockReduction += c.qty;
-            } else if (c.unitType === 'loose') {
-              const tabs = med.tabsPerStrip || 10;
-              stockReduction += (c.qty / tabs);
-            } else if (c.unitType === 'return') {
-              stockReduction -= Math.abs(c.qty);
-            }
-          });
-
-          return {
-            ...med,
-            stock: Math.max(0, Math.round((med.stock - stockReduction) * 10) / 10),
-          };
-        })
-      );
-    }
-
-    // 2. Append to Sales History (Store Invoice in system)
-    if (setSalesHistory) {
-      const newSaleRecord: SalesRecord = {
-        id: `S-${Date.now()}`,
-        inv: invNumber,
-        invoiceNo: invNumber,
-        date: dateStr,
-        name: cart.map(c => `${c.name} (${c.qty})`).join(', '),
-        cust: patientName.trim() || 'Counter Customer',
-        patient: patientName.trim() || 'Counter Customer',
-        patientId: patientIdForBill || '1',
-        phone: phone.trim() || 'N/A',
-        items: cart.map(c => `${c.name} (x${c.qty})`).join(', '),
-        qty: `${cart.reduce((s, c) => s + Math.abs(c.qty), 0)} Items`,
-        amt: grandTotal,
-        total: grandTotal,
-        mode: finalPayMode,
-        itemsDetail: invoiceItems,
-        subtotal: Number(subtotal.toFixed(2)),
-        discountPercent: safeDiscountPercent,
-        doctor: finalDocName,
-        address: address.trim() || 'Local Counter',
-        ageGender: formattedAgeGender,
-        paidAmount: Number(effectivePaid.toFixed(2)),
-        dueAmount: Number(effectiveDue.toFixed(2)),
-      };
-      setSalesHistory(prev => [newSaleRecord, ...prev]);
-    }
-
-    // 3. Update Daily Register
-    if (setDailyRegister && dailyRegister) {
-      setDailyRegister(prev => ({
-        ...prev,
-        todaySell: Number((prev.todaySell + effectivePaid).toFixed(2)),
-        totalSales: Number(((prev.totalSales || 0) + grandTotal).toFixed(2)),
-        cashSales:
-          finalPayMode === 'Cash' || finalPayMode.includes('Cash')
-            ? Number(((prev.cashSales || 0) + effectivePaid).toFixed(2))
-            : prev.cashSales || 0,
-        phonePe:
-          finalPayMode === 'PhonePe' || finalPayMode.includes('Online') || finalPayMode.includes('UPI')
-            ? Number(((prev.phonePe || 0) + effectivePaid).toFixed(2))
-            : prev.phonePe || 0,
-        upiSales:
-          finalPayMode === 'PhonePe' || finalPayMode.includes('UPI')
-            ? Number(((prev.upiSales || 0) + effectivePaid).toFixed(2))
-            : prev.upiSales || 0,
-      }));
-    }
-
-    // 4. Update Due Khata if due exists
-    if (effectiveDue > 0 && setPatientsDue) {
-      setPatientsDue(prev => {
-        const existingIdx = prev.findIndex(p => stripPatientIdPrefix(p.id) === patientIdForBill || (p.phone && p.phone === phone));
-        if (existingIdx >= 0) {
-          const updated = [...prev];
-          const cur = updated[existingIdx];
-          const newDue = (cur.dueAmount || cur.totalDue || 0) + effectiveDue;
-          updated[existingIdx] = {
-            ...cur,
-            totalDue: newDue,
-            dueAmount: newDue,
-            lastDate: dateStr,
-            lastVisitDate: dateStr,
-            totalVisits: (cur.totalVisits || 1) + 1,
-            reason: `Bill #${invNumber} Pending Dues`,
-          };
-          return updated;
-        } else {
-          const newDuePatient: PatientRecord = {
-            id: patientIdForBill || String(Date.now()),
-            name: patientName.trim() || 'Counter Customer',
-            phone: phone.trim() || 'N/A',
-            age: age.trim() || '30',
-            gender,
-            ageGender: formattedAgeGender,
-            addr: address.trim() || 'Local Area',
-            address: address.trim() || 'Local Area',
-            doc: finalDocName,
-            doctor: finalDocName,
-            reason: `Bill #${invNumber} Pending Dues`,
-            totalDue: effectiveDue,
-            dueAmount: effectiveDue,
-            lastDate: dateStr,
-            lastVisitDate: dateStr,
-            totalVisits: 1,
-          };
-          return [newDuePatient, ...prev];
-        }
-      });
-    }
-
-    // 5. Update Master Patient Database with visit & purchase history
-    if (setPatients && (patientName.trim() || phone.trim())) {
-      setPatients(prev => {
-        const existingIdx = prev.findIndex(
-          p => stripPatientIdPrefix(p.id).toLowerCase() === (patientIdForBill || '').toLowerCase() || (p.phone && p.phone === phone)
-        );
-        if (existingIdx >= 0) {
-          const updated = [...prev];
-          const cur = updated[existingIdx];
-          const newDue = (cur.totalDue || 0) + effectiveDue;
-          updated[existingIdx] = {
-            ...cur,
-            name: patientName.trim() || cur.name,
-            phone: phone.trim() || cur.phone,
-            age: age.trim() ? age.trim() : cur.age,
-            gender: gender || cur.gender,
-            ageGender: formattedAgeGender,
-            addr: address.trim() || cur.addr,
-            address: address.trim() || cur.address,
-            doc: finalDocName || cur.doc,
-            doctor: finalDocName || cur.doctor,
-            totalDue: newDue,
-            dueAmount: newDue,
-            lastDate: dateStr,
-            lastVisitDate: dateStr,
-            totalVisits: (cur.totalVisits || 1) + 1,
-            purchaseHistory: [
-              {
-                date: dateStr,
-                items: cart.map(c => `${c.name} (${c.qty})`).join(', '),
-                amount: grandTotal,
-              },
-              ...(cur.purchaseHistory || []),
-            ],
-          };
-          return updated;
-        } else {
-          const newPatientRec: PatientRecord = {
-            id: patientIdForBill || String(Date.now()),
-            name: patientName.trim() || 'Counter Customer',
-            phone: phone.trim() || 'N/A',
-            age: age.trim() ? age.trim() : '30',
-            gender,
-            ageGender: formattedAgeGender,
-            addr: address.trim() || 'Local Area',
-            address: address.trim() || 'Local Area',
-            doc: finalDocName,
-            doctor: finalDocName,
-            reason: effectiveDue > 0 ? `Bill #${invNumber} Pending Dues` : 'Regular Counter Purchase',
-            totalDue: effectiveDue,
-            dueAmount: effectiveDue,
-            lastDate: dateStr,
-            lastVisitDate: dateStr,
-            totalVisits: 1,
-            purchaseHistory: [
-              {
-                date: dateStr,
-                items: cart.map(c => `${c.name} (${c.qty})`).join(', '),
-                amount: grandTotal,
-              },
-            ],
-          };
-          return [newPatientRec, ...prev];
-        }
-      });
-    }
-
-    // Save active invoice state and trigger PDF Print Modal
-    setLastGeneratedInvoice(invoiceData);
-    setCheckoutSuccessMsg(`Invoice #${invNumber} generated successfully for ${currencySymbol} ${grandTotal.toFixed(2)}!`);
-
-    // Launch PDF Print Modal
-    onPrintInvoice(invoiceData);
-
-    // Bill is fully captured in invoiceData/sales history above, so the
-    // counter is free to reset immediately for the next customer instead of
-    // requiring a manual "+ New Bill" click.
-    resetBillingFields();
+      payment: {
+        method,
+        label: method === 'other' ? otherLabel.trim() : '',
+        tendered: method === 'due' || received === '' ? undefined : received,
+        split: method !== 'due' && split > 0 ? { method: splitMethod, amount: split } : undefined,
+      },
+      expectedTotal: totals.total,
+    });
   };
 
-  // Instant WhatsApp Bill Share
+  // The receipt is shared only for a saved invoice, never for an open cart.
   const handleSendWhatsAppBill = () => {
-    if (!phone || phone.length < 7) {
-      alert('Please enter patient mobile number to send WhatsApp invoice!');
+    if (!lastSale) return;
+    const to = whatsappNumber(lastSale.phone || '');
+    if (!to) {
+      setCheckoutError('That invoice has no valid mobile number (include the country code).');
       return;
     }
-    const formatted = formatWhatsAppPhone(phone);
-    if (!formatted || formatted.length < 10) {
-      alert('Please enter a valid 10-digit mobile number!');
-      return;
-    }
-
-    const itemsSummary = cart.map(c => `• ${c.name} × ${c.qty} = ${currencySymbol}${(c.price * c.qty).toFixed(2)}`).join('\n');
-    const msg = `*TAX INVOICE / CASH MEMO*\n*${invoiceConfig.name}*\n${invoiceConfig.addr}\nPh: ${invoiceConfig.phone}\n${invoiceConfig.dl ? `DL: ${invoiceConfig.dl}\n` : ''}${invoiceConfig.gst ? `GSTIN: ${invoiceConfig.gst}\n` : ''}\n----------------------------------\n*Patient:* ${patientName || 'Customer'} (ID: ${formatPatientId(patientId)})\n*Doctor:* ${docSelect === 'CUSTOM' ? customDoc : docSelect}\n*Date:* ${new Date().toISOString().slice(0, 10)}\n----------------------------------\n*ITEMS BILLED:*\n${itemsSummary}\n----------------------------------\n*Sub-Total:* ${currencySymbol}${subtotal.toFixed(2)}\n*Discount (${safeDiscountPercent}%):* -${currencySymbol}${discountAmount.toFixed(2)}\n*GRAND TOTAL:* ${currencySymbol}${grandTotal.toFixed(2)}\n*Paid (${payMode}):* ${currencySymbol}${effectivePaid.toFixed(2)}\n${effectiveDue > 0 ? `*DUE BALANCE:* ${currencySymbol}${effectiveDue.toFixed(2)}\n` : ''}\n${invoiceConfig.terms}\n\nJoin WhatsApp Updates: ${invoiceConfig.waGroup}\n_Thank you for choosing ${invoiceConfig.name}!_`;
-
-    const url = `https://api.whatsapp.com/send?phone=${formatted}&text=${encodeURIComponent(msg)}`;
-    window.open(url, '_blank');
+    const money = (v: number) => `${currencySymbol}${formatAmount(v)}`;
+    const items = (lastSale.itemsDetail || []).map(i => `• ${i.name} × ${i.qty} = ${money(i.total)}`).join('\n');
+    const due = lastSale.dueAmount ? `\nDue: ${money(lastSale.dueAmount)}` : '';
+    const msg = `*${invoiceConfig.name}*\n${invoiceConfig.addr}\nPh: ${invoiceConfig.phone}\nInvoice ${lastSale.invoiceNo} · ${lastSale.date} · ${formatPatientId(lastSale.patientId || '')}\n\n${items}\n\nTotal: ${money(lastSale.total ?? 0)}\nPaid (${lastSale.mode}): ${money(lastSale.paidAmount ?? 0)}${due}\n\n${invoiceConfig.terms}`;
+    window.open(`https://wa.me/${to}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
   };
 
   const handleSendWhatsAppInvite = () => {
-    if (!phone) {
-      alert('Please enter patient mobile number first!');
+    const to = whatsappNumber(phone);
+    if (!to) {
+      setCartNotice('Enter a valid mobile number (include the country code) to send the channel link.');
       return;
     }
-    const formatted = formatWhatsAppPhone(phone);
-    if (!formatted || formatted.length < 10) {
-      alert('Please enter a valid 10-digit phone number!');
-      return;
-    }
-    const msg = `Hello ${patientName || 'Customer'},\nJoin our official WhatsApp channel for health updates, doctor schedules, and medicine discounts at ${invoiceConfig.name}:\n${invoiceConfig.waGroup}\nThank you for choosing us!`;
-    const url = `https://api.whatsapp.com/send?phone=${formatted}&text=${encodeURIComponent(msg)}`;
-    window.open(url, '_blank');
+    const msg = `Hello ${patientName || 'Customer'},\nJoin our WhatsApp channel for updates from ${invoiceConfig.name}:\n${invoiceConfig.waGroup}`;
+    window.open(`https://wa.me/${to}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
   };
 
   const triggerAIFinder = (q?: string) => {
@@ -725,6 +443,13 @@ export const POSTab: React.FC<POSTabProps> = ({
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+      {showReturns && (
+        <ReturnItemsModal
+          currencySymbol={currencySymbol}
+          onClose={() => setShowReturns(false)}
+          onAdd={items => setCart(prev => [...prev.filter(c => !items.some(i => i.saleId === c.saleId && i.lineNo === c.lineNo)), ...items])}
+        />
+      )}
       {/* LEFT 2 COLS: PATIENT INFO & PRODUCT SELECTOR */}
       <div className="lg:col-span-2 space-y-5">
         {/* PATIENT & DOCTOR INFO CARD */}
@@ -737,6 +462,14 @@ export const POSTab: React.FC<POSTabProps> = ({
               <span>Patient & Doctor Information</span>
             </h4>
             <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setShowReturns(true)}
+                disabled={locked}
+                className="btn btn-secondary text-xs"
+              >
+                <Undo2 className="w-3.5 h-3.5" aria-hidden /> Return items
+              </button>
               <button
                 id="btn-new-bill-reset"
                 type="button"
@@ -759,21 +492,22 @@ export const POSTab: React.FC<POSTabProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
             <div className="lg:col-span-2">
               <label className="font-medium text-text-muted block mb-1 text-xs">
-                1. Mobile Number
+                Mobile number
               </label>
               <input
                 type="text"
                 id="pos-phone"
+                aria-label="Mobile number"
                 value={phone}
                 onChange={handlePhoneChange}
-                placeholder="10-digit mobile..."
+                placeholder="Mobile, with country code if abroad"
                 className="w-full p-2.5 bg-surface border border-border rounded-xl font-mono font-bold text-text placeholder:text-text-muted focus:bg-bg focus:border-primary focus:outline-hidden backdrop-blur-md"
               />
             </div>
 
             <div>
               <label className="font-medium text-text-muted block mb-1 text-xs">
-                2. Patient ID
+                Patient ID
               </label>
               <div className="flex items-stretch rounded-xl border border-border bg-surface focus-within:border-primary focus-within:bg-bg overflow-hidden">
                 <span className="flex items-center pl-2.5 pr-1 font-mono font-bold text-text-muted select-none">
@@ -782,9 +516,10 @@ export const POSTab: React.FC<POSTabProps> = ({
                 <input
                   type="text"
                   id="pos-pid"
+                aria-label="Patient ID"
                   value={stripPatientIdPrefix(patientId)}
                   onChange={handlePatientIdChange}
-                  placeholder="101"
+                  placeholder="Auto"
                   className="w-full p-2.5 pl-0 bg-transparent font-mono font-bold text-primary placeholder:text-text-muted outline-none"
                   title="Type registered Patient ID to auto-populate details"
                 />
@@ -793,11 +528,12 @@ export const POSTab: React.FC<POSTabProps> = ({
 
             <div className="lg:col-span-2">
               <label className="font-medium text-text-muted block mb-1 text-xs">
-                3. Patient Name
+                Patient name
               </label>
               <input
                 type="text"
                 id="pos-pname"
+                aria-label="Patient name"
                 value={patientName}
                 onChange={e => setPatientName(e.target.value)}
                 placeholder="Enter patient name..."
@@ -810,6 +546,7 @@ export const POSTab: React.FC<POSTabProps> = ({
               <input
                 type="number"
                 id="pos-age"
+                aria-label="Age"
                 value={age}
                 onChange={e => setAge(e.target.value)}
                 placeholder="e.g. 45"
@@ -821,10 +558,12 @@ export const POSTab: React.FC<POSTabProps> = ({
               <label className="font-medium text-text-muted block mb-1 text-xs">Gender</label>
               <select
                 id="pos-gender"
+                aria-label="Gender"
                 value={gender}
                 onChange={e => setGender(e.target.value)}
                 className="w-full p-2.5 bg-surface border border-border rounded-xl text-text outline-none focus:border-primary backdrop-blur-md"
               >
+                <option value="">Not recorded</option>
                 <option value="Male">Male</option>
                 <option value="Female">Female</option>
                 <option value="Other">Other</option>
@@ -838,9 +577,10 @@ export const POSTab: React.FC<POSTabProps> = ({
               <input
                 type="text"
                 id="pos-paddr"
+                aria-label="Address"
                 value={address}
                 onChange={e => setAddress(e.target.value)}
-                placeholder="Village / Location..."
+                placeholder="Town or area"
                 className="w-full p-2.5 bg-surface border border-border rounded-xl text-text placeholder:text-text-muted focus:bg-bg focus:border-primary focus:outline-hidden backdrop-blur-md"
               />
             </div>
@@ -852,6 +592,7 @@ export const POSTab: React.FC<POSTabProps> = ({
               <div className="flex gap-2">
                 <select
                   id="pos-doc"
+                aria-label="Doctor reference"
                   value={docSelect}
                   onChange={e => setDocSelect(e.target.value)}
                   className="w-full p-2.5 bg-surface border border-border rounded-xl text-text outline-none focus:border-primary backdrop-blur-md"
@@ -933,6 +674,7 @@ export const POSTab: React.FC<POSTabProps> = ({
                 <input
                   type="text"
                   id="pos-search-input"
+                aria-label="Search by brand or salt"
                   value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
                   placeholder="Search brand, salt..."
@@ -1019,7 +761,9 @@ export const POSTab: React.FC<POSTabProps> = ({
                   filteredItems.map(item => {
                     const isMed = 'tabsPerStrip' in item && item.tabsPerStrip > 1;
                     const isLowStock = item.stock <= 5;
-                    const isExpiring = 'expiry' in item && item.expiry <= '2026-12';
+                    const med = item as Medicine;
+                    const expiry = !('expiry' in item) || med.isLabTest ? 'ok' : expiryState(med.expiry, today, warnDays);
+                    const blocked = expiry === 'expired' || !!med.recalled;
 
                     return (
                       <tr key={item.id} className="hover:bg-surface transition text-text">
@@ -1043,7 +787,7 @@ export const POSTab: React.FC<POSTabProps> = ({
                               isLowStock ? 'text-rose-600 dark:text-rose-400' : 'text-text'
                             }`}
                           >
-                            {item.stock} Units
+                            {Number(item.stock.toFixed(2))} {isMed ? 'packs' : 'units'}
                           </span>
                           <span
                             className={`block text-[10px] font-semibold ${
@@ -1056,45 +800,42 @@ export const POSTab: React.FC<POSTabProps> = ({
                           </span>
                           <span className="block text-[10px] text-text-muted">
                             Rack: <b className="text-text">{item.rack}</b>
-                            {isExpiring && (
-                              <span className="text-amber-600 dark:text-amber-400 font-bold ml-1.5">
-                                • Exp: {'expiry' in item ? item.expiry : ''}
+                            {expiry !== 'ok' && (
+                              <span className={`font-bold ml-1.5 ${expiry === 'expired' ? 'text-danger' : 'text-amber-700 dark:text-amber-300'}`}>
+                                • {expiry === 'expired' ? `Expired ${med.expiry}` : expiry === 'near' ? `Expires ${med.expiry}` : 'No expiry recorded'}
                               </span>
                             )}
+                            {med.recalled && <span className="font-bold ml-1.5 text-danger">• Recalled</span>}
                           </span>
                         </td>
                         <td className="p-3 font-bold font-mono text-text">
-                          {currencySymbol} {item.mrp.toFixed(2)}
+                          {currencySymbol} {formatAmount(item.mrp)}
                         </td>
                         <td className="p-3 text-center">
                           <div className="flex items-center justify-center gap-1.5 flex-wrap">
                             <button
                               type="button"
+                              disabled={blocked || locked}
                               onClick={() => handleAddToCart(item, 'strip', 1)}
-                              className="bg-primary/20 hover:bg-primary/30 text-primary border border-primary/40 px-2.5 py-1 rounded-lg text-[11px] font-bold transition flex items-center gap-0.5 cursor-pointer backdrop-blur-sm"
+                              className="bg-primary/20 hover:bg-primary/30 text-primary border border-primary/40 px-2.5 py-1 rounded-lg text-[11px] font-bold transition flex items-center gap-0.5 cursor-pointer backdrop-blur-sm disabled:opacity-40 disabled:cursor-not-allowed"
                             >
                               <Plus className="w-3 h-3" /> Strip
                             </button>
                             {isMed && (
                               <button
                                 type="button"
+                                disabled={blocked || locked}
                                 onClick={() => handlePromptLoose(item as Medicine)}
                                 className="bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 px-2 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer backdrop-blur-sm"
                               >
                                 + Loose
                               </button>
                             )}
-                            <button
-                              type="button"
-                              onClick={() => handleAddToCart(item, 'return', 1)}
-                              className="bg-rose-500/20 hover:bg-rose-500/30 text-rose-700 dark:text-rose-300 border border-rose-500/40 px-1.5 py-1 rounded-lg text-[10px] font-semibold transition flex items-center gap-0.5 cursor-pointer backdrop-blur-sm"
-                            >
-                              <Undo2 className="w-3 h-3" /> Return
-                            </button>
                             {medicines.some(m => m.id === item.id) && (
                               <button
                                 type="button"
                                 onClick={() => setBarcodeTargetId(item.id)}
+                                aria-label={`Barcode for ${item.name}`}
                                 title={item.barcode ? 'View / print barcode' : 'Generate a barcode for this item'}
                                 className="bg-primary/10 hover:bg-primary/25 text-primary border border-primary/30 p-1 rounded-lg transition cursor-pointer backdrop-blur-sm"
                               >
@@ -1131,6 +872,12 @@ export const POSTab: React.FC<POSTabProps> = ({
             </span>
           </div>
 
+          {cartNotice && (
+            <p role="alert" className="p-2.5 rounded-xl border border-danger/40 bg-danger/10 text-danger text-xs font-medium">
+              {cartNotice}
+            </p>
+          )}
+
           {/* Cart item list */}
           <div
             id="cart-items-wrapper"
@@ -1140,14 +887,14 @@ export const POSTab: React.FC<POSTabProps> = ({
               <div className="text-center py-10 text-text-muted space-y-2 border border-dashed border-border rounded-2xl bg-surface">
                 <PackagePlus className="w-8 h-8 mx-auto text-text-muted" />
                 <p className="font-medium text-text-muted">Your cart is empty</p>
-                <p className="text-[11px] text-text-muted">Click "+ Strip" or "+ Loose" to add medicines</p>
+                <p className="text-[11px] text-text-muted">Add with "+ Strip" or "+ Loose", or scan a barcode</p>
               </div>
             ) : (
               cart.map((c) => {
                 const itemPrice = Number(c.price ?? c.mrp ?? 0);
-                const itemQty = Number(c.qty ?? c.quantity ?? 1);
-                const rowTotal = Number((itemPrice * itemQty).toFixed(2));
-                const isReturn = rowTotal < 0;
+                const itemQty = c.qty;
+                const rowTotal = lineGross(c);
+                const isReturn = c.unitType === 'return';
 
                 return (
                   <div
@@ -1160,7 +907,7 @@ export const POSTab: React.FC<POSTabProps> = ({
                           {c.name}
                         </p>
                         <div className="flex items-center gap-2 text-[10px] text-text-muted font-mono">
-                          <span>Unit: {currencySymbol} {Math.abs(itemPrice).toFixed(2)}</span>
+                          <span>Unit: {currencySymbol} {formatAmount(itemPrice)}</span>
                           {c.batch && <span>• B: {c.batch}</span>}
                           {c.rack && <span>• {c.rack}</span>}
                         </div>
@@ -1170,6 +917,7 @@ export const POSTab: React.FC<POSTabProps> = ({
                         onClick={() => handleRemoveItem(c.cartId)}
                         className="text-rose-600 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300 p-1 rounded-lg hover:bg-rose-500/20 transition cursor-pointer"
                         title="Remove Item"
+                        aria-label={`Remove ${c.name}`}
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -1183,12 +931,14 @@ export const POSTab: React.FC<POSTabProps> = ({
                           onClick={() => handleUpdateQty(c.cartId, itemQty - 1)}
                           className="w-6 h-6 rounded-lg bg-bg hover:bg-border text-text flex items-center justify-center font-bold text-xs transition cursor-pointer"
                           title="Decrease quantity"
+                          aria-label={`Decrease ${c.name}`}
                         >
                           <Minus className="w-3 h-3" />
                         </button>
                         <input
                           type="number"
                           min="1"
+                          aria-label={`Quantity of ${c.name}`}
                           value={itemQty}
                           onChange={e => {
                             const val = parseInt(e.target.value, 10);
@@ -1201,11 +951,12 @@ export const POSTab: React.FC<POSTabProps> = ({
                           onClick={() => handleUpdateQty(c.cartId, itemQty + 1)}
                           className="w-6 h-6 rounded-lg bg-bg hover:bg-border text-text flex items-center justify-center font-bold text-xs transition cursor-pointer"
                           title="Increase quantity"
+                          aria-label={`Increase ${c.name}`}
                         >
                           <Plus className="w-3 h-3" />
                         </button>
                         <span className="text-[10px] text-text-muted uppercase font-mono ml-1">
-                          {c.unitType || 'Strip'}
+                          {c.unitType === 'loose' ? 'units' : c.unitType === 'return' ? (c.restock ? 'return to stock' : 'return, not restocked') : 'packs'}
                         </span>
                       </div>
 
@@ -1215,7 +966,7 @@ export const POSTab: React.FC<POSTabProps> = ({
                             isReturn ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'
                           }`}
                         >
-                          {currencySymbol} {rowTotal.toFixed(2)}
+                          {currencySymbol} {formatAmount(rowTotal)}
                         </span>
                       </div>
                     </div>
@@ -1231,7 +982,7 @@ export const POSTab: React.FC<POSTabProps> = ({
           {/* Subtotal */}
           <div className="flex justify-between items-center text-text-muted">
             <span className="font-medium">Sub-Total:</span>
-            <span className="font-bold font-mono text-text text-sm">{currencySymbol} {subtotal.toFixed(2)}</span>
+            <span className="font-bold font-mono text-text text-sm">{currencySymbol} {formatAmount(totals.subtotal)}</span>
           </div>
 
           {/* Discount Selector */}
@@ -1242,7 +993,7 @@ export const POSTab: React.FC<POSTabProps> = ({
                 <span>Discount:</span>
               </span>
               <span className="font-mono font-bold text-amber-600 dark:text-amber-400">
-                - {currencySymbol} {discountAmount.toFixed(2)}
+                - {currencySymbol} {formatAmount(totals.discount)}
               </span>
             </div>
 
@@ -1267,6 +1018,7 @@ export const POSTab: React.FC<POSTabProps> = ({
                   type="number"
                   min="0"
                   max="100"
+                  aria-label="Discount percent"
                   value={discountPercent}
                   onChange={e => setDiscountPercent(parseFloat(e.target.value) || 0)}
                   placeholder="Custom %"
@@ -1277,124 +1029,161 @@ export const POSTab: React.FC<POSTabProps> = ({
             </div>
           </div>
 
-          {/* Grand Total Box */}
-          <div className="flex justify-between items-center bg-primary/12 p-3.5 rounded-2xl border border-primary/30 backdrop-blur-md">
-            <span className="font-extrabold text-text text-xs uppercase tracking-wide">
-              Grand Total:
-            </span>
-            <span
-              id="pos-grandtotal"
-              className="font-black text-success text-xl font-mono"
-            >
-              {currencySymbol} {grandTotal.toFixed(2)}
-            </span>
-          </div>
-
-          {/* Payment Mode Selector */}
-          <div>
-            <label className="font-medium text-text-muted block mb-1 text-xs">
-              Payment Mode
-            </label>
-            <div className="space-y-1.5">
-              <select
-                id="pos-pay-mode"
-                value={payMode}
-                onChange={e => handlePayModeChange(e.target.value)}
-                className="w-full p-2.5 bg-surface border border-border rounded-xl text-xs font-medium text-text outline-none focus:border-primary"
-              >
-                <option value="Cash">Cash</option>
-                <option value="PhonePe">PhonePe / UPI</option>
-                <option value="Card">Debit / Credit Card</option>
-                <option value="Due">Full Due</option>
-                <option value="Partial">Partial Cash + Partial Due</option>
-                <option value="PartialOnline">Partial Cash + Partial Online</option>
-                <option value="CUSTOM">Custom Payment Mode</option>
-              </select>
-
-              {payMode === 'CUSTOM' && (
-                <input
-                  type="text"
-                  id="pos-custom-pay-mode"
-                  value={customPayMode}
-                  onChange={e => setCustomPayMode(e.target.value)}
-                  placeholder="Type payment mode..."
-                  className="w-full p-2.5 bg-surface border border-primary/50 rounded-xl text-xs text-text outline-none"
-                />
-              )}
-            </div>
-          </div>
-
-          {/* Paid & Due Breakdown */}
-          <div className="grid grid-cols-2 gap-2">
-            <div>
-              <label className="block text-[10px] text-emerald-600 dark:text-emerald-400 font-bold mb-1">Paid</label>
-              <input
-                type="number"
-                id="pos-paid-amt"
-                value={paidAmt === '' ? '' : paidAmt}
-                onChange={e =>
-                  setPaidAmt(e.target.value === '' ? '' : parseFloat(e.target.value) || 0)
-                }
-                placeholder={grandTotal.toFixed(2)}
-                className="w-full p-2 bg-surface border border-border rounded-xl text-xs font-bold font-mono text-text placeholder:text-text-muted outline-none focus:border-emerald-400"
-              />
-            </div>
-
-            <div>
-              <label className="block text-[10px] text-rose-600 dark:text-rose-400 font-bold mb-1">Due</label>
-              <input
-                type="text"
-                id="pos-due-amt"
-                readOnly
-                value={`${currencySymbol} ${effectiveDue.toFixed(2)}`}
-                className={`w-full p-2 border font-bold rounded-xl text-xs font-mono outline-none ${
-                  effectiveDue > 0
-                    ? 'bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-300'
-                    : 'bg-surface border-border text-text-muted'
-                }`}
-              />
-            </div>
-          </div>
-
-          {/* SUCCESS MESSAGE IF INVOICE GENERATED */}
-          {checkoutSuccessMsg && (
-            <div className="p-2.5 rounded-xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs flex items-center justify-between gap-2">
-              <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 shrink-0" />
-                <span>{checkoutSuccessMsg}</span>
-              </span>
-              {lastGeneratedInvoice && (
-                <button
-                  type="button"
-                  onClick={() => onPrintInvoice(lastGeneratedInvoice)}
-                  className="px-2 py-0.5 bg-emerald-600 hover:bg-emerald-500 text-text rounded font-bold text-[10px]"
-                >
-                  Print PDF
-                </button>
-              )}
+          {totals.refund > 0 && (
+            <div className="flex justify-between items-center text-text-muted">
+              <span className="font-medium">Returns:</span>
+              <span className="font-bold font-mono text-danger">- {currencySymbol} {formatAmount(totals.refund)}</span>
             </div>
           )}
 
-          {/* ACTION BUTTONS: PRINT PDF & WHATSAPP BILL */}
+          <div className="flex justify-between items-center bg-primary/12 p-3.5 rounded-2xl border border-primary/30">
+            <span className="font-extrabold text-text text-sm">{refundOwed ? 'Refund to customer' : 'Total'}</span>
+            <span id="pos-grandtotal" className="font-black text-text text-xl font-mono tabular-nums">
+              {currencySymbol} {formatAmount(Math.abs(totals.total))}
+            </span>
+          </div>
+
+          <fieldset disabled={locked} className="space-y-2">
+            <label className="block text-xs font-medium text-text-muted">
+              {refundOwed ? 'Refund by' : 'Payment method'}
+              <select
+                id="pos-pay-mode"
+                value={method}
+                onChange={e => setMethod(e.target.value as typeof method)}
+                className="mt-1 w-full min-h-11 px-2.5 bg-surface border border-border rounded-xl text-sm text-text"
+              >
+                <option value="cash">Cash</option>
+                <option value="upi">UPI / mobile wallet</option>
+                <option value="card">Debit or credit card</option>
+                <option value="bank">Bank transfer</option>
+                <option value="other">Other</option>
+                {!refundOwed && <option value="due">On credit (pay later)</option>}
+              </select>
+            </label>
+            {method === 'other' && (
+              <label className="block text-xs font-medium text-text-muted">
+                Name of payment method
+                <input
+                  id="pos-custom-pay-mode"
+                  value={otherLabel}
+                  onChange={e => setOtherLabel(e.target.value)}
+                  maxLength={60}
+                  className="mt-1 w-full min-h-11 px-2.5 bg-surface border border-border rounded-xl text-sm text-text"
+                />
+              </label>
+            )}
+
+            {!refundOwed && method !== 'due' && (
+              <>
+                <label className="block text-xs font-medium text-text-muted">
+                  Amount received (blank means exact)
+                  <input
+                    type="number"
+                    inputMode="decimal"
+                    min={0}
+                    step="any"
+                    id="pos-paid-amt"
+                    value={received}
+                    onChange={e => setReceived(e.target.value === '' ? '' : Number(e.target.value))}
+                    placeholder={formatAmount(Math.max(0, totals.total - split))}
+                    className="mt-1 w-full min-h-11 px-2.5 bg-surface border border-border rounded-xl text-sm font-bold font-mono text-text"
+                  />
+                </label>
+                <details className="text-xs">
+                  <summary className="min-h-8 cursor-pointer font-medium text-primary">Split with a second method</summary>
+                  <div className="grid grid-cols-2 gap-2 pt-1">
+                    <select
+                      aria-label="Second payment method"
+                      value={splitMethod}
+                      onChange={e => setSplitMethod(e.target.value as typeof splitMethod)}
+                      className="min-h-11 px-2 bg-surface border border-border rounded-xl text-text"
+                    >
+                      <option value="upi">UPI / wallet</option>
+                      <option value="card">Card</option>
+                      <option value="bank">Bank transfer</option>
+                      <option value="other">Other</option>
+                    </select>
+                    <input
+                      type="number"
+                      inputMode="decimal"
+                      min={0}
+                      step="any"
+                      aria-label="Amount paid by the second method"
+                      value={splitAmount}
+                      onChange={e => setSplitAmount(e.target.value === '' ? '' : Number(e.target.value))}
+                      className="min-h-11 px-2.5 bg-surface border border-border rounded-xl font-mono text-text"
+                    />
+                  </div>
+                </details>
+              </>
+            )}
+
+            {!refundOwed && (tender.change > 0 || tender.due > 0) && (
+              <p className="flex justify-between text-sm font-bold" aria-live="polite">
+                <span>{tender.change > 0 ? 'Change to give' : 'Left on credit'}</span>
+                <span id="pos-due-amt" className="font-mono tabular-nums">
+                  {currencySymbol} {formatAmount(tender.change || tender.due)}
+                </span>
+              </p>
+            )}
+          </fieldset>
+
+          {(checkoutError || tender.error) && (
+            <p role="alert" className="p-2.5 rounded-xl border border-danger/40 bg-danger/10 text-danger text-xs font-medium">
+              {checkoutError || tender.error}
+            </p>
+          )}
+          {pending && !saving && (
+            <button
+              type="button"
+              className="btn btn-ghost text-xs"
+              onClick={() => {
+                if (!window.confirm('Check Daily Sales first: this bill may already be saved. Stop retrying it?')) return;
+                sessionStorage.removeItem(PENDING_KEY);
+                setPending(null);
+                setCheckoutError('');
+              }}
+            >
+              I checked Daily Sales: stop retrying
+            </button>
+          )}
+
+          {lastSale && (
+            <div role="status" className="p-2.5 rounded-xl bg-success/15 border border-success/40 text-text text-xs flex items-center justify-between gap-2">
+              <span className="flex items-center gap-1.5">
+                <CheckCircle2 className="w-4 h-4 shrink-0 text-success" aria-hidden />
+                <span>
+                  Saved {lastSale.invoiceNo}
+                  {lastSale.changeAmount ? ` · change ${currencySymbol}${formatAmount(lastSale.changeAmount)}` : ''}
+                </span>
+              </span>
+              <button type="button" onClick={() => onPrintInvoice(toPrintData(lastSale))} className="btn btn-secondary text-xs">
+                Print
+              </button>
+            </div>
+          )}
+
           <div className="space-y-2 pt-1">
             <button
               id="btn-checkout-print"
               type="button"
               onClick={handleGenerateBill}
-              className="w-full btn text-primary-foreground bg-success border border-success hover:brightness-105 py-3 rounded-2xl text-xs shadow-lg"
+              disabled={saving || (!pending && cart.length === 0)}
+              className="w-full btn text-primary-foreground bg-success border border-success hover:brightness-105 min-h-12 rounded-2xl text-sm"
             >
-              <Printer className="w-4 h-4" />
-              <span>Generate Bill & Print PDF</span>
+              <Printer className="w-4 h-4" aria-hidden />
+              <span>{saving ? 'Saving…' : pending ? 'Retry saving this bill' : 'Save bill and print'}</span>
             </button>
 
             <button
               id="btn-whatsapp-bill"
               type="button"
               onClick={handleSendWhatsAppBill}
-              className="w-full bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 font-semibold py-2.5 rounded-2xl text-xs transition flex items-center justify-center gap-2 cursor-pointer backdrop-blur-md"
+              disabled={!lastSale}
+              className="w-full btn btn-secondary min-h-11 rounded-2xl text-xs"
             >
-              <Send className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-              <span>Send WhatsApp Receipt</span>
+              <Send className="w-3.5 h-3.5" aria-hidden />
+              <span>Send saved receipt on WhatsApp</span>
             </button>
           </div>
         </div>

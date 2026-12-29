@@ -1,3 +1,5 @@
+import { whatsappNumber } from './phone';
+import { getTodayISODate } from './dateUtils';
 import { Distributor, InvoiceConfig, NeededMedOrder } from '../types';
 import { formatPatientId } from './patientUtils';
 import { downloadHtml, escHtml as esc, printHtml } from './printUtils';
@@ -28,9 +30,10 @@ export function buildPurchaseOrderHtml(
   distributorName: string,
   distributor: Distributor | undefined,
   orders: NeededMedOrder[],
-  poNumber: string
+  poNumber: string,
+  includePatient = false
 ): string {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = getTodayISODate();
   const rows = orders
     .map(
       (o, idx) => `
@@ -38,7 +41,7 @@ export function buildPurchaseOrderHtml(
         <td class="c">${idx + 1}</td>
         <td class="b">${esc(o.med)}</td>
         <td class="c">${o.qty}</td>
-        <td>${esc(o.name)}${o.patientId ? ` (${esc(formatPatientId(o.patientId))})` : ''}</td>
+        ${includePatient ? `<td>${esc(o.name)}${o.patientId ? ` (${esc(formatPatientId(o.patientId))})` : ''}</td>` : ''}
         <td>${esc(o.time || '-')}</td>
       </tr>`
     )
@@ -104,7 +107,7 @@ export function buildPurchaseOrderHtml(
           <th class="c" style="width:36px;">#</th>
           <th>Medicine Required</th>
           <th class="c" style="width:70px;">Qty</th>
-          <th>Requested For</th>
+          ${includePatient ? '<th>Requested For</th>' : ''}
           <th>Needed By</th>
         </tr>
       </thead>
@@ -125,9 +128,10 @@ export function printPurchaseOrder(
   distributorName: string,
   distributor: Distributor | undefined,
   orders: NeededMedOrder[],
-  poNumber: string
+  poNumber: string,
+  includePatient = false
 ): void {
-  printHtml(buildPurchaseOrderHtml(shop, distributorName, distributor, orders, poNumber));
+  printHtml(buildPurchaseOrderHtml(shop, distributorName, distributor, orders, poNumber, includePatient));
 }
 
 export function downloadPurchaseOrder(
@@ -135,19 +139,13 @@ export function downloadPurchaseOrder(
   distributorName: string,
   distributor: Distributor | undefined,
   orders: NeededMedOrder[],
-  poNumber: string
+  poNumber: string,
+  includePatient = false
 ): void {
   downloadHtml(
-    buildPurchaseOrderHtml(shop, distributorName, distributor, orders, poNumber),
+    buildPurchaseOrderHtml(shop, distributorName, distributor, orders, poNumber, includePatient),
     `PO_${poNumber}.html`
   );
-}
-
-function formatWhatsAppPhone(phone: string): string {
-  const cleaned = phone.replace(/[^0-9]/g, '');
-  if (cleaned.length === 10) return '91' + cleaned;
-  if (cleaned.length === 12 && cleaned.startsWith('91')) return cleaned;
-  return cleaned;
 }
 
 // Opens a WhatsApp share with a plain-text summary of the PO — the same
@@ -171,7 +169,7 @@ export function shareOrderOnWhatsApp(
     lines.join('\n') +
     `\n----------------------------------\nPlease confirm availability and delivery date.`;
 
-  const phone = distributorPhone ? formatWhatsAppPhone(distributorPhone) : '';
+  const phone = distributorPhone ? whatsappNumber(distributorPhone) : '';
   const url = phone
     ? `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(message)}`
     : `https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`;

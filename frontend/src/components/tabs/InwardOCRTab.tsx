@@ -1,3 +1,4 @@
+import { formatAmount } from '../../utils/region';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
@@ -236,7 +237,7 @@ export const InwardOCRTab: React.FC<InwardOCRTabProps> = ({
     let phone = 'N/A';
     let address = 'N/A';
     let dlNo = 'N/A';
-    let invNo = 'INV-' + Math.floor(100000 + Math.random() * 900000);
+    let invNo = 'NOT-READ';
     let invDate = getTodayISODate();
     const items: ScannedInvoiceItem[] = [];
     // Counts rows that looked like a medicine line but produced numbers
@@ -370,12 +371,12 @@ export const InwardOCRTab: React.FC<InwardOCRTabProps> = ({
             !rawName.toLowerCase().startsWith('date') &&
             !rawName.toLowerCase().startsWith('grand')
           ) {
-            let qty = 10;
-            let rate = 50;
-            let mrp = 75;
-            let batch = 'B-' + Math.floor(1000 + Math.random() * 9000);
-            let exp = '2028-12';
-            let pack = '10*T';
+            let qty = 0;
+            let rate = 0;
+            let mrp = 0;
+            let batch = '';
+            let exp = '';
+            let pack = '';
 
             parts.slice(1).forEach(p => {
               const pLower = p.toLowerCase();
@@ -386,16 +387,16 @@ export const InwardOCRTab: React.FC<InwardOCRTabProps> = ({
               else if (pLower.includes('exp:')) exp = p.split(':')[1]?.trim() || exp;
               else if (pLower.includes('pack:')) pack = p.split(':')[1]?.trim() || pack;
               else if (!isNaN(parseFloat(p))) {
-                if (qty === 10) qty = parseFloat(p);
-                else if (rate === 50) rate = parseFloat(p);
-                else if (mrp === 75) mrp = parseFloat(p);
+                if (!qty) qty = parseFloat(p);
+                else if (!rate) rate = parseFloat(p);
+                else if (!mrp) mrp = parseFloat(p);
               }
             });
 
             items.push({
               name: rawName.toUpperCase(),
               pack,
-              hsn: '300490',
+              hsn: '',
               dmrp: 0,
               batch,
               exp,
@@ -403,11 +404,11 @@ export const InwardOCRTab: React.FC<InwardOCRTabProps> = ({
               rate,
               disc: 0,
               scheme: '0.00',
-              gst: 12,
+              gst: 0,
               qty,
-              salt: 'Pharma Formulation',
-              company: distributor.split(' ')[0] || 'Pharma',
-              rack: 'RACK-GEN',
+              salt: '',
+              company: '',
+              rack: '',
               tabsPerStrip: 10,
             });
           }
@@ -544,7 +545,7 @@ export const InwardOCRTab: React.FC<InwardOCRTabProps> = ({
             if (postExp[0] !== undefined) mrp = toNum(postExp[0]);
             if (postExp[1] !== undefined) rate = toNum(postExp[1]);
             if (postExp[2] !== undefined) disc = toNum(postExp[2]);
-            if (postExp[3] !== undefined) scheme = toNum(postExp[3]).toFixed(2);
+            if (postExp[3] !== undefined) scheme = formatAmount(toNum(postExp[3]));
             // GST% is the only post-expiry column that reliably carries a
             // literal "%" in the OCR text (Disc/Scheme usually print as a
             // bare decimal on these bills) — Scheme still wins the position
@@ -562,8 +563,8 @@ export const InwardOCRTab: React.FC<InwardOCRTabProps> = ({
             // rather than dropping a row from a differently-laid-out bill.
             const priceCandidates = tokens.filter(isNumericTok).map(toNum).filter(n => n > 1 && n < 100000);
             const sortedDesc = [...priceCandidates].sort((a, b) => b - a);
-            mrp = mrp ?? sortedDesc[0] ?? 75;
-            rate = rate ?? sortedDesc[1] ?? Math.round(mrp * 0.75 * 100) / 100;
+            mrp = mrp ?? sortedDesc[0] ?? 0;
+            rate = rate ?? sortedDesc[1] ?? 0;
           }
 
           // A real medicine name always has at least 3 actual letters — the
@@ -576,7 +577,7 @@ export const InwardOCRTab: React.FC<InwardOCRTabProps> = ({
           // invoice (5+ letters each).
           const rawNameLetterCount = (rawName.match(/[A-Za-z]/g) || []).length;
           if (rawNameLetterCount >= 3) {
-            const qty = Math.round(toNum(tokens[0])) || 10;
+            const qty = Math.round(toNum(tokens[0])) || 0;
 
             // Recover a dropped decimal point on MRP/Rate specifically —
             // not qty, which is a genuine small integer on every real
@@ -607,9 +608,9 @@ export const InwardOCRTab: React.FC<InwardOCRTabProps> = ({
             // still rejected rather than guessed at further. Reject the
             // whole row rather than commit a guessed number to a live
             // pharmacy's inventory.
-            const qtyPlausible = qty >= 1 && qty <= 2000;
-            const mrpPlausible = mrp >= 0.5 && mrp <= 5000;
-            const ratePlausible = rate >= 0.5 && rate <= 5000;
+            const qtyPlausible = qty >= 0 && qty <= 2000;
+            const mrpPlausible = mrp === 0 || (mrp >= 0.5 && mrp <= 5000);
+            const ratePlausible = rate === 0 || (rate >= 0.5 && rate <= 5000);
             if (!qtyPlausible || !mrpPlausible || !ratePlausible) {
               skippedRowCount++;
               return;
@@ -617,20 +618,20 @@ export const InwardOCRTab: React.FC<InwardOCRTabProps> = ({
 
             items.push({
               name: rawName.toUpperCase(),
-              pack: tokens[1] || '10*T',
-              hsn: hsn || '300490',
+              pack: tokens[1] || '',
+              hsn: hsn || '',
               dmrp,
-              batch: batch || 'B-' + Math.floor(1000 + Math.random() * 9000),
-              exp: exp || '2028-12',
+              batch: batch || '',
+              exp: exp || '',
               mrp,
               rate,
               disc,
               scheme,
               gst,
               qty,
-              salt: 'Pharma Formulation',
-              company: distributor.split(' ')[0] || 'Pharma',
-              rack: 'RACK-GEN',
+              salt: '',
+              company: '',
+              rack: '',
               tabsPerStrip: 10,
             });
           } else {
@@ -661,13 +662,19 @@ export const InwardOCRTab: React.FC<InwardOCRTabProps> = ({
   // -------------------------------------------------------------
   // RECONCILIATION HELPER: Check which items exist or are missing
   // -------------------------------------------------------------
+  const sameStock = (m: Medicine, item: ScannedInvoiceItem) =>
+    m.name.trim().toLowerCase() === item.name.trim().toLowerCase() &&
+    (!item.batch || !m.batch || m.batch.trim().toLowerCase() === item.batch.trim().toLowerCase());
+
+  const missingFields = (item: ScannedInvoiceItem) =>
+    [!item.name.trim() && 'name', !(Number(item.qty) > 0) && 'quantity', !(Number(item.mrp) > 0) && 'MRP',
+      item.exp && !/^\d{4}-(0[1-9]|1[0-2])(-\d{2})?$/.test(item.exp) && 'expiry as YYYY-MM']
+      .filter(Boolean)
+      .join(', ');
+
   const reconcileScannedItems = (items: ScannedInvoiceItem[]): ScannedInvoiceItem[] => {
     return items.map(item => {
-      const exists = medicines.some(
-        m =>
-          m.name.trim().toLowerCase() === item.name.trim().toLowerCase() ||
-          (item.batch && m.batch && m.batch.trim().toLowerCase() === item.batch.trim().toLowerCase())
-      );
+      const exists = medicines.some(m => sameStock(m, item));
       return {
         ...item,
         isNewMedicine: !exists,
@@ -680,7 +687,12 @@ export const InwardOCRTab: React.FC<InwardOCRTabProps> = ({
   // -------------------------------------------------------------
   const handleCommitToStock = (invoiceDataToCommit?: ScannedInvoiceData, confidenceNote?: string) => {
     const data = invoiceDataToCommit || scannedResult;
-    if (!data) return;
+    if (!data || isCommitted) return;
+    const incomplete = data.items.find(item => missingFields(item));
+    if (incomplete) {
+      setErrorNotice(`Nothing was added. "${incomplete.name}" needs: ${missingFields(incomplete)}. Edit the row first.`);
+      return;
+    }
 
     // 1. REGISTER OR UPDATE DISTRIBUTOR
     let isNewDist = false;
@@ -725,11 +737,7 @@ export const InwardOCRTab: React.FC<InwardOCRTabProps> = ({
       const nextList = [...prev];
 
       data.items.forEach((item, idx) => {
-        const existingIdx = nextList.findIndex(
-          m =>
-            m.name.trim().toLowerCase() === item.name.trim().toLowerCase() ||
-            (item.batch && m.batch && m.batch.trim().toLowerCase() === item.batch.trim().toLowerCase())
-        );
+        const existingIdx = nextList.findIndex(m => sameStock(m, item));
 
         if (existingIdx >= 0) {
           // UPDATE EXISTING MEDICINE STOCK
@@ -737,7 +745,7 @@ export const InwardOCRTab: React.FC<InwardOCRTabProps> = ({
           const current = nextList[existingIdx];
           nextList[existingIdx] = {
             ...current,
-            stock: Number((current.stock + Number(item.qty || 0)).toFixed(1)),
+            stock: Number((current.stock + Number(item.qty || 0)).toFixed(4)),
             rate: Number(item.rate) || current.rate,
             mrp: Number(item.mrp) || current.mrp,
             omrp: item.dmrp !== undefined && item.dmrp > 0 ? item.dmrp : current.omrp,
@@ -758,23 +766,23 @@ export const InwardOCRTab: React.FC<InwardOCRTabProps> = ({
           const newMedicine: Medicine = {
             id: 'MED-OCR-' + (Date.now() + idx),
             name: item.name.trim(),
-            company: item.company || 'Standard Pharma',
+            company: item.company || '',
             dist: data.distributor,
-            salt: item.salt || 'Pharmaceutical Formulation',
-            hsn: item.hsn || '300490',
-            batch: item.batch || `B-${Math.floor(1000 + Math.random() * 9000)}`,
+            salt: item.salt || '',
+            hsn: item.hsn || '',
+            batch: item.batch || '',
             pack: item.pack || '10*10',
             group: 'General Inward',
-            rack: item.rack || 'RACK-A1',
+            rack: item.rack || '',
             stock: Number(item.qty || 0),
             rate: Number(item.rate || 0),
             omrp: Number(item.dmrp || 0),
             mrp: Number(item.mrp || 0),
             scheme: item.scheme || '0.00',
-            gst: Number(item.gst || 12),
+            gst: Number(item.gst || 0),
             disc: Number(item.disc || 0),
             tabsPerStrip: item.tabsPerStrip || 10,
-            expiry: item.exp || '2028-12',
+            expiry: item.exp || '',
           };
           nextList.unshift(newMedicine);
         }
@@ -926,16 +934,9 @@ export const InwardOCRTab: React.FC<InwardOCRTabProps> = ({
           ? ` ${finalInvoiceData.skippedRowCount} line${finalInvoiceData.skippedRowCount === 1 ? '' : 's'} on the bill could not be read reliably and ${finalInvoiceData.skippedRowCount === 1 ? 'was' : 'were'} skipped — check the physical bill and add ${finalInvoiceData.skippedRowCount === 1 ? 'it' : 'them'} manually.`
           : '';
 
-      // Auto-commit immediately to provide instant real-time sync
-      handleCommitToStock(
-        finalInvoiceData,
-        usedOnDeviceFallback
-          ? '⚠ Read via offline on-device OCR (no AI key configured) — double-check quantities, prices, and batch numbers below before billing against this stock.' +
-              skippedNote
-          : usedPuterOcr
-          ? '⚡ Read via online OCR — double-check quantities, prices, and batch numbers below before billing against this stock.' + skippedNote
-          : skippedNote || undefined
-      );
+      // Nothing reaches stock until the user has checked the rows and confirms.
+      const note = usedOnDeviceFallback || usedPuterOcr ? 'Read by OCR: check every figure against the bill.' : '';
+      setSuccessNotice(`${reconciledItems.length} line(s) read. Review, then add to stock. ${note}${skippedNote}`);
     } catch (err: any) {
       console.error('Invoice processing failed:', err);
       setErrorNotice(err.message || 'Failed to extract invoice data. Please ensure the bill is legible.');
@@ -1056,9 +1057,6 @@ export const InwardOCRTab: React.FC<InwardOCRTabProps> = ({
   const handleSaveEditRow = () => {
     if (editingItemIdx === null || !editFormData || !scannedResult) return;
 
-    const oldItem = scannedResult.items[editingItemIdx];
-    const qtyDiff = Number(editFormData.qty || 0) - Number(oldItem.qty || 0);
-
     const updatedItems = [...scannedResult.items];
     updatedItems[editingItemIdx] = editFormData;
 
@@ -1068,95 +1066,48 @@ export const InwardOCRTab: React.FC<InwardOCRTabProps> = ({
     const updatedScanned = {
       ...scannedResult,
       items: updatedItems,
-      totalCost: Number(newTotal.toFixed(2)),
+      totalCost: Number(formatAmount(newTotal)),
     };
 
     setScannedResult(updatedScanned);
     setEditingItemIdx(null);
     setEditFormData(null);
 
-    // Apply granular updates to live medicine catalog without touching other
-    // items. Matched against oldItem (the name/batch this row was actually
-    // committed to stock under), never editFormData — matching on the new,
-    // just-corrected name means "fixing a garbled OCR name" (the whole
-    // point of this edit form) can never find the already-committed record
-    // it's supposed to be fixing, silently leaving the garbled duplicate in
-    // live stock while the review table shows the correction as applied.
-    setMedicines(prev =>
-      prev.map(m => {
-        if (
-          m.name.trim().toLowerCase() === oldItem.name.trim().toLowerCase() ||
-          (oldItem.batch && m.batch && m.batch.trim().toLowerCase() === oldItem.batch.trim().toLowerCase())
-        ) {
-          return {
-            ...m,
-            name: editFormData.name,
-            company: editFormData.company || m.company,
-            salt: editFormData.salt || m.salt,
-            rate: Number(editFormData.rate) || m.rate,
-            mrp: Number(editFormData.mrp) || m.mrp,
-            batch: editFormData.batch || m.batch,
-            expiry: editFormData.exp || m.expiry,
-            rack: editFormData.rack || m.rack,
-            stock: Math.max(0, Number((m.stock + qtyDiff).toFixed(1))),
-          };
-        }
-        return m;
-      })
-    );
   };
 
   const handleDeleteRow = (index: number) => {
     if (!scannedResult) return;
-    const itemToDelete = scannedResult.items[index];
     const updatedItems = scannedResult.items.filter((_, idx) => idx !== index);
     const newTotal = updatedItems.reduce((sum, it) => sum + Number(it.rate || 0) * Number(it.qty || 0), 0);
 
     const updatedScanned = {
       ...scannedResult,
       items: updatedItems,
-      totalCost: Number(newTotal.toFixed(2)),
+      totalCost: Number(formatAmount(newTotal)),
     };
 
     setScannedResult(updatedScanned);
 
-    // Deduct stock for deleted row only
-    if (itemToDelete) {
-      setMedicines(prev =>
-        prev.map(m => {
-          if (
-            m.name.trim().toLowerCase() === itemToDelete.name.trim().toLowerCase() ||
-            (itemToDelete.batch && m.batch && m.batch.trim().toLowerCase() === itemToDelete.batch.trim().toLowerCase())
-          ) {
-            return {
-              ...m,
-              stock: Math.max(0, Number((m.stock - Number(itemToDelete.qty || 0)).toFixed(1))),
-            };
-          }
-          return m;
-        })
-      );
-    }
   };
 
   const handleAddNewManualItem = () => {
     if (!scannedResult) return;
     const newItem: ScannedInvoiceItem = {
-      name: 'NEW MEDICINE ITEM',
-      company: 'Standard Pharma',
-      salt: 'Active Molecule',
-      pack: '10*10',
-      hsn: '300490',
-      batch: `BN-${Math.floor(100 + Math.random() * 900)}`,
-      exp: '2028-12',
-      qty: 10,
-      rate: 50.0,
-      dmrp: 0.0,
-      mrp: 75.0,
+      name: '',
+      company: '',
+      salt: '',
+      pack: '',
+      hsn: '',
+      batch: '',
+      exp: '',
+      qty: 0,
+      rate: 0,
+      dmrp: 0,
+      mrp: 0,
       scheme: '0.00',
-      disc: 0.0,
-      gst: 12.0,
-      rack: 'RACK-A1',
+      disc: 0,
+      gst: 0,
+      rack: '',
       tabsPerStrip: 10,
       isNewMedicine: true,
     };
@@ -1167,37 +1118,13 @@ export const InwardOCRTab: React.FC<InwardOCRTabProps> = ({
     const updatedScanned = {
       ...scannedResult,
       items: updatedItems,
-      totalCost: Number(newTotal.toFixed(2)),
+      totalCost: Number(formatAmount(newTotal)),
     };
 
     setScannedResult(updatedScanned);
 
-    // Add only this new single medicine to inventory
-    const newMedRecord: Medicine = {
-      id: 'MED-OCR-' + Date.now(),
-      name: newItem.name.trim(),
-      company: newItem.company,
-      dist: scannedResult.distributor,
-      salt: newItem.salt,
-      hsn: newItem.hsn,
-      batch: newItem.batch,
-      pack: newItem.pack,
-      group: 'General Inward',
-      rack: newItem.rack || 'RACK-A1',
-      stock: Number(newItem.qty || 0),
-      rate: Number(newItem.rate || 0),
-      omrp: 0,
-      mrp: Number(newItem.mrp || 0),
-      scheme: '0.00',
-      gst: Number(newItem.gst || 12),
-      disc: 0,
-      tabsPerStrip: 10,
-      expiry: newItem.exp,
-    };
-    setMedicines(prev => [newMedRecord, ...prev]);
   };
 
-  // Export Inward Report to CSV
   const handleExportCSV = () => {
     if (!scannedResult) return;
     const headers = [
@@ -1225,10 +1152,10 @@ export const InwardOCRTab: React.FC<InwardOCRTabProps> = ({
       item.batch,
       item.exp,
       item.qty,
-      item.rate.toFixed(2),
-      item.mrp.toFixed(2),
+      formatAmount(item.rate),
+      formatAmount(item.mrp),
       item.gst,
-      (item.rate * item.qty).toFixed(2),
+      formatAmount(item.rate * item.qty),
       item.isNewMedicine ? 'NEW MEDICINE ADDED' : 'EXISTING STOCK UPDATED',
     ]);
 
@@ -1272,7 +1199,7 @@ export const InwardOCRTab: React.FC<InwardOCRTabProps> = ({
             </span>
           </div>
           <p className="text-sm text-text-muted mt-1 max-w-3xl leading-relaxed">
-            Upload ANY distributor purchase invoice (PDF, photo, scan, camera, or text). The system automatically registers the distributor's name, phone, address, GSTIN, and drug license number (when printed on the bill), auto-adds missing medicines into the catalog layout, and updates existing stock balances.
+            Upload a distributor invoice (PDF, photo, camera or pasted text). Check the lines that were read, then add them to stock. Figures that could not be read are left blank.
           </p>
         </div>
 
@@ -1519,6 +1446,14 @@ INV NO: A002223, Date: 2026-08-19
       </div>
 
       {/* 3. ACTIVE INVOICE RECONCILIATION & STOCK INGESTION WORKSPACE */}
+      {scannedResult && !isCommitted && (
+        <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl border border-warning/40 bg-warning/10">
+          <p className="text-sm text-text">Not yet in stock. Check each row against the paper bill.</p>
+          <button type="button" className="btn btn-primary min-h-11" onClick={() => handleCommitToStock()}>
+            Add to stock
+          </button>
+        </div>
+      )}
       {scannedResult && (
         <div className="p-6 rounded-3xl bg-surface/90 backdrop-blur-2xl border border-border shadow-2xl space-y-6 animate-in fade-in">
           {/* Header & Status Badges */}
@@ -1640,7 +1575,7 @@ INV NO: A002223, Date: 2026-08-19
                     }}
                     className="w-3.5 h-3.5 rounded text-emerald-500 focus:ring-emerald-500 cursor-pointer"
                   />
-                  <span>Record {currencySymbol}{scannedResult.totalCost.toFixed(2)} in Daily Expense Ledger</span>
+                  <span>Record {currencySymbol}{formatAmount(scannedResult.totalCost)} in Daily Expense Ledger</span>
                 </label>
               </div>
             </div>
@@ -1651,7 +1586,7 @@ INV NO: A002223, Date: 2026-08-19
             <div className="p-3.5 rounded-2xl bg-surface border border-border space-y-1">
               <p className="text-text-muted">Total Purchase Cost</p>
               <h4 className="text-lg font-bold text-emerald-600 dark:text-emerald-400 font-mono">
-                {currencySymbol} {scannedResult.totalCost.toFixed(2)}
+                {currencySymbol} {formatAmount(scannedResult.totalCost)}
               </h4>
             </div>
 
@@ -1785,17 +1720,18 @@ INV NO: A002223, Date: 2026-08-19
 
                         <td className="p-3 font-mono text-[11px]">
                           <span className="font-bold text-primary block">{item.batch}</span>
-                          <span className="text-text-muted block">Exp: {item.exp}</span>
+                          <span className="text-text-muted block">Exp: {item.exp || 'not read'}</span>
+                          {missingFields(item) && <span className="text-danger block font-bold">Needs {missingFields(item)}</span>}
                         </td>
 
                         <td className="p-3 font-mono text-text-muted text-[11px]">{item.hsn}</td>
 
                         <td className="p-3 font-mono font-bold text-emerald-600 dark:text-emerald-400 text-sm">
-                          {currencySymbol} {item.rate.toFixed(2)}
+                          {currencySymbol} {formatAmount(item.rate)}
                         </td>
 
                         <td className="p-3 font-mono">
-                          <span className="font-bold text-text block">{currencySymbol} {item.mrp.toFixed(2)}</span>
+                          <span className="font-bold text-text block">{currencySymbol} {formatAmount(item.mrp)}</span>
                           <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">{marginPercent}% Margin</span>
                         </td>
 
@@ -1807,7 +1743,7 @@ INV NO: A002223, Date: 2026-08-19
                         </td>
 
                         <td className="p-3 text-right font-mono font-bold text-text text-sm">
-                          {currencySymbol} {rowCost.toFixed(2)}
+                          {currencySymbol} {formatAmount(rowCost)}
                         </td>
 
                         <td className="p-3 text-center">
@@ -1849,7 +1785,7 @@ INV NO: A002223, Date: 2026-08-19
                 {scannedResult.items.length} Line Items &bull; {newMedsCount} New Medicines Added
               </span>
               <span className="text-xl font-mono font-black text-emerald-700 dark:text-emerald-300">
-                {currencySymbol} {scannedResult.totalCost.toFixed(2)}
+                {currencySymbol} {formatAmount(scannedResult.totalCost)}
               </span>
             </div>
           </div>
@@ -1909,7 +1845,7 @@ INV NO: A002223, Date: 2026-08-19
                 <input
                   type="number"
                   value={editFormData.qty}
-                  onChange={e => setEditFormData({ ...editFormData, qty: Number(e.target.value) || 1 })}
+                  onChange={e => setEditFormData({ ...editFormData, qty: Number(e.target.value) || 0 })}
                   className="w-full p-2.5 bg-surface border border-border rounded-xl text-text font-mono font-bold outline-none focus:border-primary"
                 />
               </div>
@@ -1961,7 +1897,7 @@ INV NO: A002223, Date: 2026-08-19
                 <label className="font-semibold text-text-muted block mb-1">Rack Location</label>
                 <input
                   type="text"
-                  value={editFormData.rack || 'RACK-A1'}
+                  value={editFormData.rack || ''}
                   onChange={e => setEditFormData({ ...editFormData, rack: e.target.value })}
                   className="w-full p-2.5 bg-surface border border-border rounded-xl text-text outline-none focus:border-primary"
                 />
@@ -2016,7 +1952,7 @@ INV NO: A002223, Date: 2026-08-19
                   <span className="text-[11px] text-emerald-600 dark:text-emerald-400">
                     {entry.itemCount} Items ({entry.newMedsCount} new added)
                   </span>
-                  <span className="font-mono font-bold text-text">{currencySymbol} {entry.totalCost.toFixed(2)}</span>
+                  <span className="font-mono font-bold text-text">{currencySymbol} {formatAmount(entry.totalCost)}</span>
                 </div>
               </div>
             ))}

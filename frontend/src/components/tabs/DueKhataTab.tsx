@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { CollectDueModal } from '../modals/CollectDueModal';
 import {
   CreditCard,
   Download,
@@ -12,12 +13,13 @@ import { InvoiceConfig, PatientRecord } from '../../types';
 import { formatPatientId, stripPatientIdPrefix } from '../../utils/patientUtils';
 import { exportToCSV, formatWhatsAppPhone } from '../../utils/exportCsv';
 import { getCurrencySymbol } from '../../utils/currency';
-import { getTodayISODate } from '../../utils/dateUtils';
+import { formatAmount, getRegion } from '../../utils/region';
 
 interface DueKhataTabProps {
   invoiceConfig?: InvoiceConfig;
   patientsDue: PatientRecord[];
-  setPatientsDue: React.Dispatch<React.SetStateAction<PatientRecord[]>>;
+  /** Reload balances after the server has recorded a payment. */
+  onCollected: () => void;
   shopName: string;
   shopPhone: string;
 }
@@ -25,7 +27,7 @@ interface DueKhataTabProps {
 export const DueKhataTab: React.FC<DueKhataTabProps> = ({
   invoiceConfig,
   patientsDue,
-  setPatientsDue,
+  onCollected,
   shopName,
   shopPhone,
 }) => {
@@ -43,47 +45,22 @@ export const DueKhataTab: React.FC<DueKhataTabProps> = ({
 
   const handleSendWhatsAppReminder = (p: PatientRecord) => {
     const formatted = formatWhatsAppPhone(p.phone);
-    if (!formatted || formatted.length < 10) {
+    if (!formatted) {
       alert(`Invalid phone number for ${p.name}`);
       return;
     }
-    const msg = `Dear ${p.name},\nThis is a gentle payment reminder from ${shopName} that your pending account due balance is ${currencySymbol}${p.totalDue.toFixed(2)} (Ref: ${formatPatientId(p.id)}).\nKindly clear your dues at your convenience.\nHelpline: ${shopPhone}\nThank you!`;
+    const msg = `Dear ${p.name},\nThis is a gentle payment reminder from ${shopName} that your pending account due balance is ${currencySymbol}${formatAmount(p.totalDue)} (Ref: ${formatPatientId(p.id)}).\nKindly clear your dues at your convenience.\nHelpline: ${shopPhone}\nThank you!`;
     const url = `https://api.whatsapp.com/send?phone=${formatted}&text=${encodeURIComponent(msg)}`;
     window.open(url, '_blank');
   };
 
-  const handleCollectDue = (patientId: string) => {
-    const p = patientsDue.find(item => item.id === patientId);
-    if (!p) return;
-
-    const collectedInput = prompt(
-      `Collect due payment for ${p.name} (Current Outstanding: ${currencySymbol}${p.totalDue.toFixed(2)}):`,
-      p.totalDue.toString()
-    );
-
-    if (collectedInput !== null) {
-      const amount = parseFloat(collectedInput);
-      if (!isNaN(amount) && amount > 0) {
-        setPatientsDue(prev =>
-          prev
-            .map(item => {
-              if (item.id === patientId) {
-                const newDue = Math.max(0, item.totalDue - amount);
-                return { ...item, totalDue: newDue, lastDate: getTodayISODate() };
-              }
-              return item;
-            })
-            .filter(item => item.totalDue > 0)
-        );
-        alert(`Collected ${currencySymbol}${amount.toFixed(2)} from ${p.name}. Balance updated!`);
-      }
-    }
-  };
+  const [collecting, setCollecting] = useState<PatientRecord | null>(null);
+  const [notice, setNotice] = useState('');
 
   const handleExportCSV = () => {
     exportToCSV(
       'patient_due_register',
-      ['Patient ID', 'Patient Name', 'Phone', 'Address', 'Doctor Reference', 'Reason', 'Last Date', 'Total Due (INR)'],
+      ['Patient ID', 'Patient Name', 'Phone', 'Address', 'Doctor Reference', 'Reason', 'Last Date', `Total Due (${getRegion().currency})`],
       patientsDue.map(p => [
         formatPatientId(p.id),
         p.name,
@@ -92,13 +69,27 @@ export const DueKhataTab: React.FC<DueKhataTabProps> = ({
         p.doc || '',
         p.reason,
         p.lastDate,
-        p.totalDue.toFixed(2),
+        formatAmount(p.totalDue),
       ])
     );
   };
 
   return (
     <div className="space-y-6">
+      {collecting && (
+        <CollectDueModal
+          account={collecting}
+          currencySymbol={currencySymbol}
+          onClose={() => setCollecting(null)}
+          onCollected={message => {
+            setNotice(message);
+            onCollected();
+          }}
+        />
+      )}
+      {notice && (
+        <p role="status" className="p-3 rounded-2xl border border-success/40 bg-success/15 text-sm text-text">{notice}</p>
+      )}
       {/* Header Bar */}
       <div className="p-6 rounded-3xl bg-surface backdrop-blur-xl border border-border shadow-xl flex justify-between items-center flex-wrap gap-4 text-text">
         <div>
@@ -115,7 +106,7 @@ export const DueKhataTab: React.FC<DueKhataTabProps> = ({
 
         <div className="flex items-center gap-3 flex-wrap">
           <div className="bg-danger/15 border border-danger/30 px-3.5 py-2 rounded-2xl text-xs font-bold text-danger backdrop-blur-md">
-            Total Outstanding: <span className="font-mono text-sm text-danger">{currencySymbol} {totalDueSum.toFixed(2)}</span>
+            Total Outstanding: <span className="font-mono text-sm text-danger">{currencySymbol} {formatAmount(totalDueSum)}</span>
           </div>
 
           <button
@@ -177,7 +168,7 @@ export const DueKhataTab: React.FC<DueKhataTabProps> = ({
                     <td className="p-3.5 text-text-muted">{p.reason}</td>
                     <td className="p-3.5 text-text-muted font-mono">{p.lastDate}</td>
                     <td className="p-3.5 font-extrabold text-danger font-mono text-sm">
-                      {currencySymbol} {p.totalDue.toFixed(2)}
+                      {currencySymbol} {formatAmount(p.totalDue)}
                     </td>
                     <td className="p-3.5 text-center">
                       <div className="flex items-center justify-center gap-2">
@@ -188,7 +179,7 @@ export const DueKhataTab: React.FC<DueKhataTabProps> = ({
                           <MessageCircle className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> Remind
                         </button>
                         <button
-                          onClick={() => handleCollectDue(p.id)}
+                          onClick={() => setCollecting(p)}
                           className="bg-danger/15 hover:bg-danger/25 text-danger border border-danger/30 px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition backdrop-blur-sm cursor-pointer"
                         >
                           <HandCoins className="w-3.5 h-3.5" /> Collect

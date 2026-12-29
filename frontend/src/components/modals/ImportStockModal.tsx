@@ -1,3 +1,4 @@
+import { formatAmount } from '../../utils/region';
 import React, { useRef, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Download, FileSpreadsheet, Upload, X } from 'lucide-react';
 import { Medicine } from '../../types';
@@ -148,7 +149,7 @@ export const ImportStockModal: React.FC<ImportStockModalProps> = ({ isOpen, onCl
                         <td className="p-2 font-semibold text-text">{m.name}</td>
                         <td className="p-2 text-text-muted">{m.pack}</td>
                         <td className="p-2 text-text-muted">{m.stock}</td>
-                        <td className="p-2 text-text-muted">{m.mrp.toFixed(2)}</td>
+                        <td className="p-2 text-text-muted">{formatAmount(m.mrp)}</td>
                         <td className="p-2 text-text-muted">{m.gst}</td>
                       </tr>
                     ))}

@@ -1,3 +1,4 @@
+import { getTodayISODate } from '../../utils/dateUtils';
 import React, { useEffect, useRef, useState } from 'react';
 import { Plus, Stethoscope, Trash2, X } from 'lucide-react';
 import { OPDVisit, PatientRecord } from '../../types';
@@ -37,7 +38,7 @@ export const AddOPDModal: React.FC<AddOPDModalProps> = ({
     return list.length > 0 ? list[0] : 'CUSTOM';
   });
   const [customDoc, setCustomDoc] = useState('');
-  const [vdate, setVdate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [vdate, setVdate] = useState(() => getTodayISODate());
   const [rvdate, setRvdate] = useState(() => {
     const d = new Date();
     d.setDate(d.getDate() + 7);
@@ -218,8 +219,8 @@ export const AddOPDModal: React.FC<AddOPDModalProps> = ({
         age: parsedAge,
         gender: parsedGender,
         ageGender: ageSex.trim() || undefined,
-        addr: 'Local Area',
-        address: 'Local Area',
+        addr: '',
+        address: '',
         doc: finalDoctor,
         doctor: finalDoctor,
         reason: `OPD Consultation: ${finalDoctor} (${vdate})`,

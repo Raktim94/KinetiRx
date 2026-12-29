@@ -1,3 +1,4 @@
+import { formatAmount } from './region.ts';
 import { InvoiceConfig, InvoicePrintData } from '../types';
 import { formatPatientId } from './patientUtils';
 import { escHtml as esc, printHtml } from './printUtils';
@@ -15,7 +16,7 @@ export function resolvePrinterFormat(config: InvoiceConfig, override?: PrinterFo
 }
 
 function moneyFor(currencySymbol: string) {
-  return (n: number): string => `${currencySymbol} ${n.toFixed(2)}`;
+  return (n: number): string => `${currencySymbol} ${formatAmount(n)}`;
 }
 
 // Thermal receipts (58mm / 80mm) — self-contained HTML, no dependency on the
@@ -37,9 +38,9 @@ function buildThermalHtml(config: InvoiceConfig, invoice: InvoicePrintData, widt
         <td colspan="3" style="padding-top:3px;">${esc(it.name)}</td>
       </tr>
       <tr>
-        <td style="color:#333;">${it.qty} x ${it.price.toFixed(2)}</td>
+        <td style="color:#333;">${esc(it.qty)} x ${formatAmount(it.price)}</td>
         <td></td>
-        <td style="text-align:right;font-weight:700;">${it.total.toFixed(2)}</td>
+        <td style="text-align:right;font-weight:700;">${formatAmount(it.total)}</td>
       </tr>`
     )
     .join('');
@@ -78,7 +79,7 @@ function buildThermalHtml(config: InvoiceConfig, invoice: InvoicePrintData, widt
   <div class="center bold" style="font-size:${widthMm === 58 ? '12px' : '13px'};">${esc(config.name)}</div>
   <div class="center small">${esc(config.addr)}</div>
   <div class="center small">Ph: ${esc(config.phone)}</div>
-  <div class="center small">DL: ${esc(config.dl)} | GSTIN: ${esc(config.gst)}</div>
+  <div class="center small">DL: ${esc(config.dl || 'N/A')} | ${!config.country || config.country === 'IN' ? 'GSTIN' : 'Tax ID'}: ${esc(config.gst || 'N/A')}</div>
   <div class="divider"></div>
   <table>
     <tr><td>Inv#</td><td style="text-align:right;">${esc(invoice.invNo)}</td></tr>
@@ -95,6 +96,7 @@ function buildThermalHtml(config: InvoiceConfig, invoice: InvoicePrintData, widt
     ${invoice.discountPercent > 0
       ? `<tr><td>Discount (${invoice.discountPercent}%)</td><td style="text-align:right;">-${money(invoice.subtotal * (invoice.discountPercent / 100))}</td></tr>`
       : ''}
+    ${invoice.addedTax ? `<tr><td>${esc(config.taxLabel || 'Tax')} added</td><td style="text-align:right;">${money(invoice.addedTax)}</td></tr>` : ''}
     <tr class="bold" style="font-size:${widthMm === 58 ? '11.5px' : '12.5px'};">
       <td>Grand Total</td><td style="text-align:right;">${money(invoice.grandTotal)}</td>
     </tr>
@@ -124,8 +126,8 @@ function buildA4Html(config: InvoiceConfig, invoice: InvoicePrintData): string {
         <td class="c">${idx + 1}</td>
         <td class="b">${esc(it.name)}</td>
         <td class="c">${it.qty}</td>
-        <td class="r">${currencySymbol} ${Math.abs(it.price).toFixed(2)}</td>
-        <td class="r b">${currencySymbol} ${it.total.toFixed(2)}</td>
+        <td class="r">${currencySymbol} ${formatAmount(Math.abs(it.price))}</td>
+        <td class="r b">${currencySymbol} ${formatAmount(it.total)}</td>
       </tr>`
     )
     .join('');
@@ -166,7 +168,7 @@ function buildA4Html(config: InvoiceConfig, invoice: InvoicePrintData): string {
     <div class="header">
       <div>
         <div class="shop-name">${esc(config.name)}</div>
-        <div class="shop-sub">DL No: ${esc(config.dl || 'DL-19A')} | GSTIN: ${esc(config.gst || 'N/A')}</div>
+        <div class="shop-sub">DL No: ${esc(config.dl || 'N/A')} | ${!config.country || config.country === 'IN' ? 'GSTIN' : 'Tax ID'}: ${esc(config.gst || 'N/A')}</div>
         <div class="shop-sub">${esc(config.addr)} • ${esc(config.phone)}</div>
       </div>
       <div class="meta">
@@ -212,14 +214,15 @@ function buildA4Html(config: InvoiceConfig, invoice: InvoicePrintData): string {
         ${config.waGroup ? `<div class="paid" style="margin-top:4px;">WhatsApp Group: ${esc(config.waGroup)}</div>` : ''}
       </div>
       <div class="totals">
-        <div class="row"><span>Sub-Total:</span><span>${currencySymbol} ${invoice.subtotal.toFixed(2)}</span></div>
+        <div class="row"><span>Sub-Total:</span><span>${currencySymbol} ${formatAmount(invoice.subtotal)}</span></div>
         ${invoice.discountPercent > 0
           ? `<div class="row" style="color:#4338ca;font-weight:700;"><span>Discount (${invoice.discountPercent}%):</span><span>- ${currencySymbol} ${(invoice.subtotal * (invoice.discountPercent / 100)).toFixed(2)}</span></div>`
           : ''}
-        <div class="grand"><span>Grand Total:</span><span>${currencySymbol} ${invoice.grandTotal.toFixed(2)}</span></div>
-        <div class="row paid"><span>Paid:</span><span>${currencySymbol} ${invoice.paidAmount.toFixed(2)}</span></div>
+        ${invoice.addedTax ? `<div class="row"><span>${esc(config.taxLabel || 'Tax')} added:</span><span>${currencySymbol} ${formatAmount(invoice.addedTax)}</span></div>` : ''}
+        <div class="grand"><span>Grand Total:</span><span>${currencySymbol} ${formatAmount(invoice.grandTotal)}</span></div>
+        <div class="row paid"><span>Paid:</span><span>${currencySymbol} ${formatAmount(invoice.paidAmount)}</span></div>
         ${invoice.dueAmount > 0
-          ? `<div class="row due" style="border-top:1px dashed #fca5a5;padding-top:2px;"><span>Due Balance:</span><span>${currencySymbol} ${invoice.dueAmount.toFixed(2)}</span></div>`
+          ? `<div class="row due" style="border-top:1px dashed #fca5a5;padding-top:2px;"><span>Due Balance:</span><span>${currencySymbol} ${formatAmount(invoice.dueAmount)}</span></div>`
           : ''}
       </div>
     </div>

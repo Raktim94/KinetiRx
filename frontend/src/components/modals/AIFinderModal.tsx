@@ -1,3 +1,4 @@
+import { formatAmount } from '../../utils/region';
 import React, { useState } from 'react';
 import {
   Brain,
@@ -176,7 +177,7 @@ export const AIFinderModal: React.FC<AIFinderModalProps> = ({
                             <b className="text-emerald-600 dark:text-emerald-400">{item.stock} Units</b>
                           </p>
                           <p className="text-xs font-bold text-text font-mono mt-0.5">
-                            MRP: {currencySymbol} {item.mrp.toFixed(2)}
+                            MRP: {currencySymbol} {formatAmount(item.mrp)}
                           </p>
                         </div>
                         <button
@@ -230,7 +231,7 @@ export const AIFinderModal: React.FC<AIFinderModalProps> = ({
                           Company: <b className="text-text-muted">{alt.company}</b>
                         </p>
                         <p className="text-xs font-bold text-purple-700 dark:text-purple-300 font-mono mt-0.5">
-                          Est. MRP: {currencySymbol} {alt.mrp.toFixed(2)}
+                          Est. MRP: {currencySymbol} {formatAmount(alt.mrp)}
                         </p>
                       </div>
                       <button

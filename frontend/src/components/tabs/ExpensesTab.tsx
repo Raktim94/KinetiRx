@@ -1,3 +1,4 @@
+import { formatAmount } from '../../utils/region';
 import React, { useState } from 'react';
 import {
   Calendar,
@@ -54,7 +55,7 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
     exportToCSV(
       'daily_expenditures_register',
       ['Date', 'Expense Category', 'Description', 'Amount (INR)'],
-      filtered.map(e => [e.date, e.cat, e.desc, Number(e.amt).toFixed(2)])
+      filtered.map(e => [e.date, e.cat, e.desc, formatAmount(Number(e.amt))])
     );
   };
 
@@ -82,11 +83,11 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
 
         <div className="flex items-center gap-3 flex-wrap">
           <div className="bg-orange-500/20 border border-orange-500/30 px-3.5 py-2 rounded-2xl text-xs font-bold text-orange-700 dark:text-orange-300 backdrop-blur-md">
-            Today's Logged: <span className="font-mono text-sm text-orange-800 dark:text-orange-200">{currencySymbol} {todayExpensesSum.toFixed(2)}</span>
+            Today's Logged: <span className="font-mono text-sm text-orange-800 dark:text-orange-200">{currencySymbol} {formatAmount(todayExpensesSum)}</span>
           </div>
 
           <div className="bg-surface border border-border px-3.5 py-2 rounded-2xl text-xs font-bold text-text-muted backdrop-blur-md">
-            All-Time Total: <span className="font-mono text-sm text-text">{currencySymbol} {totalExpenseSum.toFixed(2)}</span>
+            All-Time Total: <span className="font-mono text-sm text-text">{currencySymbol} {formatAmount(totalExpenseSum)}</span>
           </div>
 
           <button
@@ -190,7 +191,7 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
                     </td>
                     <td className="p-3.5 text-text font-medium">{e.desc}</td>
                     <td className="p-3.5 font-mono font-bold text-warning text-right text-sm">
-                      {currencySymbol} {Number(e.amt).toFixed(2)}
+                      {currencySymbol} {formatAmount(Number(e.amt))}
                     </td>
                     {setExpenses && (
                       <td className="p-3.5 text-center">

@@ -1,21 +1,14 @@
+import { csvCell } from './csvCell';
+import { escHtml } from './printUtils';
+import { whatsappNumber } from './phone';
+import { formatAmount } from './region.ts';
 import { InvoiceConfig, InvoicePrintData, SalesRecord } from '../types';
 import { formatPatientId } from './patientUtils';
 import { getCurrencySymbol } from './currency';
 
 export function exportToCSV(filename: string, headers: string[], rows: (string | number | undefined)[][]) {
   // UTF-8 BOM so Excel automatically recognizes unicode / Indian currency and Bengali characters
-  let csvContent = '\uFEFF' + headers.map(h => `"${(h || '').replace(/"/g, '""')}"`).join(',') + '\n';
-
-  rows.forEach(row => {
-    const line = row
-      .map(cell => {
-        if (cell === null || cell === undefined) return '""';
-        const str = String(cell).replace(/"/g, '""');
-        return `"${str}"`;
-      })
-      .join(',');
-    csvContent += line + '\n';
-  });
+  const csvContent = '\uFEFF' + [headers, ...rows].map(row => row.map(csvCell).join(',')).join('\n') + '\n';
 
   const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
@@ -28,13 +21,8 @@ export function exportToCSV(filename: string, headers: string[], rows: (string |
   URL.revokeObjectURL(url);
 }
 
-export function formatWhatsAppPhone(phone: string): string {
-  if (!phone) return '';
-  const cleaned = phone.replace(/[^0-9]/g, '');
-  if (cleaned.length === 10) return '91' + cleaned;
-  if (cleaned.length === 12 && cleaned.startsWith('91')) return cleaned;
-  return cleaned;
-}
+/** wa.me digits, or '' (WhatsApp then asks who to send to) when the number is unclear. */
+export const formatWhatsAppPhone = (phone: string): string => whatsappNumber(phone || '');
 
 // Export Batch Invoices as a Single Printable HTML / PDF Document
 export function exportInvoicesHTML(
@@ -52,11 +40,11 @@ export function exportInvoicesHTML(
       const phone = inv.phone || 'N/A';
       const doctor = inv.doctor || 'Self Prescribed / OTC';
       const paymentMode = inv.mode || 'Cash';
-      const totalAmt = Number(inv.total || inv.amt || 0).toFixed(2);
-      const subtotal = Number(inv.subtotal || inv.total || inv.amt || 0).toFixed(2);
+      const totalAmt = formatAmount(Number(inv.total || inv.amt || 0));
+      const subtotal = formatAmount(Number(inv.subtotal || inv.total || inv.amt || 0));
       const discount = inv.discountPercent || 0;
-      const paid = Number(inv.paidAmount !== undefined ? inv.paidAmount : (inv.total || inv.amt || 0)).toFixed(2);
-      const due = Number(inv.dueAmount !== undefined ? inv.dueAmount : 0).toFixed(2);
+      const paid = formatAmount(Number(inv.paidAmount !== undefined ? inv.paidAmount : (inv.total || inv.amt || 0)));
+      const due = formatAmount(Number(inv.dueAmount !== undefined ? inv.dueAmount : 0));
 
       let itemsRows = '';
       if (inv.itemsDetail && inv.itemsDetail.length > 0) {
@@ -64,10 +52,10 @@ export function exportInvoicesHTML(
           .map(
             item => `
           <tr>
-            <td>${item.name}</td>
-            <td style="text-align:center;">${item.qty}</td>
-            <td style="text-align:right;">${currencySymbol}${Number(item.price).toFixed(2)}</td>
-            <td style="text-align:right; font-weight:bold;">${currencySymbol}${Number(item.total).toFixed(2)}</td>
+            <td>${escHtml(item.name)}</td>
+            <td style="text-align:center;">${escHtml(item.qty)}</td>
+            <td style="text-align:right;">${currencySymbol}${formatAmount(Number(item.price))}</td>
+            <td style="text-align:right; font-weight:bold;">${currencySymbol}${formatAmount(Number(item.total))}</td>
           </tr>
         `
           )
@@ -75,8 +63,8 @@ export function exportInvoicesHTML(
       } else {
         itemsRows = `
           <tr>
-            <td>${inv.items || inv.name || 'Pharmacy Medicines'}</td>
-            <td style="text-align:center;">${inv.qty || 1}</td>
+            <td>${escHtml(inv.items || inv.name || 'Pharmacy Medicines')}</td>
+            <td style="text-align:center;">${escHtml(inv.qty || 1)}</td>
             <td style="text-align:right;">${currencySymbol}${totalAmt}</td>
             <td style="text-align:right; font-weight:bold;">${currencySymbol}${totalAmt}</td>
           </tr>
@@ -87,27 +75,27 @@ export function exportInvoicesHTML(
       <div class="invoice-card" style="page-break-inside: avoid; border: 1px solid #cbd5e1; border-radius: 12px; padding: 20px; margin-bottom: 24px; background: #ffffff;">
         <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #e2e8f0; padding-bottom: 12px;">
           <div>
-            <h2 style="margin: 0; font-size: 18px; color: #0f172a;">${config.name}</h2>
-            <p style="margin: 2px 0 0 0; font-size: 11px; color: #475569;">DL: ${config.dl || 'N/A'} | GSTIN: ${config.gst || 'N/A'}</p>
-            <p style="margin: 2px 0 0 0; font-size: 11px; color: #475569;">Phone: ${config.phone} • ${config.addr}</p>
+            <h2 style="margin: 0; font-size: 18px; color: #0f172a;">${escHtml(config.name)}</h2>
+            <p style="margin: 2px 0 0 0; font-size: 11px; color: #475569;">DL: ${escHtml(config.dl || 'N/A')} | GSTIN: ${escHtml(config.gst || 'N/A')}</p>
+            <p style="margin: 2px 0 0 0; font-size: 11px; color: #475569;">Phone: ${escHtml(config.phone)} • ${escHtml(config.addr)}</p>
           </div>
           <div style="text-align: right;">
             <span style="background: #dcfce7; color: #166534; font-size: 11px; font-weight: bold; padding: 3px 8px; border-radius: 4px; border: 1px solid #86efac;">TAX INVOICE</span>
-            <p style="margin: 6px 0 0 0; font-family: monospace; font-weight: bold; font-size: 13px; color: #1e293b;">#${invNum}</p>
-            <p style="margin: 2px 0 0 0; font-size: 11px; color: #64748b; font-family: monospace;">Date: ${invDate}</p>
+            <p style="margin: 6px 0 0 0; font-family: monospace; font-weight: bold; font-size: 13px; color: #1e293b;">#${escHtml(invNum)}</p>
+            <p style="margin: 2px 0 0 0; font-size: 11px; color: #64748b; font-family: monospace;">Date: ${escHtml(invDate)}</p>
           </div>
         </div>
 
         <div style="display: flex; justify-content: space-between; margin: 12px 0; font-size: 11px; background: #f8fafc; padding: 10px 14px; border-radius: 8px; border: 1px solid #f1f5f9;">
           <div>
             <strong>Patient Details:</strong><br>
-            Name: <span style="color: #0f172a; font-weight: 600;">${patient}</span><br>
-            Phone: ${phone}<br>
-            ID: ${formatPatientId(inv.patientId) || `P-${idx + 1}`}
+            Name: <span style="color: #0f172a; font-weight: 600;">${escHtml(patient)}</span><br>
+            Phone: ${escHtml(phone)}<br>
+            ID: ${escHtml(formatPatientId(inv.patientId) || `P-${idx + 1}`)}
           </div>
           <div style="text-align: right;">
-            <strong>Doctor Ref:</strong> ${doctor}<br>
-            <strong>Payment Mode:</strong> ${paymentMode}
+            <strong>Doctor Ref:</strong> ${escHtml(doctor)}<br>
+            <strong>Payment Mode:</strong> ${escHtml(paymentMode)}
           </div>
         </div>
 
@@ -127,11 +115,11 @@ export function exportInvoicesHTML(
 
         <div style="display: flex; justify-content: space-between; align-items: flex-end; border-top: 1px solid #e2e8f0; padding-top: 10px; font-size: 11px;">
           <div style="color: #64748b; font-size: 10px; max-width: 60%;">
-            ${config.terms || 'Goods once sold cannot be returned without original cash memo.'}
+            ${escHtml(config.terms || 'Goods once sold cannot be returned without original cash memo.')}
           </div>
           <div style="text-align: right; font-family: monospace;">
             <p style="margin: 2px 0;">Subtotal: ${currencySymbol}${subtotal}</p>
-            ${discount > 0 ? `<p style="margin: 2px 0; color: #0284c7;">Discount (${discount}%): -${currencySymbol}${((Number(subtotal) * discount) / 100).toFixed(2)}</p>` : ''}
+            ${discount > 0 ? `<p style="margin: 2px 0; color: #0284c7;">Discount (${discount}%): -${currencySymbol}${formatAmount((Number(subtotal) * discount) / 100)}</p>` : ''}
             <p style="margin: 4px 0; font-size: 14px; font-weight: bold; color: #0f172a;">Grand Total: ${currencySymbol}${totalAmt}</p>
             <p style="margin: 2px 0; color: #166534; font-weight: bold;">Paid: ${currencySymbol}${paid}</p>
             ${Number(due) > 0 ? `<p style="margin: 2px 0; color: #e11d48; font-weight: bold;">Due Balance: ${currencySymbol}${due}</p>` : ''}
@@ -147,7 +135,7 @@ export function exportInvoicesHTML(
     <html>
       <head>
         <meta charset="utf-8">
-        <title>${filename} - ${dateRangeLabel}</title>
+        <title>${filename} - ${escHtml(dateRangeLabel)}</title>
         <style>
           body {
             font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
@@ -177,8 +165,8 @@ export function exportInvoicesHTML(
       <body>
         <div class="header-banner">
           <div>
-            <h1 style="margin: 0; font-size: 20px;">${config.name} - Invoices Archive</h1>
-            <p style="margin: 4px 0 0 0; font-size: 12px; color: #94a3b8;">Filter: ${dateRangeLabel} | Total Invoices: ${invoices.length}</p>
+            <h1 style="margin: 0; font-size: 20px;">${escHtml(config.name)} - Invoices Archive</h1>
+            <p style="margin: 4px 0 0 0; font-size: 12px; color: #94a3b8;">Filter: ${escHtml(dateRangeLabel)} | Total Invoices: ${invoices.length}</p>
           </div>
           <div class="no-print">
             <button onclick="window.print()" style="background: #4f46e5; color: #ffffff; border: none; padding: 10px 18px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 13px;">
@@ -270,11 +258,11 @@ export function exportGSTFilingSummary(filename: string, invoices: SalesRecord[]
       b.hsn,
       b.gstRate.toFixed(2),
       b.qty,
-      b.taxableValue.toFixed(2),
-      (b.taxAmount / 2).toFixed(2),
-      (b.taxAmount / 2).toFixed(2),
-      b.taxAmount.toFixed(2),
-      b.totalValue.toFixed(2),
+      formatAmount(b.taxableValue),
+      formatAmount(b.taxAmount / 2),
+      formatAmount(b.taxAmount / 2),
+      formatAmount(b.taxAmount),
+      formatAmount(b.totalValue),
     ]);
 
   exportToCSV(

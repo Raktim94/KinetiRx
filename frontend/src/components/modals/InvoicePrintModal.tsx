@@ -67,7 +67,7 @@ export const InvoicePrintModal: React.FC<InvoicePrintModalProps> = ({
                 </span>
               </h3>
               <p className="text-[11px] text-text-muted">
-                Official GST-compliant medical bill memo with complete itemization.
+                Itemised bill preview.
               </p>
             </div>
           </div>

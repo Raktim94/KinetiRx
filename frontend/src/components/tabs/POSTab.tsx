@@ -38,7 +38,7 @@ import { BarcodeModal } from '../modals/BarcodeModal';
 import { getCurrencySymbol } from '../../utils/currency';
 import { formatPatientId, stripPatientIdPrefix } from '../../utils/patientUtils';
 import { ApiError, checkoutApi } from '../../lib/api';
-import { formatAmount } from '../../utils/region';
+import { formatAmount, roundMoney } from '../../utils/region';
 import { samePhone, toE164, whatsappNumber } from '../../utils/phone';
 import { billTotals, expiryState, lineGross, settle } from '../../utils/checkout';
 import { randomId } from '../../utils/random';
@@ -71,6 +71,7 @@ const toPrintData = (sale: SalesRecord): InvoicePrintData => ({
   paidAmount: sale.paidAmount ?? 0,
   dueAmount: sale.dueAmount ?? 0,
   paymentMode: sale.mode,
+  addedTax: Math.max(0, roundMoney((sale.total ?? 0) - (sale.subtotal ?? 0) * (1 - (sale.discountPercent ?? 0) / 100) + (sale.refundAmount ?? 0))),
 });
 
 export interface POSTabProps {
@@ -787,7 +788,7 @@ export const POSTab: React.FC<POSTabProps> = ({
                               isLowStock ? 'text-rose-600 dark:text-rose-400' : 'text-text'
                             }`}
                           >
-                            {Number(item.stock.toFixed(2))} {isMed ? 'packs' : 'units'}
+                            {Number(formatAmount(item.stock))} {isMed ? 'packs' : 'units'}
                           </span>
                           <span
                             className={`block text-[10px] font-semibold ${

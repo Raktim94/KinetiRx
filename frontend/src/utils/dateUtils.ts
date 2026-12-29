@@ -1,18 +1,24 @@
+import { displayLocale, getRegion } from './region.ts';
+
 /**
  * Dynamic Date Utilities for Pharma Care Pro
  * Always uses the active system date rather than hardcoded dates.
  */
 
 export const getTodayISODate = (): string => {
-  const d = new Date();
-  const year = d.getFullYear();
-  const month = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
+  const { timeZone } = getRegion();
+  // en-CA formats as YYYY-MM-DD; the store's timezone decides the business day.
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: timeZone || undefined,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
 };
 
 export const getRelativeISODate = (daysOffset: number): string => {
-  const d = new Date();
+  const [y, m, today] = getTodayISODate().split('-').map(Number);
+  const d = new Date(y, m - 1, today);
   d.setDate(d.getDate() + daysOffset);
   const year = d.getFullYear();
   const month = String(d.getMonth() + 1).padStart(2, '0');
@@ -22,6 +28,7 @@ export const getRelativeISODate = (daysOffset: number): string => {
 
 export const getRelativeMonthYear = (monthsOffset: number): string => {
   const d = new Date();
+  d.setDate(1); // 31 January + 1 month must be February, not March
   d.setMonth(d.getMonth() + monthsOffset);
   const year = d.getFullYear();
   const month = String(d.getMonth() + 1).padStart(2, '0');
@@ -34,7 +41,7 @@ export const formatReadableDate = (isoDateStr?: string): string => {
     const [y, m, d] = isoDateStr.split('-').map(Number);
     if (!y || !m || !d) return isoDateStr;
     const dateObj = new Date(y, m - 1, d);
-    return dateObj.toLocaleDateString('en-US', {
+    return dateObj.toLocaleDateString(displayLocale(), {
       day: 'numeric',
       month: 'short',
       year: 'numeric',
@@ -45,8 +52,9 @@ export const formatReadableDate = (isoDateStr?: string): string => {
 };
 
 export const formatFullDateWithDay = (isoDateStr?: string): string => {
-  const d = isoDateStr ? new Date(isoDateStr) : new Date();
-  return d.toLocaleDateString('en-US', {
+  // A bare YYYY-MM-DD parses as UTC and would show the previous day west of Greenwich.
+  const d = isoDateStr ? new Date(`${isoDateStr.slice(0, 10)}T12:00:00`) : new Date();
+  return d.toLocaleDateString(displayLocale(), {
     weekday: 'long',
     year: 'numeric',
     month: 'long',

@@ -1,3 +1,4 @@
+import { formatAmount } from '../../utils/region';
 import React, { useState } from 'react';
 import {
   AlertTriangle,
@@ -133,7 +134,7 @@ export const UniversalDetailsModal: React.FC<UniversalDetailsModalProps> = ({
   const phonePeOnline = dailyRegister.phonePe ?? dailyRegister.upiSales ?? 0;
   const recordedExpenses = dailyRegister.expenses ?? dailyRegister.totalExpenses ?? 0;
   const bankDeposit = dailyRegister.bankShift ?? 0;
-  const netDrawerCash = expectedDrawerCash(registerSales, dailyRegister) ?? 0;
+  const netDrawerCash = expectedDrawerCash(dailyRegister) ?? 0;
   const cashReceipts = netDrawerCash - openingBD + recordedExpenses + bankDeposit;
 
   // 6. Stock SKUs
@@ -186,7 +187,7 @@ export const UniversalDetailsModal: React.FC<UniversalDetailsModalProps> = ({
               <div>
                 <h3 className="text-sm font-bold text-text">Customer Due Khata Ledger</h3>
                 <p className="text-[11px] text-rose-700 dark:text-rose-300 font-bold">
-                  Total Outstanding Balance: {currencySymbol} {totalDueSum.toFixed(2)} ({dueList.length} Patients)
+                  Total Outstanding Balance: {currencySymbol} {formatAmount(totalDueSum)} ({dueList.length} Patients)
                 </p>
               </div>
             </div>
@@ -200,7 +201,7 @@ export const UniversalDetailsModal: React.FC<UniversalDetailsModalProps> = ({
               <div>
                 <h3 className="text-sm font-bold text-text">Itemized Sales History & Invoices</h3>
                 <p className="text-[11px] text-primary font-bold">
-                  Total Billed Revenue: {currencySymbol} {totalSalesSum.toFixed(2)} ({salesList.length} Transactions)
+                  Total Billed Revenue: {currencySymbol} {formatAmount(totalSalesSum)} ({salesList.length} Transactions)
                 </p>
               </div>
             </div>
@@ -214,7 +215,7 @@ export const UniversalDetailsModal: React.FC<UniversalDetailsModalProps> = ({
               <div>
                 <h3 className="text-sm font-bold text-text">Daily Cash Drawer Reconciliation</h3>
                 <p className="text-[11px] text-emerald-700 dark:text-emerald-300 font-bold">
-                  Expected Cash In Drawer: {currencySymbol} {netDrawerCash.toFixed(2)}
+                  Expected Cash In Drawer: {currencySymbol} {formatAmount(netDrawerCash)}
                 </p>
               </div>
             </div>
@@ -397,12 +398,12 @@ export const UniversalDetailsModal: React.FC<UniversalDetailsModalProps> = ({
                         <td className="p-3 font-mono text-text-muted">{p.phone}</td>
                         <td className="p-3 text-text-muted">{p.addr}</td>
                         <td className="p-3 font-mono font-bold text-rose-600 dark:text-rose-400 text-right text-sm">
-                          {currencySymbol} {p.due.toFixed(2)}
+                          {currencySymbol} {formatAmount(p.due)}
                         </td>
                         <td className="p-3 text-center">
                           <a
                             href={`https://wa.me/${p.phone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
-                              `Dear ${p.name}, greeting from Pharma Care Pro. Your pending medical due balance is Rs. ${p.due.toFixed(2)}. Kindly clear at your convenience.`
+                              `Dear ${p.name}, greeting from Pharma Care Pro. Your pending medical due balance is Rs. ${formatAmount(p.due)}. Kindly clear at your convenience.`
                             )}`}
                             target="_blank"
                             rel="noreferrer"
@@ -459,7 +460,7 @@ export const UniversalDetailsModal: React.FC<UniversalDetailsModalProps> = ({
                           </span>
                         </td>
                         <td className="p-3 font-mono font-bold text-text text-right">
-                          {currencySymbol} {saleTotal(s).toFixed(2)}
+                          {currencySymbol} {formatAmount(saleTotal(s))}
                         </td>
                       </tr>
                     ))
@@ -476,19 +477,19 @@ export const UniversalDetailsModal: React.FC<UniversalDetailsModalProps> = ({
                 <div className="bg-surface p-4 rounded-2xl border border-border backdrop-blur-md">
                   <span className="text-[10px] text-text-muted uppercase font-bold">Opening Cash Float (B/D)</span>
                   <h4 className="text-base font-bold text-text font-mono mt-1">
-                    {currencySymbol} {openingBD.toFixed(2)}
+                    {currencySymbol} {formatAmount(openingBD)}
                   </h4>
                 </div>
                 <div className="bg-success/10 p-4 rounded-2xl border border-success/20 backdrop-blur-md">
                   <span className="text-[10px] text-success uppercase font-bold">+ Recorded Cash Receipts</span>
                   <h4 className="text-base font-bold text-success font-mono mt-1">
-                    {currencySymbol} {cashReceipts.toFixed(2)}
+                    {currencySymbol} {formatAmount(cashReceipts)}
                   </h4>
                 </div>
                 <div className="bg-warning/10 p-4 rounded-2xl border border-warning/20 backdrop-blur-md">
                   <span className="text-[10px] text-warning uppercase font-bold">- Cash Expenses and Bank Transfers</span>
                   <h4 className="text-base font-bold text-warning font-mono mt-1">
-                    {currencySymbol} {(recordedExpenses + bankDeposit).toFixed(2)}
+                    {currencySymbol} {formatAmount(recordedExpenses + bankDeposit)}
                   </h4>
                 </div>
               </div>
@@ -499,13 +500,13 @@ export const UniversalDetailsModal: React.FC<UniversalDetailsModalProps> = ({
                     Expected Drawer Cash, Before Physical Count
                   </span>
                   <h3 className="text-3xl font-extrabold font-mono text-success mt-1">
-                    {currencySymbol} {netDrawerCash.toFixed(2)}
+                    {currencySymbol} {formatAmount(netDrawerCash)}
                   </h3>
                 </div>
                 <div className="text-right text-xs">
                   <span className="text-[10px] text-success/80 block">Digital Split Recorded:</span>
                   <span className="text-xs font-mono font-bold text-text">
-                    UPI/PhonePe: {currencySymbol}{phonePeOnline.toFixed(2)} | Bank Shift: {currencySymbol}{bankDeposit.toFixed(2)}
+                    UPI/PhonePe: {currencySymbol}{formatAmount(phonePeOnline)} | Bank Shift: {currencySymbol}{formatAmount(bankDeposit)}
                   </span>
                 </div>
               </div>
@@ -562,10 +563,10 @@ export const UniversalDetailsModal: React.FC<UniversalDetailsModalProps> = ({
                           </span>
                         </td>
                         <td className="p-3 text-right font-mono text-text-muted">
-                          {currencySymbol} {(Number(m.rate) || Number(m.mrp || 0) * 0.7).toFixed(2)}
+                          {currencySymbol} {formatAmount(Number(m.rate) || Number(m.mrp || 0) * 0.7)}
                         </td>
                         <td className="p-3 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400">
-                          {currencySymbol} {Number(m.mrp || 0).toFixed(2)}
+                          {currencySymbol} {formatAmount(Number(m.mrp || 0))}
                         </td>
                       </tr>
                     ))
@@ -623,7 +624,7 @@ export const UniversalDetailsModal: React.FC<UniversalDetailsModalProps> = ({
                     <div>
                       <span className="text-text-muted block text-[10px] uppercase font-semibold">Outstanding Due:</span>
                       <span className="font-bold text-rose-600 dark:text-rose-400 font-mono text-base block">
-                        {currencySymbol} {Number(selectedPatient.totalDue || (selectedPatient as any).due || (selectedPatient as any).dueAmount || 0).toFixed(2)}
+                        {currencySymbol} {formatAmount(Number(selectedPatient.totalDue || (selectedPatient as any).due || (selectedPatient as any).dueAmount || 0))}
                       </span>
                       <span className="text-[10px] text-text-muted">
                         {selectedPatient.totalVisits || 1} Total Recorded Visits
@@ -671,7 +672,7 @@ export const UniversalDetailsModal: React.FC<UniversalDetailsModalProps> = ({
                               <td className="p-2.5 text-text">{s.items || s.name}</td>
                               <td className="p-2.5 text-center font-mono text-[11px] text-text-muted">{s.mode}</td>
                               <td className="p-2.5 font-mono font-bold text-text text-right">
-                                {currencySymbol} {Number(s.amt || s.total || 0).toFixed(2)}
+                                {currencySymbol} {formatAmount(Number(s.amt || s.total || 0))}
                               </td>
                             </tr>
                           ))
@@ -703,7 +704,7 @@ export const UniversalDetailsModal: React.FC<UniversalDetailsModalProps> = ({
                               <td className="p-2.5 font-mono text-text-muted">{v.bp || '--'} mmHg</td>
                               <td className="p-2.5 font-mono text-emerald-700 dark:text-emerald-300">{v.rvdate || '--'}</td>
                               <td className="p-2.5 font-mono font-bold text-text text-right">
-                                {currencySymbol} {Number(v.fee || 0).toFixed(2)}
+                                {currencySymbol} {formatAmount(Number(v.fee || 0))}
                               </td>
                             </tr>
                           ))}

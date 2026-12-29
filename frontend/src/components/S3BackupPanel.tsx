@@ -54,6 +54,7 @@ export const S3BackupPanel: React.FC = () => {
   const [restoringId, setRestoringId] = useState<string | null>(null);
   const [confirmRestoreId, setConfirmRestoreId] = useState<string | null>(null);
   const [confirmText, setConfirmText] = useState('');
+  const [drillingId, setDrillingId] = useState<string | null>(null);
 
   const [downloading, setDownloading] = useState(false);
   const [showUploadRestore, setShowUploadRestore] = useState(false);
@@ -135,6 +136,19 @@ export const S3BackupPanel: React.FC = () => {
       showNotice(false, err instanceof ApiError ? err.describe() : 'Backup failed.');
     } finally {
       setTriggering(false);
+    }
+  };
+
+  const handleDrill = async (id: string) => {
+    setDrillingId(id);
+    try {
+      await backupApi.drill(id);
+      showNotice(true, 'Restore test passed: this backup restored into the scratch database.');
+    } catch (err) {
+      showNotice(false, err instanceof ApiError ? err.describe() : 'The restore test did not finish.');
+    } finally {
+      setDrillingId(null);
+      setHistory((await backupApi.list()).backups);
     }
   };
 
@@ -278,7 +292,7 @@ export const S3BackupPanel: React.FC = () => {
           </div>
           <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] pt-1 border-t border-border">
             <span className="text-text-muted">
-              Last verified backup: <b className="text-text">{formatDateTime(status?.lastVerifiedAt)}</b>
+              Last checksum-verified backup: <b className="text-text">{formatDateTime(status?.lastVerifiedAt)}</b>
             </span>
             {status?.nextDueAt && (
               <span className="text-text-muted">
@@ -496,6 +510,20 @@ export const S3BackupPanel: React.FC = () => {
                     <span className="font-bold text-text">{formatDateTime(rec.startedAt)}</span>
                     <span className="text-text-muted font-mono">({rec.source})</span>
                   </div>
+                  {rec.status === 'verified' && (
+                    <span className="flex items-center gap-2 flex-wrap justify-end">
+                      <span className={rec.restoreTestError ? 'text-danger' : 'text-text-muted'}>
+                        {rec.restoreTestError
+                          ? 'Restore test failed'
+                          : rec.restoreTestedAt
+                            ? `Restore tested ${formatDateTime(rec.restoreTestedAt)}`
+                            : 'Checksum only, never restored'}
+                      </span>
+                      <button type="button" disabled={drillingId !== null} onClick={() => handleDrill(rec.id)} className="btn btn-secondary text-[11px]">
+                        {drillingId === rec.id ? 'Testing…' : 'Test restore'}
+                      </button>
+                    </span>
+                  )}
                   {rec.status === 'verified' && (
                     <button
                       type="button"

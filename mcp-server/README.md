@@ -34,7 +34,7 @@ against your backend.
 | `list_patients` | `GET /api/patients` | No |
 | `get_patient` | `GET /api/patients/:id` | No |
 | `get_patient_due_khata_balance` | `GET /api/patients/:id` + `GET /api/due-khata` | No |
-| `create_sale` | `POST /api/sales` | **Yes — real POS transaction** |
+| `create_sale` | `POST /api/checkout` | **Yes — real POS transaction** |
 | `get_daily_register` | `GET /api/daily-register` | No |
 | `list_expenses` | `GET /api/expenses` | No |
 | `add_expense` | `POST /api/expenses` | **Yes — real expense record** |
@@ -69,8 +69,9 @@ against `../backend/API.md`, `../backend/internal/models/models.go`, and
   consequence (a permanent sales-history row / expense row in the connected
   pharmacy's live database).
 - Validate required fields client-side before ever calling the backend
-  (e.g. `create_sale` refuses to record a sale with no items and no
-  explicit total, rather than silently sending an empty transaction).
+  (e.g. `create_sale` refuses to record a sale with no lines). Prices,
+  stock and totals are computed by the server, and a retry with the same
+  `idempotencyKey` cannot sell twice.
 
 `create_sale` in particular writes to an **append-only** table — the
 backend has no sale update/delete endpoint (see API.md), so a mistaken call

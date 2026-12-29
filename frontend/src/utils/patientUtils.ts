@@ -1,5 +1,6 @@
 import { PatientRecord } from '../types';
 import { nextPatientIdApi } from '../lib/api';
+import { getRegion } from './region';
 
 /**
  * Clean phone numbers to pure numeric digits
@@ -7,8 +8,8 @@ import { nextPatientIdApi } from '../lib/api';
 export function cleanPhoneNumber(phone?: string | null): string {
   if (!phone) return '';
   const digits = String(phone).replace(/\D/g, '');
-  // If 12 digits starting with 91, extract the 10 digits
-  if (digits.length === 12 && digits.startsWith('91')) {
+  // In an India store only, 91 + 10 digits is the same subscriber as the 10 digits.
+  if (getRegion().country === 'IN' && digits.length === 12 && digits.startsWith('91')) {
     return digits.slice(2);
   }
   return digits;

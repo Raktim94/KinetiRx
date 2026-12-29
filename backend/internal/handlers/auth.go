@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"errors"
+	"net/http"
 
 	"github.com/gin-gonic/gin"
 	"github.com/jackc/pgx/v5"
@@ -172,4 +173,30 @@ func (d *Deps) Me(c *gin.Context) {
 		Permissions:        permissions,
 		MustChangePassword: mustChangePassword,
 	})
+}
+
+// requirePasswordChanged blocks an account still on a temporary password from
+// everything except changing it (and reading its own profile). Enforced here
+// because the screen that asks for the change can be bypassed.
+func (d *Deps) requirePasswordChanged() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		if path := c.FullPath(); path == "/api/auth/password" || path == "/api/auth/me" {
+			c.Next()
+			return
+		}
+		var mustChange bool
+		err := d.DB.QueryRow(c.Request.Context(),
+			`SELECT must_change_password FROM employees WHERE id = $1`, middleware.EmployeeID(c)).Scan(&mustChange)
+		if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+			httpx.Internal(c, "Failed to check the account")
+			c.Abort()
+			return
+		}
+		if mustChange {
+			httpx.Error(c, http.StatusForbidden, "password_change_required", "Change your temporary password first")
+			c.Abort()
+			return
+		}
+		c.Next()
+	}
 }

@@ -1,3 +1,4 @@
+import { getRegion } from './region.ts';
 import type { DailyRegister, ExpenseRecord, Medicine, SalesRecord } from '../types';
 
 const amount = (value: unknown): number => Number.isFinite(Number(value)) ? Number(value) : 0;
@@ -14,7 +15,11 @@ export function dashboardSales(sales: SalesRecord[], register: DailyRegister | u
   return { rows, total: amount(total), currentRegister };
 }
 
-export function inventoryAttention(medicines: Medicine[], today: string, lowStockThreshold = 10) {
+/** An item's own reorder point wins over the store default. */
+export const isLowStock = (m: Medicine, fallback = getRegion().reorderPoint) =>
+  amount(m.stock) <= (amount(m.reorderPoint) > 0 ? amount(m.reorderPoint) : fallback);
+
+export function inventoryAttention(medicines: Medicine[], today: string, lowStockThreshold = getRegion().reorderPoint) {
   const items = trackedMedicines(medicines);
   const month = today.slice(0, 7);
   const [year, monthNumber] = month.split('-').map(Number);
@@ -27,7 +32,7 @@ export function inventoryAttention(medicines: Medicine[], today: string, lowStoc
     items,
     expired: withStock.filter(m => validExpiry(m) && m.expiry.slice(0, 7) < month),
     expiring: withStock.filter(m => validExpiry(m) && m.expiry.slice(0, 7) >= month && m.expiry.slice(0, 7) <= cutoff),
-    low: items.filter(m => amount(m.stock) > 0 && amount(m.stock) <= lowStockThreshold),
+    low: items.filter(m => amount(m.stock) > 0 && isLowStock(m, lowStockThreshold)),
     out: items.filter(m => amount(m.stock) <= 0),
     missingExpiry: withStock.filter(m => !validExpiry(m)),
   };
@@ -57,11 +62,13 @@ export function dailyTrend(sales: SalesRecord[], expenses: ExpenseRecord[], date
   }));
 }
 
-export function expectedDrawerCash(sales: SalesRecord[], register?: DailyRegister): number | undefined {
+/**
+ * Cash that should be in the drawer, from the register the server keeps with each
+ * payment: all money received, less everything that did not arrive as cash.
+ */
+export function expectedDrawerCash(register?: DailyRegister): number | undefined {
   if (!register) return undefined;
-  const cashReceipts = sales.length
-    ? paymentTotals(sales).filter(p => /cash/i.test(p.name) || p.name === 'Partial').reduce((sum, p) => sum + p.value, 0)
-    : amount(register.cashSales);
-  return amount(register.prevBD ?? register.openingCash) + cashReceipts
+  return amount(register.prevBD ?? register.openingCash) + amount(register.todaySell)
+    - amount(register.phonePe) - amount(register.cardSales)
     - amount(register.expenses ?? register.totalExpenses) - amount(register.bankShift);
 }

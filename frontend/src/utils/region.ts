@@ -5,17 +5,21 @@ export interface Region {
   locale: string;
   timeZone: string;
   country: string;
+  reorderPoint: number;
+  expiryWarningDays: number;
 }
 
-let region: Region = { currency: 'INR', locale: '', timeZone: '', country: 'IN' };
+let region: Region = { currency: 'INR', locale: '', timeZone: '', country: 'IN', reorderPoint: 10, expiryWarningDays: 90 };
 
 const SYMBOL_CODES: Record<string, string> = { '₹': 'INR', $: 'USD', '€': 'EUR', '£': 'GBP', '৳': 'BDT' };
 
-export function setRegion(cfg: { currency?: string; locale?: string; timezone?: string; country?: string }): void {
+export function setRegion(cfg: { currency?: string; locale?: string; timezone?: string; country?: string; defaultReorderPoint?: number; expiryWarningDays?: number }): void {
   const raw = (cfg.currency || '').trim();
   const currency = SYMBOL_CODES[raw] || (/^[A-Za-z]{3}$/.test(raw) ? raw.toUpperCase() : 'INR');
   region = {
     currency,
+    reorderPoint: cfg.defaultReorderPoint ?? 10,
+    expiryWarningDays: cfg.expiryWarningDays ?? 90,
     locale: cfg.locale || '',
     timeZone: cfg.timezone || '',
     // Installations from before the country setting were India-only.

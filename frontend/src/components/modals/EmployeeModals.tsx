@@ -1,3 +1,4 @@
+import { temporaryPassword } from '../../utils/random';
 import React, { useEffect, useState } from 'react';
 import { AlertCircle, CheckCircle2, Copy, Eye, EyeOff, KeyRound, Lock, Plus, ShieldCheck, Users, X } from 'lucide-react';
 import { Employee, TabType } from '../../types';
@@ -22,14 +23,6 @@ const allAvailableModules: { id: TabType; label: string }[] = [
 // A static default password ('changeme123') would give every newly created
 // employee account the exact same guessable password until they first log
 // in — generate a random one instead so it's actually secret from creation.
-function generateTempPassword(): string {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
-  let out = '';
-  for (let i = 0; i < 10; i++) {
-    out += chars[Math.floor(Math.random() * chars.length)];
-  }
-  return out;
-}
 
 interface AddEmployeeModalProps {
   isOpen: boolean;
@@ -44,7 +37,7 @@ export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
 }) => {
   const [name, setName] = useState('');
   const [desig, setDesig] = useState('Pharmacist / Staff');
-  const [pass, setPass] = useState(generateTempPassword);
+  const [pass, setPass] = useState(() => temporaryPassword());
   const [selectedPermissions, setSelectedPermissions] = useState<TabType[]>([
     'dashboard',
     'pos',
@@ -59,7 +52,7 @@ export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
     if (isOpen) {
       setName('');
       setDesig('Pharmacist / Staff');
-      setPass(generateTempPassword());
+      setPass(temporaryPassword());
       setSelectedPermissions(['dashboard', 'pos', 'daily-sales', 'inventory']);
       setSubmitting(false);
       setError(null);
@@ -199,7 +192,7 @@ export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
                 />
                 <button
                   type="button"
-                  onClick={() => setPass(generateTempPassword())}
+                  onClick={() => setPass(temporaryPassword())}
                   className="px-2.5 bg-surface hover:bg-surface-elevated border border-border rounded-xl text-text-muted hover:text-text transition cursor-pointer shrink-0"
                   title="Generate a new random password"
                 >

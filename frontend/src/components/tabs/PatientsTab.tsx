@@ -1,3 +1,4 @@
+import { formatAmount } from '../../utils/region';
 import React, { useState } from 'react';
 import {
   Coins,
@@ -71,7 +72,7 @@ export const PatientsTab: React.FC<PatientsTabProps> = ({
 
   const handleSendWhatsAppGroupInvite = (p: PatientRecord) => {
     const formatted = formatWhatsAppPhone(p.phone);
-    if (!formatted || formatted.length < 10) {
+    if (!formatted) {
       alert('Invalid phone number for WhatsApp invite.');
       return;
     }
@@ -101,7 +102,7 @@ export const PatientsTab: React.FC<PatientsTabProps> = ({
         `${p.age || '50'} Yrs / ${p.gender || 'M'}`,
         p.addr || p.address || 'Local Area',
         p.doc || p.doctor || 'Self Prescribed / OTC',
-        (p.totalDue || 0).toFixed(2),
+        formatAmount(p.totalDue || 0),
         p.totalVisits || 1,
         p.lastDate || p.lastVisitDate || '--',
       ])
@@ -174,7 +175,7 @@ export const PatientsTab: React.FC<PatientsTabProps> = ({
             <TrendingDown className="w-4 h-4 text-danger" />
             <span>Total Outstanding Dues</span>
           </p>
-          <h3 className="text-2xl font-bold text-danger font-mono">{currencySymbol} {totalDuesSum.toFixed(2)}</h3>
+          <h3 className="text-2xl font-bold text-danger font-mono">{currencySymbol} {formatAmount(totalDuesSum)}</h3>
           <p className="text-[11px] text-text-muted">{patientsWithDueCount} Patients with pending balance</p>
         </div>
 
@@ -271,7 +272,7 @@ export const PatientsTab: React.FC<PatientsTabProps> = ({
                       {p.doc || p.doctor || 'Self Prescribed / OTC'}
                     </td>
                     <td className="p-3.5 font-bold text-danger font-mono text-sm">
-                      {currencySymbol} {(p.totalDue || 0).toFixed(2)}
+                      {currencySymbol} {formatAmount(p.totalDue || 0)}
                     </td>
                     <td className="p-3.5 text-center">
                       <div className="flex items-center justify-center gap-1.5">

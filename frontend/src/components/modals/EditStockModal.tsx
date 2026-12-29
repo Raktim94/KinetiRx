@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Boxes, Save, X } from 'lucide-react';
 import { Medicine } from '../../types';
+import { RecallPanel } from './RecallPanel';
 import { getCurrencySymbol } from '../../utils/currency';
 
 interface EditStockModalProps {
@@ -157,10 +158,11 @@ export const EditStockModal: React.FC<EditStockModalProps> = ({
             </div>
 
             <div>
-              <label className="font-medium text-text-muted block mb-1">Stock Quantity (Units)</label>
+              <label className="font-medium text-text-muted block mb-1">Stock Quantity (packs)</label>
               <input
                 type="number"
-                step="0.1"
+                step="any"
+                min="0"
                 value={form.stock}
                 onChange={e => set('stock', Number(e.target.value) as any)}
                 className="w-full p-2.5 bg-surface border border-border rounded-xl font-mono font-bold text-text outline-none focus:border-primary focus:bg-bg"
@@ -172,7 +174,7 @@ export const EditStockModal: React.FC<EditStockModalProps> = ({
               <label className="font-medium text-text-muted block mb-1">Purchase / Cost ({currencySymbol})</label>
               <input
                 type="number"
-                step="0.01"
+                step="any"
                 value={form.rate}
                 onChange={e => set('rate', Number(e.target.value) as any)}
                 className="w-full p-2.5 bg-surface border border-border rounded-xl font-mono text-text outline-none focus:border-primary focus:bg-bg"
@@ -184,7 +186,7 @@ export const EditStockModal: React.FC<EditStockModalProps> = ({
               <label className="font-medium text-text-muted block mb-1">Old MRP (O.MRP) ({currencySymbol})</label>
               <input
                 type="number"
-                step="0.01"
+                step="any"
                 value={form.omrp}
                 onChange={e => set('omrp', Number(e.target.value) as any)}
                 className="w-full p-2.5 bg-surface border border-border rounded-xl font-mono text-text outline-none focus:border-primary focus:bg-bg"
@@ -195,7 +197,7 @@ export const EditStockModal: React.FC<EditStockModalProps> = ({
               <label className="font-medium text-text-muted block mb-1">Current MRP ({currencySymbol})</label>
               <input
                 type="number"
-                step="0.01"
+                step="any"
                 value={form.mrp}
                 onChange={e => set('mrp', Number(e.target.value) as any)}
                 className="w-full p-2.5 bg-surface border border-border rounded-xl font-mono font-bold text-text outline-none focus:border-primary focus:bg-bg"
@@ -207,7 +209,7 @@ export const EditStockModal: React.FC<EditStockModalProps> = ({
               <label className="font-medium text-text-muted block mb-1">GST / Tax Rate (%)</label>
               <input
                 type="number"
-                step="0.01"
+                step="any"
                 value={form.gst}
                 onChange={e => set('gst', Number(e.target.value) as any)}
                 className="w-full p-2.5 bg-surface border border-border rounded-xl font-mono text-text outline-none focus:border-primary focus:bg-bg"
@@ -218,7 +220,7 @@ export const EditStockModal: React.FC<EditStockModalProps> = ({
               <label className="font-medium text-text-muted block mb-1">Discount (%)</label>
               <input
                 type="number"
-                step="0.01"
+                step="any"
                 value={form.disc}
                 onChange={e => set('disc', Number(e.target.value) as any)}
                 className="w-full p-2.5 bg-surface border border-border rounded-xl font-mono text-text outline-none focus:border-primary focus:bg-bg"
@@ -232,10 +234,25 @@ export const EditStockModal: React.FC<EditStockModalProps> = ({
                 value={form.expiry}
                 onChange={e => set('expiry', e.target.value)}
                 className="w-full p-2.5 bg-surface border border-border rounded-xl font-mono text-text outline-none focus:border-primary focus:bg-bg"
-                required
               />
             </div>
+
+            {(['reorderPoint', 'reorderQty'] as const).map(key => (
+              <label key={key} className="font-medium text-text-muted block">
+                {key === 'reorderPoint' ? 'Reorder when stock reaches (packs)' : 'Usual order quantity (packs)'}
+                <input
+                  type="number"
+                  min="0"
+                  value={form[key] || ''}
+                  placeholder={key === 'reorderPoint' ? 'Store default' : ''}
+                  onChange={e => set(key, Number(e.target.value))}
+                  className="mt-1 w-full p-2.5 bg-surface border border-border rounded-xl font-mono text-text outline-none focus:border-primary focus:bg-bg"
+                />
+              </label>
+            ))}
           </div>
+
+          <RecallPanel medicine={medicine!} onDone={onClose} />
 
           <div className="flex justify-end gap-3 pt-3 border-t border-border">
             <button

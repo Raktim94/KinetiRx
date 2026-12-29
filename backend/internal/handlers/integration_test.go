@@ -626,3 +626,24 @@ func TestSplitTender(t *testing.T) {
 		t.Fatalf("summary %v", sum)
 	}
 }
+
+func TestTemporaryPasswordMustBeChanged(t *testing.T) {
+	e := newEnv(t)
+	e.must(201, "POST", "/api/employees", gin.H{"id": "temp1", "name": "Temp Person", "password": "temporary-pass-1",
+		"role": "staff", "permissions": []string{"pos"}})
+	code, login := e.call("POST", "/api/auth/login", gin.H{"identifier": "Temp Person", "password": "temporary-pass-1"})
+	if code != 200 {
+		t.Fatalf("login: %d %v", code, login)
+	}
+	token := login["accessToken"].(string)
+	if code, _, _ := e.as(token, "GET", "/api/medicines", nil); code != 403 {
+		t.Fatalf("temporary password reached data: %d", code)
+	}
+	if code, _, _ := e.as(token, "PUT", "/api/auth/password",
+		gin.H{"currentPassword": "temporary-pass-1", "newPassword": "chosen-pass-123"}); code != 204 {
+		t.Fatalf("password change: %d", code)
+	}
+	if code, _, _ := e.as(token, "GET", "/api/medicines", nil); code != 200 {
+		t.Fatalf("after change: %d", code)
+	}
+}

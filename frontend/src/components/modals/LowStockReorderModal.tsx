@@ -1,3 +1,6 @@
+import { getRegion } from '../../utils/region';
+import { isLowStock } from '../../utils/dashboardMetrics';
+import { getTodayISODate } from '../../utils/dateUtils';
 import React, { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, ShoppingCart, X } from 'lucide-react';
 import { Distributor, Medicine, NeededMedOrder } from '../../types';
@@ -16,7 +19,6 @@ interface RowState {
   distributor: string;
 }
 
-const DEFAULT_THRESHOLD = 10;
 const DEFAULT_REORDER_QTY = 20;
 
 // Bulk-creates "needed medicine" orders (see AddNeedMedModal) for whatever's
@@ -29,14 +31,14 @@ export const LowStockReorderModal: React.FC<LowStockReorderModalProps> = ({
   distributors,
   onCreateNeededMeds,
 }) => {
-  const [threshold, setThreshold] = useState(DEFAULT_THRESHOLD);
+  const [threshold, setThreshold] = useState(() => getRegion().reorderPoint);
   const [search, setSearch] = useState('');
   const [rows, setRows] = useState<Record<string, RowState>>({});
 
   const lowStock = useMemo(
     () =>
       medicines
-        .filter(m => !m.isLabTest && m.trackStock !== false && m.stock <= threshold)
+        .filter(m => !m.isLabTest && m.trackStock !== false && isLowStock(m, threshold))
         .filter(m => m.name.toLowerCase().includes(search.toLowerCase()))
         .sort((a, b) => a.stock - b.stock),
     [medicines, threshold, search]
@@ -49,7 +51,7 @@ export const LowStockReorderModal: React.FC<LowStockReorderModalProps> = ({
       for (const m of lowStock) {
         next[m.id] = prev[m.id] ?? {
           selected: false,
-          qty: DEFAULT_REORDER_QTY,
+          qty: m.reorderQty || DEFAULT_REORDER_QTY,
           distributor: m.dist || distributors[0]?.name || '',
         };
       }
@@ -82,9 +84,9 @@ export const LowStockReorderModal: React.FC<LowStockReorderModalProps> = ({
         name: 'Stock Reorder',
         phone: 'N/A',
         dist: rows[m.id].distributor || m.dist || 'Unassigned',
-        time: 'Bulk Reorder — ' + new Date().toLocaleDateString(),
+        time: 'Bulk Reorder — ' + getTodayISODate(),
         qty: rows[m.id].qty,
-        status: 'Distributor Ordered',
+        status: 'Pending',
       }));
     if (orders.length === 0) return;
     onCreateNeededMeds(orders);

@@ -1,3 +1,8 @@
+import { getRegion } from '../../utils/region';
+import { getTodayISODate } from '../../utils/dateUtils';
+import { expiryState } from '../../utils/checkout';
+import { isLowStock } from '../../utils/dashboardMetrics';
+import { formatAmount } from '../../utils/region';
 import React, { useState } from 'react';
 import {
   AlertTriangle,
@@ -97,7 +102,7 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
 
     if (filterType === 'meds') return !m.isLabTest && m.itemType !== 'lab_test';
     if (filterType === 'labs') return m.isLabTest || m.itemType === 'lab_test';
-    if (filterType === 'low') return !m.isLabTest && m.stock <= 10;
+    if (filterType === 'low') return !m.isLabTest && isLowStock(m);
     if (filterType === 'expiry') return !m.isLabTest && m.expiry <= '2026-12';
     return true;
   });
@@ -126,7 +131,7 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
         'Distributor / Lab Wing',
         'HSN Code',
         'Batch / Service ID',
-        'Stock Tracking / Units',
+        'Stock Tracking / Packs',
         'Purchase / Cost Rate (INR)',
         'Old MRP (INR)',
         'Selling MRP / Fee (INR)',
@@ -143,10 +148,10 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
         m.dist,
         m.hsn,
         m.batch,
-        m.isLabTest ? (m.trackStock ? `${m.stock} Kits` : 'Service (No Limit)') : `${m.stock} Units`,
-        m.rate.toFixed(2),
-        m.omrp.toFixed(2),
-        m.mrp.toFixed(2),
+        m.isLabTest ? (m.trackStock ? `${m.stock} Kits` : 'Service (No Limit)') : `${m.stock} packs`,
+        formatAmount(m.rate),
+        formatAmount(m.omrp),
+        formatAmount(m.mrp),
         m.gst,
         m.disc,
         m.expiry,
@@ -273,7 +278,7 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
           <div>
             <p className="text-xs font-medium text-text-muted">Total Medicine SKUs</p>
             <h4 className="text-lg font-bold text-text font-mono mt-1">
-              {physicalMeds.length} Items ({totalStockUnits} Units)
+              {physicalMeds.length} Items ({totalStockUnits} packs)
             </h4>
           </div>
           <div className="w-10 h-10 rounded-2xl bg-primary/15 border border-primary/30 text-primary flex items-center justify-center">
@@ -297,7 +302,7 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
           <div>
             <p className="text-xs font-medium text-text-muted">Purchase Stock Valuation</p>
             <h4 className="text-lg font-bold text-warning font-mono mt-1">
-              {currencySymbol} {totalValuation.toFixed(2)}
+              {currencySymbol} {formatAmount(totalValuation)}
             </h4>
           </div>
           <div className="w-10 h-10 rounded-2xl bg-warning/15 border border-warning/30 text-warning flex items-center justify-center">
@@ -309,7 +314,7 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
           <div>
             <p className="text-xs font-medium text-text-muted">Total MRP Retail Value</p>
             <h4 className="text-lg font-bold text-success font-mono mt-1">
-              {currencySymbol} {totalRetailValue.toFixed(2)}
+              {currencySymbol} {formatAmount(totalRetailValue)}
             </h4>
           </div>
           <div className="w-10 h-10 rounded-2xl bg-success/15 border border-success/30 text-success flex items-center justify-center">
@@ -423,8 +428,9 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
             ) : (
               filtered.map(i => {
                 const isLab = i.isLabTest || i.itemType === 'lab_test';
-                const isLow = !isLab && i.stock <= 10;
-                const isShortExpiry = !isLab && i.expiry <= '2026-12';
+                const isLow = !isLab && isLowStock(i);
+                const expiry = isLab ? 'ok' : expiryState(i.expiry, getTodayISODate(), getRegion().expiryWarningDays);
+                const isShortExpiry = expiry === 'expired' || expiry === 'near';
                 const stockVal = isLab
                   ? (i.trackStock ? (i.rate || i.mrp * 0.5) * i.stock : 0)
                   : (i.rate || i.mrp * 0.7) * i.stock;
@@ -487,21 +493,21 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
                               : 'bg-surface-elevated text-text border border-border'
                           }`}
                         >
-                          {i.stock} Units
+                          {i.stock} packs
                         </span>
                       )}
                     </td>
 
                     <td className="p-3.5 font-mono text-text-muted">
-                      {currencySymbol} {(i.omrp || 0).toFixed(2)}
+                      {currencySymbol} {formatAmount(i.omrp || 0)}
                     </td>
 
                     <td className="p-3.5 font-bold font-mono text-text">
-                      {currencySymbol} {i.mrp.toFixed(2)}
+                      {currencySymbol} {formatAmount(i.mrp)}
                     </td>
 
                     <td className="p-3.5 font-mono text-emerald-600 dark:text-emerald-400 font-bold">
-                      {currencySymbol} {(i.rate || 0).toFixed(2)}
+                      {currencySymbol} {formatAmount(i.rate || 0)}
                     </td>
 
                     <td className="p-3.5 text-[11px] font-mono text-text-muted">
@@ -512,7 +518,7 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
                       {isLab && !i.trackStock ? (
                         <span className="text-text-muted font-normal text-[11px]">Service Charge</span>
                       ) : (
-                        `${currencySymbol} ${stockVal.toFixed(2)}`
+                        `${currencySymbol} ${formatAmount(stockVal)}`
                       )}
                     </td>
 
@@ -528,7 +534,7 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
                           {i.expiry}
                           {isShortExpiry && (
                             <span className="block text-[9px] text-amber-600 dark:text-amber-400 font-bold uppercase">
-                              Expiring Soon
+                              {expiry === 'expired' ? 'Expired' : 'Expiring Soon'}
                             </span>
                           )}
                         </>
@@ -541,7 +547,7 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
                           ? 'bg-purple-500/15 border-purple-500/30 text-purple-800 dark:text-purple-200'
                           : 'bg-surface-elevated border-border text-text-muted'
                       }`}>
-                        {i.rack || (isLab ? 'LAB-CHAMBER' : 'RACK-A1')}
+                        {i.rack || '—'}
                       </span>
                     </td>
 

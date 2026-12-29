@@ -27,10 +27,18 @@ export function useLiveSync(enabled: boolean, onResourceChanged: (resource: stri
     let es: EventSource | null = null;
     let retryTimer: ReturnType<typeof setTimeout> | null = null;
 
+    let dropped = false;
+
     const connect = () => {
       if (cancelled) return;
       const url = `${API_BASE_URL}/api/events/stream?token=${encodeURIComponent(token)}`;
       es = new EventSource(url);
+
+      // Events sent while disconnected are lost, so everything is reloaded.
+      es.onopen = () => {
+        if (dropped) callbackRef.current('*');
+        dropped = false;
+      };
 
       es.onmessage = event => {
         try {
@@ -44,6 +52,7 @@ export function useLiveSync(enabled: boolean, onResourceChanged: (resource: stri
       es.onerror = () => {
         es?.close();
         es = null;
+        dropped = true;
         if (!cancelled) {
           retryTimer = setTimeout(connect, 5000);
         }

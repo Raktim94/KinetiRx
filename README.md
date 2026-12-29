@@ -319,3 +319,13 @@ Read the [KinetiRx case study](https://www.raktimranjit.com/projects/kinetirx) f
 ## Commercial licence
 
 Licensed under the AGPL-3.0. A [commercial licence](COMMERCIAL-LICENSE.md) is available on request for use without the AGPL obligations. The KinetiRx name and logo are not covered by the AGPL.
+
+## Supported markets and limits
+
+KinetiRx stores a currency, locale, time zone, phone country and tax-inclusive or tax-exclusive pricing. These change calculation and display only. No country's invoicing, tax or pharmacy rules have been validated, and the interface is English only.
+
+It is a counter sale system, not a prescription-management or controlled-drug register. It needs its server: there is no offline selling. A lost connection keeps the bill on screen so it can be retried without charging twice.
+
+## Restore testing
+
+A "verified" backup means the upload checksum matched. To prove it restores, create an empty database whose name contains `drill`, set `BACKUP_DRILL_DATABASE_URL`, then use **Test restore**.

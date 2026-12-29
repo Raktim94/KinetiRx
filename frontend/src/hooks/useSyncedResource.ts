@@ -12,6 +12,7 @@
 // onCreate/onUpdate/onDelete callback prop through every one of them.
 import React, { useCallback, useRef, useState } from 'react';
 import { ApiError, CrudClient } from '../lib/api';
+import { trackSave } from './saveStatus';
 
 export type Setter<T> = React.Dispatch<React.SetStateAction<T>>;
 
@@ -53,6 +54,8 @@ export function useSyncedList<T extends { id: string }>(
     });
   }, []);
 
+  const queues = useRef(new Map<string, Promise<unknown>>());
+  const stamps = useRef(new Map<string, string>());
   const crudRef = useRef(crudClient);
   crudRef.current = crudClient;
 
@@ -74,24 +77,46 @@ export function useSyncedList<T extends { id: string }>(
       const prevById = new Map(prev.map(i => [i.id, i]));
       const nextById = new Map(next.map(i => [i.id, i]));
 
+      // Saves of one record run in order and carry the server's latest
+      // updatedAt, so a user's own second edit is not reported as a conflict.
+      const save = (id: string, run: () => Promise<unknown>) => {
+        const work = (queues.current.get(id) ?? Promise.resolve()).then(run);
+        queues.current.set(id, work.catch(() => {}));
+        trackSave(work).catch(async err => {
+          onError(describeError(err), err);
+          // Show what the server really holds instead of the rejected edit.
+          try {
+            setItemsRaw(await crud.list());
+          } catch {
+            // Offline: the failed status stays visible until a reload succeeds.
+          }
+        });
+      };
+      const adopt = (id: string, saved: unknown) => {
+        const stamp = (saved as { updatedAt?: string } | undefined)?.updatedAt;
+        if (!stamp) return;
+        stamps.current.set(id, stamp);
+        setItemsRaw(list => list.map(i => (i.id === id ? { ...i, updatedAt: stamp } : i)));
+      };
+
       for (const item of next) {
-        if (!prevById.has(item.id)) {
-          crud.create(item).catch(err => onError(describeError(err), err));
+        const before = prevById.get(item.id);
+        if (!before) {
+          save(item.id, async () => adopt(item.id, await crud.create(item)));
+        } else if (before !== item && JSON.stringify(before) !== JSON.stringify(item)) {
+          save(item.id, async () => {
+            const stamp = stamps.current.get(item.id);
+            const mine = (item as { updatedAt?: string }).updatedAt;
+            const body = stamp && mine && stamp > mine ? { ...item, updatedAt: stamp } : item;
+            adopt(item.id, await crud.update(item.id, body));
+          });
         }
       }
       for (const item of prev) {
-        if (!nextById.has(item.id)) {
-          crud.remove(item.id).catch(err => onError(describeError(err), err));
-        }
-      }
-      for (const item of next) {
-        const prevItem = prevById.get(item.id);
-        if (prevItem && prevItem !== item && JSON.stringify(prevItem) !== JSON.stringify(item)) {
-          crud.update(item.id, item).catch(err => onError(describeError(err), err));
-        }
+        if (!nextById.has(item.id)) save(item.id, () => crud.remove(item.id));
       }
     },
-    [onError]
+    [onError, setItemsRaw]
   );
 
   return [items, setItems, setItemsRaw];

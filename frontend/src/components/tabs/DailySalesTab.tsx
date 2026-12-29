@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { dailyRegisterApi } from '../../lib/api';
+import { formatAmount, roundMoney } from '../../utils/region';
 import {
   AlertCircle,
   Banknote,
@@ -39,6 +41,8 @@ interface DailySalesTabProps {
   currentUser?: CurrentUser;
   dailyRegister: DailyRegisterState;
   setDailyRegister?: React.Dispatch<React.SetStateAction<DailyRegisterState>>;
+  /** Loads the saved register of a date (today when omitted). */
+  onSelectDate: (date?: string) => void;
   salesHistory: SalesRecord[];
   expenses: ExpenseRecord[];
   setExpenses?: React.Dispatch<React.SetStateAction<ExpenseRecord[]>>;
@@ -51,6 +55,7 @@ export const DailySalesTab: React.FC<DailySalesTabProps> = ({
   currentUser,
   dailyRegister,
   setDailyRegister,
+  onSelectDate,
   salesHistory,
   expenses,
   setExpenses,
@@ -61,9 +66,15 @@ export const DailySalesTab: React.FC<DailySalesTabProps> = ({
 
   // Today's system date string (YYYY-MM-DD)
   const todayStr = getTodayISODate();
-  const [selectedDate, setSelectedDate] = useState<string>(dailyRegister.date || todayStr);
+  const [selectedDate, setSelectedDate] = useState<string>(todayStr);
 
   const isTodaySelected = selectedDate === todayStr;
+  const loaded = dailyRegister.date === selectedDate;
+
+  useEffect(() => {
+    if (selectedDate) onSelectDate(selectedDate);
+  }, [selectedDate, onSelectDate]);
+  useEffect(() => () => onSelectDate(), [onSelectDate]);
 
   // View table switch: 'sales' | 'expenses' | 'custom-range'
   const [activeDayView, setActiveDayView] = useState<'sales' | 'expenses' | 'custom-range'>('sales');
@@ -157,10 +168,12 @@ export const DailySalesTab: React.FC<DailySalesTabProps> = ({
   const numPhonePe = parseFloat(inputValues.phonePe) || 0;
   const numExpenses = parseFloat(inputValues.expenses) || 0;
   const numBankShift = parseFloat(inputValues.bankShift) || 0;
+  // Card and bank receipts never reach the drawer either.
+  const numCard = dailyRegister.cardSales || 0;
 
   // Mathematical equations
   const grossInHand = numPrevBD + numTodaySell;
-  const totalDeductions = numPhonePe + numExpenses + numBankShift;
+  const totalDeductions = numPhonePe + numCard + numExpenses + numBankShift;
   const finalDrawerCash = grossInHand - totalDeductions;
 
   // Total physically counted cash from denominations
@@ -184,31 +197,39 @@ export const DailySalesTab: React.FC<DailySalesTabProps> = ({
   };
 
   // Quick helper to auto-calculate values from actual sales invoices & expense records
-  const handleAutoSyncFromBills = () => {
-    const newTodaySell = Number(dayTotalSalesCalculated.toFixed(2));
-    const newPhonePe = Number(dayPhonePeCalculated.toFixed(2));
-    const newExpenses = Number(dayExpensesCalculated.toFixed(2));
-
+  const handleAutoSyncFromBills = async () => {
+    let next;
+    try {
+      const sum = await dailyRegisterApi.summary(selectedDate);
+      if (sum.untrackedSales > 0) {
+        // Invoices from before payment tracking: cash cannot be derived from the ledger.
+        setSaveFeedback(
+          `${sum.untrackedSales} invoice(s) on this date have no payment record, so totals cannot be recalculated. Enter them by hand.`
+        );
+        return;
+      }
+      const r = sum.received;
+      const other = (r.card ?? 0) + (r.bank ?? 0) + (r.other ?? 0);
+      next = {
+        todaySell: roundMoney((r.cash ?? 0) + (r.upi ?? 0) + other),
+        phonePe: roundMoney(r.upi ?? 0),
+        cardSales: roundMoney(other),
+        cashSales: roundMoney(r.cash ?? 0),
+        expenses: roundMoney(sum.expenses),
+        totalSales: roundMoney(sum.billed),
+      };
+    } catch {
+      setSaveFeedback('Could not total the payments. Check the connection and try again.');
+      return;
+    }
     setInputValues(prev => ({
       ...prev,
-      todaySell: String(newTodaySell),
-      phonePe: String(newPhonePe),
-      expenses: String(newExpenses),
+      todaySell: String(next.todaySell),
+      phonePe: String(next.phonePe),
+      expenses: String(next.expenses),
     }));
-
-    if (setDailyRegister) {
-      setDailyRegister(prev => ({
-        ...prev,
-        todaySell: newTodaySell,
-        phonePe: newPhonePe,
-        expenses: newExpenses,
-        totalSales: newTodaySell,
-      }));
-    }
-
-    setSaveFeedback(
-      `Auto-synced: ${currencySymbol}${newTodaySell} Sales, ${currencySymbol}${newPhonePe} PhonePe & ${currencySymbol}${newExpenses} Expenses from ${dayExpensesList.length} vouchers for ${selectedDate}!`
-    );
+    setDailyRegister?.(prev => ({ ...prev, ...next }));
+    setSaveFeedback(`Recalculated ${selectedDate} from recorded payments and expense vouchers.`);
     setTimeout(() => setSaveFeedback(null), 3500);
   };
 
@@ -220,7 +241,7 @@ export const DailySalesTab: React.FC<DailySalesTabProps> = ({
 
     // Auto update register if date matches currently selected date or today
     if (newExpense.date === selectedDate || newExpense.date === todayStr) {
-      const updatedTotal = Number((numExpenses + newExpense.amt).toFixed(2));
+      const updatedTotal = Number(formatAmount(numExpenses + newExpense.amt));
       setInputValues(prev => ({ ...prev, expenses: String(updatedTotal) }));
       if (setDailyRegister) {
         setDailyRegister(prev => ({
@@ -230,7 +251,7 @@ export const DailySalesTab: React.FC<DailySalesTabProps> = ({
       }
     }
 
-    setSaveFeedback(`Logged ${currencySymbol}${newExpense.amt.toFixed(2)} (${newExpense.desc}) and updated Daily Register.`);
+    setSaveFeedback(`Logged ${currencySymbol}${formatAmount(newExpense.amt)} (${newExpense.desc}) and updated Daily Register.`);
     setTimeout(() => setSaveFeedback(null), 3500);
   };
 
@@ -242,7 +263,7 @@ export const DailySalesTab: React.FC<DailySalesTabProps> = ({
       setExpenses(prev => prev.filter(e => e.id !== expenseId));
     }
 
-    const updatedTotal = Math.max(0, Number((numExpenses - amount).toFixed(2)));
+    const updatedTotal = Math.max(0, Number(formatAmount(numExpenses - amount)));
     setInputValues(prev => ({ ...prev, expenses: String(updatedTotal) }));
     if (setDailyRegister) {
       setDailyRegister(prev => ({
@@ -251,7 +272,7 @@ export const DailySalesTab: React.FC<DailySalesTabProps> = ({
       }));
     }
 
-    setSaveFeedback(`Removed expense voucher of ${currencySymbol}${amount.toFixed(2)}.`);
+    setSaveFeedback(`Removed expense voucher of ${currencySymbol}${formatAmount(amount)}.`);
     setTimeout(() => setSaveFeedback(null), 3500);
   };
 
@@ -262,7 +283,7 @@ export const DailySalesTab: React.FC<DailySalesTabProps> = ({
     if (setDailyRegister) {
       setDailyRegister(prev => ({ ...prev, prevBD: carryAmount }));
     }
-    setSaveFeedback(`Carried forward ${currencySymbol}${carryAmount.toFixed(2)} as Previous Cash B/D.`);
+    setSaveFeedback(`Carried forward ${currencySymbol}${formatAmount(carryAmount)} as Previous Cash B/D.`);
     setTimeout(() => setSaveFeedback(null), 3500);
   };
 
@@ -329,7 +350,7 @@ export const DailySalesTab: React.FC<DailySalesTabProps> = ({
           s.qty,
           s.mode,
           s.patient || s.cust,
-          Number(s.total || s.amt || 0).toFixed(2),
+          formatAmount(Number(s.total || s.amt || 0)),
         ])
     );
   };
@@ -338,7 +359,7 @@ export const DailySalesTab: React.FC<DailySalesTabProps> = ({
     exportToCSV(
       `daily_expenditures_${selectedDate}`,
       ['Expense Date', 'Category', 'Description', 'Amount (INR)'],
-      dayExpensesList.map(e => [e.date, e.cat, e.desc, e.amt.toFixed(2)])
+      dayExpensesList.map(e => [e.date, e.cat, e.desc, formatAmount(e.amt)])
     );
   };
 
@@ -353,7 +374,7 @@ export const DailySalesTab: React.FC<DailySalesTabProps> = ({
         s.qty,
         s.mode,
         s.patient || s.cust,
-        Number(s.total || s.amt || 0).toFixed(2),
+        formatAmount(Number(s.total || s.amt || 0)),
       ])
     );
   };
@@ -411,21 +432,21 @@ export const DailySalesTab: React.FC<DailySalesTabProps> = ({
             <div className="p-4 rounded-2xl bg-surface-elevated border border-border">
               <p className="text-xs text-text-muted">Total Lifetime Gross Sales</p>
               <h4 className="text-2xl font-bold text-primary font-mono mt-1.5">
-                {currencySymbol} {lifetimeSalesTotal.toFixed(2)}
+                {currencySymbol} {formatAmount(lifetimeSalesTotal)}
               </h4>
             </div>
 
             <div className="p-4 rounded-2xl bg-surface-elevated border border-border">
               <p className="text-xs text-text-muted">Total Lifetime Expenses</p>
               <h4 className="text-2xl font-bold text-warning font-mono mt-1.5">
-                {currencySymbol} {lifetimeExpenseTotal.toFixed(2)}
+                {currencySymbol} {formatAmount(lifetimeExpenseTotal)}
               </h4>
             </div>
 
             <div className="p-4 rounded-2xl bg-surface-elevated border border-border">
               <p className="text-xs text-text-muted">Net Business Profit / Income</p>
               <h4 className="text-2xl font-bold text-success font-mono mt-1.5">
-                {currencySymbol} {lifetimeProfit.toFixed(2)}
+                {currencySymbol} {formatAmount(lifetimeProfit)}
               </h4>
             </div>
           </div>
@@ -594,6 +615,13 @@ export const DailySalesTab: React.FC<DailySalesTabProps> = ({
           </div>
         </div>
 
+        {!loaded && <p role="status" className="text-sm text-text-muted">Loading the register for {selectedDate}…</p>}
+        {numCard > 0 && (
+          <p className="text-xs text-text-muted">
+            Card, bank and other non-cash receipts of {currencySymbol} {formatAmount(numCard)} are not counted as drawer cash.
+          </p>
+        )}
+
         {/* SUMMARY KPI CARDS FOR SELECTED DATE */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
           <div className="p-3 rounded-2xl bg-surface-elevated border border-border">
@@ -602,16 +630,16 @@ export const DailySalesTab: React.FC<DailySalesTabProps> = ({
           </div>
           <div className="p-3 rounded-2xl bg-success/10 border border-success/25">
             <span className="text-success block text-[11px]">Cash Inflow Received</span>
-            <span className="text-base font-bold text-success font-mono">{currencySymbol} {dayCashSales.toFixed(2)}</span>
+            <span className="text-base font-bold text-success font-mono">{currencySymbol} {formatAmount(dayCashSales)}</span>
           </div>
           <div className="p-3 rounded-2xl bg-danger/10 border border-danger/25">
             <span className="text-danger block text-[11px]">PhonePe / UPI Inflow</span>
-            <span className="text-base font-bold text-danger font-mono">{currencySymbol} {dayUpiSales.toFixed(2)}</span>
+            <span className="text-base font-bold text-danger font-mono">{currencySymbol} {formatAmount(dayUpiSales)}</span>
           </div>
           <div className="p-3 rounded-2xl bg-warning/10 border border-warning/25">
             <span className="text-warning block text-[11px]">Daily Expenditures Logged</span>
             <span className="text-base font-bold text-warning font-mono">
-              {currencySymbol} {dayExpensesCalculated.toFixed(2)} ({dayExpensesList.length} Vouchers)
+              {currencySymbol} {formatAmount(dayExpensesCalculated)} ({dayExpensesList.length} Vouchers)
             </span>
           </div>
         </div>
@@ -724,10 +752,10 @@ export const DailySalesTab: React.FC<DailySalesTabProps> = ({
                 Total Gross In Hand <span className="text-text-muted/70 font-normal">(Opening Balance + Sales)</span>
               </label>
               <div id="calc-total-gross" className="text-2xl font-bold text-text mt-2 font-mono">
-                {currencySymbol} {grossInHand.toFixed(2)}
+                {currencySymbol} {formatAmount(grossInHand)}
               </div>
               <p className="text-[10px] text-text-muted">
-                {currencySymbol} {numPrevBD.toFixed(2)} (B/D) + {currencySymbol} {numTodaySell.toFixed(2)} (Sales)
+                {currencySymbol} {formatAmount(numPrevBD)} (B/D) + {currencySymbol} {formatAmount(numTodaySell)} (Sales)
               </p>
             </div>
           </div>
@@ -740,7 +768,7 @@ export const DailySalesTab: React.FC<DailySalesTabProps> = ({
               <Wallet className="w-3.5 h-3.5" /> Section B: Deductions & Outflows
             </span>
             <span className="text-text-muted text-[11px]">
-              Total Deductions: <strong className="text-danger font-mono">{currencySymbol} {totalDeductions.toFixed(2)}</strong>
+              Total Deductions: <strong className="text-danger font-mono">{currencySymbol} {formatAmount(totalDeductions)}</strong>
             </span>
           </div>
 
@@ -800,15 +828,15 @@ export const DailySalesTab: React.FC<DailySalesTabProps> = ({
                   <button
                     type="button"
                     onClick={() => {
-                      const updated = Number(dayExpensesCalculated.toFixed(2));
+                      const updated = Number(formatAmount(dayExpensesCalculated));
                       handleBufferChange('expenses', String(updated));
-                      setSaveFeedback(`Expenses auto-synced to ${currencySymbol}${updated.toFixed(2)} from ${dayExpensesList.length} vouchers.`);
+                      setSaveFeedback(`Expenses auto-synced to ${currencySymbol}${formatAmount(updated)} from ${dayExpensesList.length} vouchers.`);
                       setTimeout(() => setSaveFeedback(null), 3000);
                     }}
                     className="text-[10px] text-warning hover:text-text bg-warning/15 border border-warning/30 px-1.5 py-0.5 rounded-lg transition cursor-pointer"
                     title="Auto-calculate total from daily expenditure vouchers"
                   >
-                    Sync Vouchers ({currencySymbol}{dayExpensesCalculated.toFixed(2)})
+                    Sync Vouchers ({currencySymbol}{formatAmount(dayExpensesCalculated)})
                   </button>
                   <span className="text-[10px] text-warning">
                     {isEditing ? <Unlock className="w-3 h-3 text-success" /> : <Lock className="w-3 h-3" />}
@@ -890,7 +918,7 @@ export const DailySalesTab: React.FC<DailySalesTabProps> = ({
                 Final Physical Cash-In-Drawer Balance
               </span>
               <p className="text-xs text-text-muted mt-0.5">
-                Calculated: [Gross In Hand {currencySymbol}{grossInHand.toFixed(2)}] − [Deductions {currencySymbol}{totalDeductions.toFixed(2)}]
+                Calculated: [Gross In Hand {currencySymbol}{formatAmount(grossInHand)}] − [Deductions {currencySymbol}{formatAmount(totalDeductions)}]
               </p>
             </div>
           </div>
@@ -898,7 +926,7 @@ export const DailySalesTab: React.FC<DailySalesTabProps> = ({
           <div className="flex items-center gap-4 flex-wrap">
             <div className="text-right">
               <div id="calc-final-bd" className="text-3xl font-extrabold text-success font-mono">
-                {currencySymbol} {finalDrawerCash.toFixed(2)}
+                {currencySymbol} {formatAmount(finalDrawerCash)}
               </div>
               <span className="text-[11px] text-text-muted">Closing Cash Balance</span>
             </div>
@@ -927,7 +955,7 @@ export const DailySalesTab: React.FC<DailySalesTabProps> = ({
               <div className="flex items-center gap-3 text-xs text-text-muted">
                 <span>
                   Physical Counted:{' '}
-                  <strong className="text-accent font-mono">₹ {totalPhysicalCounted.toFixed(2)}</strong>
+                  <strong className="text-accent font-mono">₹ {formatAmount(totalPhysicalCounted)}</strong>
                 </span>
                 <span>
                   Difference:{' '}
@@ -943,8 +971,8 @@ export const DailySalesTab: React.FC<DailySalesTabProps> = ({
                     {Math.abs(denomDiff) < 0.01
                       ? '✓ Exact Match'
                       : denomDiff > 0
-                      ? `+₹ ${denomDiff.toFixed(2)} (Excess)`
-                      : `-₹ ${Math.abs(denomDiff).toFixed(2)} (Shortage)`}
+                      ? `+₹ ${formatAmount(denomDiff)} (Excess)`
+                      : `-₹ ${formatAmount(Math.abs(denomDiff))} (Shortage)`}
                   </strong>
                 </span>
               </div>
@@ -1116,7 +1144,7 @@ export const DailySalesTab: React.FC<DailySalesTabProps> = ({
                         </span>
                       </td>
                       <td className="p-3 text-right font-mono font-bold text-text text-sm">
-                        {currencySymbol} {Number(s.total || s.amt || 0).toFixed(2)}
+                        {currencySymbol} {formatAmount(Number(s.total || s.amt || 0))}
                       </td>
                       {onPrintInvoice && (
                         <td className="p-3 text-center">
@@ -1191,7 +1219,7 @@ export const DailySalesTab: React.FC<DailySalesTabProps> = ({
                         </td>
                         <td className="p-3 font-medium text-text">{e.desc}</td>
                         <td className="p-3 font-mono font-bold text-warning text-right text-sm">
-                          {currencySymbol} {e.amt.toFixed(2)}
+                          {currencySymbol} {formatAmount(e.amt)}
                         </td>
                         <td className="p-3 text-center">
                           <button
@@ -1216,7 +1244,7 @@ export const DailySalesTab: React.FC<DailySalesTabProps> = ({
                   Total Daily Expenditures for {selectedDate}: <b>{dayExpensesList.length} vouchers</b>
                 </span>
                 <span className="font-mono font-bold text-warning text-sm">
-                  Total: {currencySymbol} {dayExpensesCalculated.toFixed(2)}
+                  Total: {currencySymbol} {formatAmount(dayExpensesCalculated)}
                 </span>
               </div>
             )}
@@ -1308,7 +1336,7 @@ export const DailySalesTab: React.FC<DailySalesTabProps> = ({
                           </span>
                         </td>
                         <td className="p-3 text-right font-mono font-bold text-text">
-                          {currencySymbol} {Number(s.total || s.amt || 0).toFixed(2)}
+                          {currencySymbol} {formatAmount(Number(s.total || s.amt || 0))}
                         </td>
                       </tr>
                     ))

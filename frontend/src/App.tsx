@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import {
   Header,
 } from './components/Header';
@@ -51,48 +51,6 @@ import {
   ModalType,
   UniversalDetailsModal,
 } from './components/modals/UniversalDetailsModal';
-import {
-  BusinessDevTab,
-} from './components/tabs/BusinessDevTab';
-import {
-  DailySalesTab,
-} from './components/tabs/DailySalesTab';
-import {
-  DashboardTab,
-} from './components/tabs/DashboardTab';
-import {
-  DueKhataTab,
-} from './components/tabs/DueKhataTab';
-import {
-  EmployeeMgmtTab,
-} from './components/tabs/EmployeeMgmtTab';
-import {
-  ExpensesTab,
-} from './components/tabs/ExpensesTab';
-import {
-  InventoryTab,
-} from './components/tabs/InventoryTab';
-import {
-  InvoiceSettingsTab,
-} from './components/tabs/InvoiceSettingsTab';
-import {
-  SystemResetTab,
-} from './components/tabs/SystemResetTab';
-import {
-  InwardOCRTab,
-} from './components/tabs/InwardOCRTab';
-import {
-  MedicineOrdersTab,
-} from './components/tabs/MedicineOrdersTab';
-import {
-  OPDTab,
-} from './components/tabs/OPDTab';
-import {
-  PatientsTab,
-} from './components/tabs/PatientsTab';
-import {
-  POSTab,
-} from './components/tabs/POSTab';
 import { getTodayISODate } from './utils/dateUtils';
 import {
   CartItem,
@@ -139,7 +97,26 @@ import {
   worksheetTasksApi,
 } from './lib/api';
 import { useSyncedList, useSyncedSingleton } from './hooks/useSyncedResource';
+import { useDailyRegister } from './hooks/useDailyRegister';
+import { formatAmount, setRegion } from './utils/region';
+import { useSaveStatus } from './hooks/saveStatus';
 import { useLiveSync } from './hooks/useLiveSync';
+
+// Screens load when first opened, keeping the first paint small.
+const BusinessDevTab = lazy(() => import('./components/tabs/BusinessDevTab').then(x => ({ default: x.BusinessDevTab })));
+const DailySalesTab = lazy(() => import('./components/tabs/DailySalesTab').then(x => ({ default: x.DailySalesTab })));
+const DashboardTab = lazy(() => import('./components/tabs/DashboardTab').then(x => ({ default: x.DashboardTab })));
+const DueKhataTab = lazy(() => import('./components/tabs/DueKhataTab').then(x => ({ default: x.DueKhataTab })));
+const EmployeeMgmtTab = lazy(() => import('./components/tabs/EmployeeMgmtTab').then(x => ({ default: x.EmployeeMgmtTab })));
+const ExpensesTab = lazy(() => import('./components/tabs/ExpensesTab').then(x => ({ default: x.ExpensesTab })));
+const InventoryTab = lazy(() => import('./components/tabs/InventoryTab').then(x => ({ default: x.InventoryTab })));
+const InvoiceSettingsTab = lazy(() => import('./components/tabs/InvoiceSettingsTab').then(x => ({ default: x.InvoiceSettingsTab })));
+const SystemResetTab = lazy(() => import('./components/tabs/SystemResetTab').then(x => ({ default: x.SystemResetTab })));
+const InwardOCRTab = lazy(() => import('./components/tabs/InwardOCRTab').then(x => ({ default: x.InwardOCRTab })));
+const MedicineOrdersTab = lazy(() => import('./components/tabs/MedicineOrdersTab').then(x => ({ default: x.MedicineOrdersTab })));
+const OPDTab = lazy(() => import('./components/tabs/OPDTab').then(x => ({ default: x.OPDTab })));
+const PatientsTab = lazy(() => import('./components/tabs/PatientsTab').then(x => ({ default: x.PatientsTab })));
+const POSTab = lazy(() => import('./components/tabs/POSTab').then(x => ({ default: x.POSTab })));
 
 // Sales history is an append-mostly audit trail on the real backend — there
 // is no PUT/DELETE endpoint for it by design (see backend/API.md). This
@@ -323,9 +300,8 @@ export function App() {
     showError
   );
   const [employees, setEmployees, setEmployeesRaw] = useSyncedList<Employee>(employeesApi, showError);
-  const [dailyRegister, setDailyRegister, setDailyRegisterRaw] = useSyncedSingleton<DailyRegister>(
+  const [dailyRegister, setDailyRegister, setDailyRegisterRaw, loadRegister, reloadRegister] = useDailyRegister(
     emptyDailyRegister,
-    dailyRegisterApi.put,
     showError
   );
   const [invoiceConfig, setInvoiceConfig, setInvoiceConfigRaw] = useSyncedSingleton<InvoiceConfig>(
@@ -333,6 +309,9 @@ export function App() {
     invoiceConfigApi.put,
     showError
   );
+
+  // Every formatter reads the store's region, so set it before children render.
+  setRegion(invoiceConfig);
 
   // Load every entity once we have an authenticated session. Each list is
   // independent — a 403 (module the signed-in employee has no permission
@@ -381,7 +360,7 @@ export function App() {
       safeList(marketingCampaignsApi.list, setMarketingCampaignsRaw, 'marketing campaigns'),
       safeList(worksheetTasksApi.list, setWorksheetTasksRaw, 'worksheet tasks'),
       safeList(employeesApi.list, setEmployeesRaw, 'employees'),
-      safeSingleton(dailyRegisterApi.get, setDailyRegisterRaw, 'daily register'),
+      safeSingleton(() => dailyRegisterApi.get(getTodayISODate()), setDailyRegisterRaw, 'daily register'),
       safeSingleton(invoiceConfigApi.get, setInvoiceConfigRaw, 'invoice settings'),
     ]).then(() => {
       if (!cancelled) setDataLoading(false);
@@ -398,28 +377,45 @@ export function App() {
   // load above) — a live-sync refresh failing on a transient blink shouldn't
   // interrupt whoever's mid-sale with an alert; the next event or reconnect
   // will catch it up.
+  // A slower, older response must never overwrite a newer one.
+  const latestFetch = useRef<Record<string, number>>({});
+  const refetch = <T,>(key: string, load: () => Promise<T>, apply: (value: T) => void) => {
+    const turn = (latestFetch.current[key] = (latestFetch.current[key] ?? 0) + 1);
+    load()
+      .then(value => {
+        if (latestFetch.current[key] === turn) apply(value);
+      })
+      .catch(() => {});
+  };
+
   const handleLiveResourceChanged = useCallback((resource: string) => {
+    if (resource === '*') {
+      ['medicines', 'sales', 'dueKhata', 'dailyRegister', 'patients', 'expenses', 'neededMeds'].forEach(
+        handleLiveResourceChanged
+      );
+      return;
+    }
     switch (resource) {
       case 'medicines':
-        medicinesApi.list().then(setMedicinesRaw).catch(() => {});
+        refetch('medicines', () => medicinesApi.list(), setMedicinesRaw);
         break;
       case 'sales':
-        salesApi.list().then(setSalesHistoryRaw).catch(() => {});
+        refetch('sales', () => salesApi.list(), setSalesHistoryRaw);
         break;
       case 'dueKhata':
-        dueKhataAsPatientRecordApi.list().then(setPatientsDueRaw).catch(() => {});
+        refetch('dueKhata', () => dueKhataAsPatientRecordApi.list(), setPatientsDueRaw);
         break;
       case 'dailyRegister':
-        dailyRegisterApi.get().then(setDailyRegisterRaw).catch(() => {});
+        void reloadRegister();
         break;
       case 'patients':
-        patientsApi.list().then(setPatientsRaw).catch(() => {});
+        refetch('patients', () => patientsApi.list(), setPatientsRaw);
         break;
       case 'expenses':
-        expensesApi.list().then(setExpensesRaw).catch(() => {});
+        refetch('expenses', () => expensesApi.list(), setExpensesRaw);
         break;
       case 'neededMeds':
-        neededMedsApi.list().then(setNeededMedsRaw).catch(() => {});
+        refetch('neededMeds', () => neededMedsApi.list(), setNeededMedsRaw);
         break;
       default:
         break;
@@ -427,6 +423,7 @@ export function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useLiveSync(!!currentUser, handleLiveResourceChanged);
+  const saveStatus = useSaveStatus();
 
   // Clear locally cached data on logout / session expiry so a subsequent
   // login (possibly as a different employee) never shows stale data.
@@ -507,11 +504,16 @@ export function App() {
     return [];
   });
 
+  const [snapshotError, setSnapshotError] = useState('');
   useEffect(() => {
     try {
+      setSnapshotError('');
       localStorage.setItem('pcp_backup_snapshots_v1', JSON.stringify(backupSnapshots));
     } catch (e) {
       console.error('Failed to save backup snapshots to localStorage', e);
+      setSnapshotError(
+        'This browser could not store the snapshot (storage full or blocked). It will be lost on reload: download a backup file instead.'
+      );
     }
   }, [backupSnapshots]);
 
@@ -588,11 +590,13 @@ export function App() {
   }) => {
     try {
       await Promise.all([
-        p.medicines ? bulkUpsert(medicinesApi, p.medicines) : undefined,
+        // A restored copy is deliberately older than the server's record.
+        p.medicines
+          ? bulkUpsert(medicinesApi, p.medicines.map(({ updatedAt: _stale, ...m }) => m as Medicine))
+          : undefined,
         p.distributors ? bulkUpsert(distributorsApi, p.distributors) : undefined,
         p.patients ? bulkUpsert(patientsApi, p.patients) : undefined,
         p.patientsDue ? bulkUpsert(dueKhataAsPatientRecordApi, p.patientsDue) : undefined,
-        p.salesHistory ? bulkUpsert(salesCrud, p.salesHistory) : undefined,
         p.expenses ? bulkUpsert(expensesApi, p.expenses) : undefined,
         p.neededMeds ? bulkUpsert(neededMedsApi, p.neededMeds) : undefined,
         p.opdVisits ? bulkUpsert(opdVisitsApi, p.opdVisits) : undefined,
@@ -601,7 +605,10 @@ export function App() {
         p.employees ? bulkUpsert(employeesApi, p.employees) : undefined,
       ]);
       if (p.invoiceConfig) await invoiceConfigApi.put(p.invoiceConfig);
-      if (p.dailyRegister) await dailyRegisterApi.put(p.dailyRegister);
+      if (p.dailyRegister?.date) {
+        const { version } = await dailyRegisterApi.get(p.dailyRegister.date);
+        await dailyRegisterApi.put({ ...p.dailyRegister, version, isLocked: false });
+      }
     } catch (err) {
       showError('Some records failed to restore to the server. Reload to see the true current state.', err);
     }
@@ -610,14 +617,13 @@ export function App() {
     if (p.distributors) setDistributorsRaw(p.distributors);
     if (p.patients) setPatientsRaw(p.patients);
     if (p.patientsDue) setPatientsDueRaw(p.patientsDue);
-    if (p.salesHistory) setSalesHistoryRaw(p.salesHistory);
     if (p.expenses) setExpensesRaw(p.expenses);
     if (p.neededMeds) setNeededMedsRaw(p.neededMeds);
     if (p.opdVisits) setOpdVisitsRaw(p.opdVisits);
     if (p.marketingCampaigns) setMarketingCampaignsRaw(p.marketingCampaigns);
     if (p.worksheetTasks) setWorksheetTasksRaw(p.worksheetTasks);
     if (p.employees) setEmployeesRaw(p.employees);
-    if (p.dailyRegister) setDailyRegisterRaw(p.dailyRegister);
+    if (p.dailyRegister) void loadRegister();
     if (p.invoiceConfig) setInvoiceConfigRaw(p.invoiceConfig);
     setCurrentTab('dashboard');
   };
@@ -749,7 +755,8 @@ export function App() {
         date: getTodayISODate(),
         openingCash: onboardingData.openingCash || 0,
       };
-      await dailyRegisterApi.put(newRegister);
+      const { version } = await dailyRegisterApi.get(newRegister.date);
+      const savedRegister = await dailyRegisterApi.put({ ...newRegister, version });
 
       // Reflect locally now that the server confirms the wipe.
       setMedicinesRaw([]);
@@ -763,7 +770,7 @@ export function App() {
       setDistributorsRaw([]);
       setEmployeesRaw([updatedSelf]);
       setInvoiceConfigRaw(newInvoiceConfig);
-      setDailyRegisterRaw(newRegister);
+      setDailyRegisterRaw(savedRegister);
       setCart([]);
       setCurrentUser({ ...currentUser, name: updatedSelf.name });
       setCurrentTab('dashboard');
@@ -925,6 +932,16 @@ export function App() {
         {/* Dynamic Scrollable Body Area */}
         <main className="flex-1 overflow-y-auto p-4 md:p-6 bg-transparent">
           <div className="max-w-7xl mx-auto space-y-5">
+            <Suspense fallback={<p role="status" className="text-sm text-text-muted">Loading…</p>}>
+            {saveStatus !== 'idle' && (
+              <p
+                role={saveStatus === 'failed' ? 'alert' : 'status'}
+                className={`text-xs text-right ${saveStatus === 'failed' ? 'text-danger font-bold' : 'text-text-muted'}`}
+              >
+                {saveStatus === 'saving' ? 'Saving…' : saveStatus === 'saved' ? 'All changes saved' : 'A change could not be saved. Check it and try again.'}
+              </p>
+            )}
+            {snapshotError && <p role="alert" className="text-sm text-danger">{snapshotError}</p>}
             {/* 1. DASHBOARD OVERVIEW */}
             {currentTab === 'dashboard' && (
               <DashboardTab
@@ -963,7 +980,7 @@ export function App() {
                   const saved = result.patient;
                   if (saved) setPatientsRaw(prev => [saved, ...prev.filter(x => x.id !== saved.id)]);
                   dueKhataAsPatientRecordApi.list().then(setPatientsDueRaw).catch(() => {});
-                  dailyRegisterApi.get().then(setDailyRegisterRaw).catch(() => {});
+                  void reloadRegister();
                 }}
                 onPrintInvoice={data => setInvoicePrintData(data)}
                 onOpenAIFinderWithQuery={q => {
@@ -980,6 +997,7 @@ export function App() {
                 currentUser={currentUser}
                 dailyRegister={dailyRegister}
                 setDailyRegister={setDailyRegister}
+                onSelectDate={loadRegister}
                 salesHistory={salesHistory}
                 expenses={expenses}
                 setExpenses={setExpenses}
@@ -993,7 +1011,11 @@ export function App() {
               <DueKhataTab
                 invoiceConfig={invoiceConfig}
                 patientsDue={patientsDue}
-                setPatientsDue={setPatientsDue}
+                onCollected={() => {
+                  dueKhataAsPatientRecordApi.list().then(setPatientsDueRaw).catch(() => {});
+                  patientsApi.list().then(setPatientsRaw).catch(() => {});
+                  void reloadRegister();
+                }}
                 shopName={invoiceConfig.name}
                 shopPhone={invoiceConfig.phone}
               />
@@ -1004,6 +1026,9 @@ export function App() {
               <MedicineOrdersTab
                 neededMeds={neededMeds}
                 setNeededMeds={setNeededMeds}
+                onOrdersConfirmed={() => {
+                  neededMedsApi.list().then(setNeededMedsRaw).catch(() => {});
+                }}
                 distributors={distributors}
                 invoiceConfig={invoiceConfig}
                 patients={patients}
@@ -1162,6 +1187,7 @@ export function App() {
                 onRestoreFromFile={handleRestoreFromFile}
               />
             )}
+            </Suspense>
           </div>
         </main>
       </div>
@@ -1217,7 +1243,7 @@ export function App() {
             const current = updated[existingIdx];
             updated[existingIdx] = {
               ...current,
-              stock: Number((current.stock + m.stock).toFixed(2)),
+              stock: Number(formatAmount(current.stock + m.stock)),
               rate: m.rate || current.rate,
               omrp: m.omrp || current.omrp,
               mrp: m.mrp || current.mrp,
@@ -1281,7 +1307,7 @@ export function App() {
           setDailyRegister(prev => {
             const currentRegDate = prev.date || getTodayISODate();
             if (expense.date === currentRegDate) {
-              const updatedExpenses = Number(((prev.expenses || 0) + expense.amt).toFixed(2));
+              const updatedExpenses = Number(formatAmount((prev.expenses || 0) + expense.amt));
               return {
                 ...prev,
                 expenses: updatedExpenses,

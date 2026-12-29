@@ -1,4 +1,7 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
+import { ApiError, purchaseOrderApi } from '../../lib/api';
+import { getTodayISODate } from '../../utils/dateUtils';
+import { randomId } from '../../utils/random';
 import {
   Clock,
   Download,
@@ -29,6 +32,8 @@ import { EditNeedMedModal } from '../modals/EditNeedMedModal';
 interface MedicineOrdersTabProps {
   neededMeds: NeededMedOrder[];
   setNeededMeds: React.Dispatch<React.SetStateAction<NeededMedOrder[]>>;
+  /** Reload the shortage book after the server changes it. */
+  onOrdersConfirmed: () => void;
   onOpenAddNeedModal: () => void;
   patients?: PatientRecord[];
   onViewPatientProfile?: (p: PatientRecord) => void;
@@ -39,6 +44,7 @@ interface MedicineOrdersTabProps {
 export const MedicineOrdersTab: React.FC<MedicineOrdersTabProps> = ({
   neededMeds,
   setNeededMeds,
+  onOrdersConfirmed,
   onOpenAddNeedModal,
   patients = [],
   onViewPatientProfile,
@@ -48,41 +54,65 @@ export const MedicineOrdersTab: React.FC<MedicineOrdersTabProps> = ({
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [orderToEdit, setOrderToEdit] = useState<NeededMedOrder | null>(null);
-  const [poCounter, setPoCounter] = useState(1);
 
   // Pending orders grouped by distributor — the source data for "Generate
   // Purchase Order" below. Only "Pending" orders are eligible: anything
   // already ordered/delivered/cancelled has no business being on a new PO.
   const pendingByDistributor = useMemo(() => groupNeededMedsByDistributor(neededMeds), [neededMeds]);
 
-  const nextPoNumber = () => {
-    const n = `PO-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${String(poCounter).padStart(3, '0')}`;
-    setPoCounter(c => c + 1);
-    return n;
+  // A purchase order is numbered by the server first. Printing or sharing never
+  // changes the shortage book; only the explicit confirmation does.
+  const [purchaseOrders, setPurchaseOrders] = useState<Record<string, { id: string; number: string }>>({});
+  const [includePatient, setIncludePatient] = useState(false);
+  const [poError, setPoError] = useState('');
+  const [poBusy, setPoBusy] = useState(false);
+  const poKeys = useRef<Record<string, string>>({});
+  const poSlot = (distName: string, orders: NeededMedOrder[]) =>
+    `${distName}|${orders.map(o => o.id).sort().join(',')}`;
+
+  const runPo = async (action: () => Promise<void>) => {
+    setPoBusy(true);
+    setPoError('');
+    try {
+      await action();
+    } catch (err) {
+      setPoError(err instanceof ApiError ? err.describe() : 'The server did not answer. Try again.');
+    } finally {
+      setPoBusy(false);
+    }
   };
 
-  const markOrdersAsOrdered = (ids: string[]) => {
-    setNeededMeds(prev =>
-      prev.map(o => (ids.includes(o.id) ? { ...o, status: 'Distributor Ordered' } : o))
-    );
+  const createPO = (distName: string, orders: NeededMedOrder[]) => {
+    const slot = poSlot(distName, orders);
+    poKeys.current[slot] ??= randomId();
+    void runPo(async () => {
+      const po = await purchaseOrderApi.create({
+        idempotencyKey: poKeys.current[slot],
+        date: getTodayISODate(),
+        dist: distName,
+        orderIds: orders.map(o => o.id),
+      });
+      setPurchaseOrders(prev => ({ ...prev, [slot]: po }));
+    });
   };
 
-  const handleGeneratePO = (distName: string, orders: NeededMedOrder[]) => {
+  const confirmPO = (id: string) =>
+    void runPo(async () => {
+      await purchaseOrderApi.confirm(id);
+      onOrdersConfirmed();
+    });
+
+  const handleGeneratePO = (distName: string, orders: NeededMedOrder[], number: string) => {
+    printPurchaseOrder(invoiceConfig, distName, findDistributorByName(distributors, distName), orders, number, includePatient);
+  };
+
+  const handleDownloadPO = (distName: string, orders: NeededMedOrder[], number: string) => {
+    downloadPurchaseOrder(invoiceConfig, distName, findDistributorByName(distributors, distName), orders, number, includePatient);
+  };
+
+  const handleWhatsAppPO = (distName: string, orders: NeededMedOrder[], number: string) => {
     const dist = findDistributorByName(distributors, distName);
-    const poNumber = nextPoNumber();
-    printPurchaseOrder(invoiceConfig, distName, dist, orders, poNumber);
-    markOrdersAsOrdered(orders.map(o => o.id));
-  };
-
-  const handleDownloadPO = (distName: string, orders: NeededMedOrder[]) => {
-    const dist = findDistributorByName(distributors, distName);
-    downloadPurchaseOrder(invoiceConfig, distName, dist, orders, nextPoNumber());
-  };
-
-  const handleWhatsAppPO = (distName: string, orders: NeededMedOrder[]) => {
-    const dist = findDistributorByName(distributors, distName);
-    shareOrderOnWhatsApp(invoiceConfig, distName, dist?.phone, orders, nextPoNumber());
-    markOrdersAsOrdered(orders.map(o => o.id));
+    shareOrderOnWhatsApp(invoiceConfig, distName, dist?.phone, orders, number);
   };
 
   const handleUpdateStatus = (id: string, newStatus: NeededMedOrder['status']) => {
@@ -192,8 +222,15 @@ export const MedicineOrdersTab: React.FC<MedicineOrdersTabProps> = ({
             <Send className="w-4 h-4 text-primary" />
             <span>Generate Purchase Order (by Distributor)</span>
           </h3>
+          <label className="flex items-center gap-2 text-xs text-text-muted min-h-8">
+            <input type="checkbox" checked={includePatient} onChange={e => setIncludePatient(e.target.checked)} />
+            Include patient names on printed and downloaded orders
+          </label>
+          {poError && <p role="alert" className="text-xs text-danger">{poError}</p>}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {Array.from(pendingByDistributor.entries()).map(([distName, orders]) => (
+            {Array.from(pendingByDistributor.entries()).map(([distName, orders]) => {
+              const po = purchaseOrders[poSlot(distName, orders)];
+              return (
               <div
                 key={distName}
                 className="p-3.5 rounded-2xl bg-surface-elevated border border-border flex flex-col gap-2"
@@ -207,33 +244,47 @@ export const MedicineOrdersTab: React.FC<MedicineOrdersTabProps> = ({
                     {orders.length} item{orders.length === 1 ? '' : 's'}
                   </span>
                 </div>
+                {!po ? (
+                  <button type="button" disabled={poBusy} onClick={() => createPO(distName, orders)} className="btn btn-primary text-[11px] self-start">
+                    Create purchase order
+                  </button>
+                ) : (
                 <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className="w-full font-mono text-[11px] text-text-muted">{po.number}: not marked as ordered yet</span>
                   <button
-                    onClick={() => handleGeneratePO(distName, orders)}
+                    onClick={() => handleGeneratePO(distName, orders, po.number)}
                     className="px-2.5 py-1.5 bg-primary hover:bg-primary-hover text-primary-foreground rounded-xl text-[11px] font-bold flex items-center gap-1 transition cursor-pointer"
-                    title="Print the Purchase Order and mark these items as Distributor Ordered"
-                  >
+                                      >
                     <Printer className="w-3.5 h-3.5" />
                     <span>Print PO</span>
                   </button>
                   <button
-                    onClick={() => handleDownloadPO(distName, orders)}
+                    onClick={() => handleDownloadPO(distName, orders, po.number)}
                     className="px-2.5 py-1.5 bg-surface hover:bg-bg border border-border text-text rounded-xl text-[11px] font-semibold flex items-center gap-1 transition cursor-pointer"
                   >
                     <Download className="w-3.5 h-3.5 text-primary" />
                     <span>Download</span>
                   </button>
                   <button
-                    onClick={() => handleWhatsAppPO(distName, orders)}
+                    onClick={() => handleWhatsAppPO(distName, orders, po.number)}
                     className="px-2.5 py-1.5 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 rounded-xl text-[11px] font-semibold flex items-center gap-1 transition cursor-pointer"
-                    title="Share PO summary via WhatsApp and mark these items as Distributor Ordered"
-                  >
+                                      >
                     <MessageCircle className="w-3.5 h-3.5" />
                     <span>WhatsApp</span>
                   </button>
+                  <button
+                    type="button"
+                    disabled={poBusy}
+                    onClick={() => confirmPO(po.id)}
+                    className="btn btn-secondary text-[11px]"
+                  >
+                    Mark as ordered
+                  </button>
                 </div>
+                )}
               </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       )}

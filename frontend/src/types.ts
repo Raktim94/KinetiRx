@@ -407,6 +407,8 @@ export interface InvoicePrintData {
   paidAmount: number;
   dueAmount: number;
   paymentMode: string;
+  /** Tax charged on top of the line prices (tax-exclusive stores only). */
+  addedTax?: number;
 }
 
 export interface OrganizationOnboardingData {

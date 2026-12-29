@@ -1,3 +1,4 @@
+import { escHtml } from '../../utils/printUtils';
 import React, { useState } from 'react';
 import { Barcode as BarcodeIcon, Printer, RefreshCw, ScanLine, X } from 'lucide-react';
 import { Medicine } from '../../types';
@@ -71,9 +72,9 @@ export const BarcodeModal: React.FC<BarcodeModalProps> = ({
     if (!printWindow) return;
     printWindow.document.write(`
       <html>
-        <head><title>Barcode Label — ${medicine.name}</title></head>
+        <head><title>Barcode Label — ${escHtml(medicine.name)}</title></head>
         <body style="margin:0;padding:16px;text-align:center;font-family:sans-serif;">
-          <div style="font-weight:bold;font-size:13px;margin-bottom:6px;">${medicine.name}</div>
+          <div style="font-weight:bold;font-size:13px;margin-bottom:6px;">${escHtml(medicine.name)}</div>
           <img src="${dataUrl}" style="max-width:100%;" />
           <script>window.onload = () => { window.print(); window.close(); };</script>
         </body>

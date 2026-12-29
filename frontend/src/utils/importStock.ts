@@ -4,7 +4,7 @@
 // a pharmacist's own ad-hoc spreadsheet with plain headers like "Name" /
 // "MRP" / "Stock" still works without forcing an exact template.
 import * as XLSX from 'xlsx';
-import { Medicine } from '../types';
+import type { Medicine } from '../types';
 
 export const IMPORT_TEMPLATE_HEADERS = [
   'Item Type',
@@ -249,20 +249,31 @@ export function mapRowsToMedicines(rows: Record<string, string>[]): ImportResult
     const packType = findValue(row, 'packType').trim() || 'Strip';
     const tabsPerStrip = parseInt(findValue(row, 'tabsPerStrip'), 10) || (isLabTest ? 1 : 10);
     const suffix = packSuffixFor(packType);
+    const stockRaw = findValue(row, 'stock').replace(/,/g, '');
+    const stock = stockRaw === '' ? 0 : Number(stockRaw);
+    if (!Number.isFinite(stock) || stock < 0) {
+      errors.push(`Row ${rowNum} (${name}): invalid stock quantity "${stockRaw}" — skipped.`);
+      return;
+    }
+    const expiry = findValue(row, 'expiry').trim();
+    if (expiry && !/^\d{4}-(0[1-9]|1[0-2])(-\d{2})?$/.test(expiry)) {
+      errors.push(`Row ${rowNum} (${name}): expiry "${expiry}" is not YYYY-MM — skipped.`);
+      return;
+    }
     const pack = suffix === '*T' ? `${tabsPerStrip}*T` : `${tabsPerStrip} ${suffix}`;
 
     medicines.push({
       id: `IMP-${Date.now()}-${idx}-${Math.floor(Math.random() * 1000)}`,
       name,
-      company: findValue(row, 'company').trim() || 'Standard Pharma',
-      dist: findValue(row, 'dist').trim() || 'General Supplier',
+      company: findValue(row, 'company').trim(),
+      dist: findValue(row, 'dist').trim(),
       salt: findValue(row, 'salt').trim() || name,
-      batch: findValue(row, 'batch').trim() || 'GEN-' + Math.floor(100 + Math.random() * 900),
-      hsn: findValue(row, 'hsn').trim() || '300490',
+      batch: findValue(row, 'batch').trim(),
+      hsn: findValue(row, 'hsn').trim(),
       pack,
       group: 'General',
       rack: findValue(row, 'rack').trim() || (isLabTest ? 'LAB-CHAMBER' : 'RACK-GEN'),
-      stock: parseInt(findValue(row, 'stock'), 10) || 0,
+      stock,
       rate: parseFloat(findValue(row, 'rate')) || 0,
       omrp: parseFloat(findValue(row, 'omrp')) || 0,
       mrp,
@@ -270,7 +281,7 @@ export function mapRowsToMedicines(rows: Record<string, string>[]): ImportResult
       gst: parseFloat(findValue(row, 'gst')) || 0,
       disc: parseFloat(findValue(row, 'disc')) || 0,
       tabsPerStrip,
-      expiry: findValue(row, 'expiry').trim() || '2027-12',
+      expiry,
       isLabTest,
       itemType: isLabTest ? 'lab_test' : 'medicine',
     });

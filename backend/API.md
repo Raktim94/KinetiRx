@@ -656,3 +656,20 @@ bulk "factory reset" / "new store onboarding" flow is still needed, it
 should be a new, explicitly admin-gated endpoint built on top of these
 tables — intentionally left out of this pass rather than resurrected as an
 unauthenticated bulk-write foot-gun.
+
+## Checkout, payments and safety endpoints (1.7.0)
+
+`POST /api/sales` returns **410 Gone**. Sales are recorded only through checkout.
+
+| Method and path | Purpose |
+|---|---|
+| `POST /api/checkout` | Atomic sale and return. Body: `idempotencyKey`, `date`, `customer`, `lines[{medicineId,unit,qty}]`, `returns[{saleId,lineNo,qty,restock}]`, `discountPercent`, `payment{method,label,tendered,split}`, `expectedTotal`. Repeating a key returns the first result. |
+| `GET /api/sales-lookup?invoice=` | Invoice with its lines, for returns. |
+| `POST /api/due-khata/:id/collect` | Record a credit payment (idempotent; cannot exceed the balance). |
+| `GET/PUT /api/daily-register?date=` | One register per business date; `PUT` needs `date` and the current `version`. |
+| `GET /api/daily-register/summary?date=` | Money received by method, expenses, invoices without payment records. |
+| `POST /api/medicines/:id/recall`, `GET /api/medicines/:id/dispensed` | Block a batch; list who received it. |
+| `POST /api/purchase-orders`, `POST /api/purchase-orders/:id/confirm` | Server-numbered order; items change only on confirm. |
+| `POST /api/backup/:id/drill` | Restore into the scratch database named by `BACKUP_DRILL_DATABASE_URL` (its name must contain `drill`). |
+
+An account with a temporary password receives `403 password_change_required` on everything except `/api/auth/me` and `/api/auth/password`.

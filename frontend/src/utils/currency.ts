@@ -13,6 +13,14 @@ export const CURRENCY_OPTIONS: CurrencyOption[] = [
   { code: 'NPR', symbol: 'रु', label: 'Nepali Rupee (रु)' },
   { code: 'AED', symbol: 'د.إ', label: 'UAE Dirham (د.إ)' },
   { code: 'SAR', symbol: 'ر.س', label: 'Saudi Riyal (ر.س)' },
+  { code: 'JPY', symbol: '¥', label: 'Japanese Yen (¥)' },
+  { code: 'KWD', symbol: 'د.ك', label: 'Kuwaiti Dinar (د.ك)' },
+  { code: 'AUD', symbol: 'A$', label: 'Australian Dollar (A$)' },
+  { code: 'CAD', symbol: 'C$', label: 'Canadian Dollar (C$)' },
+  { code: 'SGD', symbol: 'S$', label: 'Singapore Dollar (S$)' },
+  { code: 'ZAR', symbol: 'R', label: 'South African Rand (R)' },
+  { code: 'NGN', symbol: '₦', label: 'Nigerian Naira (₦)' },
+  { code: 'KES', symbol: 'KSh', label: 'Kenyan Shilling (KSh)' },
 ];
 
 const DEFAULT_SYMBOL = '₹';

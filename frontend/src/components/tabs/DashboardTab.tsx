@@ -66,7 +66,7 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
   const due = patientsDue.reduce((sum, p) => sum + Math.max(0, Number('dueAmount' in p && p.dueAmount !== undefined ? p.dueAmount : 'totalDue' in p ? p.totalDue : p.due) || 0), 0);
   const dueCount = patientsDue.filter(p => Number('dueAmount' in p && p.dueAmount !== undefined ? p.dueAmount : 'totalDue' in p ? p.totalDue : p.due) > 0).length;
   // Keep estimated cash separate from a physical count and preserve negative balances.
-  const drawerCash = propDrawerCash ?? expectedDrawerCash(rows, currentRegister);
+  const drawerCash = propDrawerCash ?? expectedDrawerCash(currentRegister);
   const payments = paymentTotals(rows);
   const trend = dailyTrend(allSales, expenses, getPastNDays(7), today, dailyRegister);
   const revisits = opdVisits.filter(o => o.rvdate && o.rvdate >= today);

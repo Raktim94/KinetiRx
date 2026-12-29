@@ -170,10 +170,9 @@ func registerTools(server *mcp.Server, a *app) {
 	// --- Sales / POS -------------------------------------------------------
 	mcp.AddTool(server, &mcp.Tool{
 		Name: "create_sale",
-		Description: "MUTATING — records a REAL point-of-sale transaction in the pharmacy's sales history (POST /api/sales). " +
-			"This immediately becomes a permanent, append-only record (the backend has no sale update/delete endpoint — corrections must be recorded as new entries, e.g. a return). " +
-			"Only call this when the user has explicitly confirmed they want to record an actual completed sale, never speculatively or for hypothetical totals. " +
-			"Requires date and mode; either itemized `items` or an explicit `total`/`subtotal` is required too. If `patientId` is given it must reference a real, existing patient.",
+		Description: "MUTATING — records a REAL sale (POST /api/checkout): the server prices the lines, takes the stock and records the payment. " +
+			"The record is permanent; corrections are made with a return. Only call it when the user has explicitly confirmed an actual completed sale. " +
+			"Needs lines (medicineId, unit, qty) and paymentMethod.",
 		Annotations: mutating,
 	}, a.createSale)
 

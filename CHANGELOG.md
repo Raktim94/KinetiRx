@@ -10,6 +10,20 @@ show a generic "Please confirm the input content" error instead of installing).
 This file is the source of truth for history; the manifest keeps only the
 latest entry plus a link back here.
 
+## 1.7.0
+
+Upgrading runs migrations 0012–0015 at startup. Take a backup first.
+
+- Sales are saved in one server transaction that can be retried safely; stock is exact down to loose units.
+- Returns against the original invoice, credit collection, a payment ledger and one cash register per date.
+- Expired and recalled batches cannot be sold; recall lists who received a batch.
+- Unreadable or missing figures in imports and invoice scans stay blank instead of being invented; scans need confirmation before reaching stock.
+- Country, locale, time zone, tax mode and reorder settings.
+- Spreadsheet-formula and HTML injection closed in exports and prints; supplier orders omit patient names by default.
+- Restoring an older backup over a newer schema works, and backups can be restore-tested.
+- Temporary passwords are random and must be changed, enforced by the server.
+- Breaking: `POST /api/sales` returns 410; the MCP `create_sale` tool takes `lines` and `paymentMethod`.
+
 ## 1.6.14
 
 Fixed the Due Khata **Collect** action (`DueKhataTab.tsx`'s `handleCollectDue`)

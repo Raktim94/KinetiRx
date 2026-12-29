@@ -1,3 +1,4 @@
+import { formatAmount } from '../../utils/region';
 import React, { useState } from 'react';
 import { Boxes, Plus, X } from 'lucide-react';
 import { Distributor, InvoiceConfig, Medicine, MedicineGroup } from '../../types';
@@ -110,12 +111,12 @@ export const AddStockModal: React.FC<AddStockModalProps> = ({
       company: company.trim() || 'Standard Pharma',
       dist: finalDist,
       salt: salt.trim() || name.trim(),
-      batch: batch.trim() || 'GEN-' + Math.floor(100 + Math.random() * 900),
+      batch: batch.trim(),
       hsn: hsn.trim() || '300490',
       pack: packStr,
       group: group,
       rack: rack.trim() || 'RACK-GEN',
-      stock: parseInt(stock, 10) || 0,
+      stock: Math.max(0, Number(stock) || 0),
       rate: parseFloat(rate) || 0,
       omrp: parseFloat(omrp) || 0,
       mrp: parseFloat(mrp) || 0,
@@ -123,7 +124,7 @@ export const AddStockModal: React.FC<AddStockModalProps> = ({
       gst: parseFloat(gst) || 0,
       disc: 4.0,
       tabsPerStrip: parseInt(tabsPerStrip, 10) || 10,
-      expiry: expiry || '2027-12',
+      expiry,
     };
 
     onSaveMedicine(newMed);
@@ -380,7 +381,7 @@ export const AddStockModal: React.FC<AddStockModalProps> = ({
               />
               {unitsPerPack > 0 && mrpNum > 0 && (
                 <p className="mt-1 text-[10px] text-text-muted">
-                  ≈ <span className="font-mono font-semibold text-primary">{currencySymbol} {loosePrice.toFixed(2)}</span>{' '}
+                  ≈ <span className="font-mono font-semibold text-primary">{currencySymbol} {formatAmount(loosePrice)}</span>{' '}
                   per {PACK_TYPE_CONFIG[packType].unitWord} for loose dispensing (GST-inclusive, same rate as the {packType.toLowerCase()})
                 </p>
               )}

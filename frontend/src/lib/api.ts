@@ -524,6 +524,8 @@ export interface BackupRecord {
   error?: string;
   startedAt: string;
   completedAt?: string;
+  restoreTestedAt?: string;
+  restoreTestError?: string;
 }
 
 export interface BackupStatus {
@@ -594,6 +596,7 @@ export const backupApi = {
       method: 'POST',
       body: JSON.stringify({ confirm: 'RESTORE' }),
     }),
+  drill: (id: string) => post<{ restoreTested: boolean }>(`/api/backup/${encodeURIComponent(id)}/drill`),
   downloadLocal: () => requestBlob('/api/backup/download'),
   restoreFromUpload: async (file: File) => {
     const formData = new FormData();

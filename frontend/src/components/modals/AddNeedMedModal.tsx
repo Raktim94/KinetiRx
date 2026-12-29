@@ -1,3 +1,4 @@
+import { formatAmount } from '../../utils/region';
 import React, { useEffect, useState, useRef } from 'react';
 import {
   Building2,
@@ -209,11 +210,11 @@ export const AddNeedMedModal: React.FC<AddNeedMedModalProps> = ({
       id: nextId,
       name: newPatientName.trim(),
       phone: newPatientPhone.trim(),
-      addr: newPatientAddr.trim() || 'Local Area',
-      address: newPatientAddr.trim() || 'Local Area',
+      addr: newPatientAddr.trim() || '',
+      address: newPatientAddr.trim() || '',
       totalDue: 0,
       dueAmount: 0,
-      lastDate: new Date().toISOString().slice(0, 10),
+      lastDate: getTodayISODate(),
       totalVisits: 1,
     };
 
@@ -743,7 +744,7 @@ export const AddNeedMedModal: React.FC<AddNeedMedModalProps> = ({
                           <span className="text-[10px] text-text-muted font-mono">
                             {m.generic ? `${m.generic} • ` : ''}
                             {m.rack ? `Rack: ${m.rack} • ` : ''}
-                            MRP: {currencySymbol}{m.mrp.toFixed(2)}
+                            MRP: {currencySymbol}{formatAmount(m.mrp)}
                           </span>
                         </div>
 

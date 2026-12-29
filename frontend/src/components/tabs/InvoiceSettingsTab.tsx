@@ -1,3 +1,4 @@
+import { formatAmount } from '../../utils/region';
 import React, { useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -302,14 +303,14 @@ export const InvoiceSettingsTab: React.FC<InvoiceSettingsTabProps> = ({
       return;
     }
     const formatted = formatWhatsAppPhone(phone);
-    if (!formatted || formatted.length < 10) {
-      alert('Valid 10-digit phone number is required.');
+    if (!formatted) {
+      alert('Enter a valid mobile number, with the country code if it is outside your store country.');
       return;
     }
 
     const invNumber = s.inv || s.invoiceNo || `INV-${s.id}`;
     const patientName = s.cust || s.patient || s.name || 'Customer';
-    const totalAmt = Number(s.total || s.amt || 0).toFixed(2);
+    const totalAmt = formatAmount(Number(s.total || s.amt || 0));
     const msg = `*INVOICE COPY #${invNumber}*\n*${invoiceConfig.name}*\n${invoiceConfig.addr}\nPh: ${invoiceConfig.phone}\n----------------------------------\n*Patient:* ${patientName}\n*Date:* ${s.date}\n*Items:* ${s.items || s.name}\n*Amount:* ${currencySymbol}${totalAmt}\n*Payment Mode:* ${s.mode}\n----------------------------------\n${invoiceConfig.terms}\n\nJoin WhatsApp Channel: ${invoiceConfig.waGroup}`;
 
     const url = `https://api.whatsapp.com/send?phone=${formatted}&text=${encodeURIComponent(msg)}`;
@@ -491,7 +492,7 @@ export const InvoiceSettingsTab: React.FC<InvoiceSettingsTabProps> = ({
 
           <div className="flex items-center gap-2">
             <span className="bg-primary/20 text-primary border border-primary/30 text-xs px-3 py-1 rounded-full font-mono font-bold">
-              {filteredInvoices.length} Invoices Found ({currencySymbol} {filteredTotalAmt.toFixed(2)})
+              {filteredInvoices.length} Invoices Found ({currencySymbol} {formatAmount(filteredTotalAmt)})
             </span>
           </div>
         </div>
@@ -700,7 +701,7 @@ export const InvoiceSettingsTab: React.FC<InvoiceSettingsTabProps> = ({
                       </td>
 
                       <td className="p-3 text-right font-mono font-bold text-text text-sm">
-                        {currencySymbol} {Number(s.total || s.amt || 0).toFixed(2)}
+                        {currencySymbol} {formatAmount(Number(s.total || s.amt || 0))}
                       </td>
 
                       <td className="p-3 text-center">
@@ -852,7 +853,6 @@ export const InvoiceSettingsTab: React.FC<InvoiceSettingsTabProps> = ({
                 value={formData.dl}
                 onChange={e => setFormData({ ...formData, dl: e.target.value })}
                 className="w-full p-2.5 bg-surface border border-border rounded-xl font-mono text-text placeholder:text-text-muted outline-none focus:border-primary focus:bg-bg backdrop-blur-md"
-                required
               />
             </div>
 
@@ -866,7 +866,6 @@ export const InvoiceSettingsTab: React.FC<InvoiceSettingsTabProps> = ({
                 value={formData.gst}
                 onChange={e => setFormData({ ...formData, gst: e.target.value })}
                 className="w-full p-2.5 bg-surface border border-border rounded-xl font-mono text-text placeholder:text-text-muted outline-none focus:border-primary focus:bg-bg backdrop-blur-md"
-                required
               />
             </div>
 
@@ -901,6 +900,79 @@ export const InvoiceSettingsTab: React.FC<InvoiceSettingsTabProps> = ({
                 ))}
               </select>
             </div>
+
+            <fieldset className="md:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-2xl border border-border p-4">
+              <legend className="px-1 font-bold text-text">Country, tax and stock alerts</legend>
+              <label className="font-medium text-text-muted block">
+                Country code
+                <input
+                  maxLength={2} placeholder="IN, US, GB, NP, AE"
+                  value={formData.country ?? ''}
+                  onChange={e => setFormData({ ...formData, country: e.target.value })}
+                  className="w-full min-h-11 px-2.5 bg-surface border border-border rounded-xl text-text"
+                />
+                <span className="block font-normal text-[11px]">Used to read phone numbers typed without a + prefix.</span>
+              </label>
+              <label className="font-medium text-text-muted block">
+                Language and number format
+                <input
+                  placeholder="en-IN"
+                  value={formData.locale ?? ''}
+                  onChange={e => setFormData({ ...formData, locale: e.target.value })}
+                  className="w-full min-h-11 px-2.5 bg-surface border border-border rounded-xl text-text"
+                />
+                <span className="block font-normal text-[11px]">Blank follows each device.</span>
+              </label>
+              <label className="font-medium text-text-muted block">
+                Time zone
+                <input
+                  placeholder="Asia/Kolkata"
+                  value={formData.timezone ?? ''}
+                  onChange={e => setFormData({ ...formData, timezone: e.target.value })}
+                  className="w-full min-h-11 px-2.5 bg-surface border border-border rounded-xl text-text"
+                />
+                <span className="block font-normal text-[11px]">Decides which business day a sale belongs to.</span>
+              </label>
+              <label className="font-medium text-text-muted block">
+                Tax name on receipts
+                <input
+                  placeholder="GST, VAT, Sales tax"
+                  value={formData.taxLabel ?? ''}
+                  onChange={e => setFormData({ ...formData, taxLabel: e.target.value })}
+                  className="w-full min-h-11 px-2.5 bg-surface border border-border rounded-xl text-text"
+                />
+              </label>
+              <label className="font-medium text-text-muted block">
+                Warn about expiry (days ahead)
+                <input
+                  type="number" min={0}
+                  value={formData.expiryWarningDays ?? ''}
+                  onChange={e => setFormData({ ...formData, expiryWarningDays: e.target.value === '' ? undefined : Number(e.target.value) })}
+                  className="w-full min-h-11 px-2.5 bg-surface border border-border rounded-xl text-text"
+                />
+              </label>
+              <label className="font-medium text-text-muted block">
+                Default reorder point (packs)
+                <input
+                  type="number" min={0}
+                  value={formData.defaultReorderPoint ?? ''}
+                  onChange={e => setFormData({ ...formData, defaultReorderPoint: e.target.value === '' ? undefined : Number(e.target.value) })}
+                  className="w-full min-h-11 px-2.5 bg-surface border border-border rounded-xl text-text"
+                />
+              </label>
+              <label className="sm:col-span-2 flex items-center gap-2 min-h-11 font-medium text-text">
+                <input
+                  type="checkbox"
+                  checked={formData.pricesIncludeTax ?? true}
+                  onChange={e => setFormData({ ...formData, pricesIncludeTax: e.target.checked })}
+                />
+                Selling prices already include tax
+              </label>
+              <p className="sm:col-span-2 text-[11px] text-text-muted">
+                These settings change calculation and display only. They do not make invoices compliant with any country's rules: check yours with a local adviser.
+              </p>
+            </fieldset>
+
 
             <div>
               <label className="font-medium text-text-muted block mb-1 flex items-center gap-1.5">

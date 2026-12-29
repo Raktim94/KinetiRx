@@ -42,9 +42,13 @@ test('seven-day history does not replace today with yesterday’s expenses', () 
 
 test('legacy unpaid credit sales are not classified as received payments', () => { assert.equal(paymentTotals([sale({ mode: 'Due' })])[0].value, 0); });
 
-test('drawer estimate excludes card and credit, includes partial cash, and preserves a deficit', () => {
-  assert.equal(expectedDrawerCash([sale({ mode: 'Cash', paidAmount: 20 }), sale({ mode: 'Card', paidAmount: 100 }), sale({ mode: 'Partial', paidAmount: 10, dueAmount: 90 })], { prevBD: 5, expenses: 50, bankShift: 0 } as DailyRegister), -15);
-  assert.equal(expectedDrawerCash([], undefined), undefined);
+test('drawer cash excludes UPI, card and bank receipts and preserves a deficit', () => {
+  assert.equal(expectedDrawerCash({ prevBD: 5, todaySell: 130, phonePe: 10, cardSales: 100, expenses: 50, bankShift: 0 } as DailyRegister), -25);
+  assert.equal(expectedDrawerCash(undefined), undefined);
+});
+test('an item reorder point overrides the store default', () => {
+  const items = [med({ id: 'own', stock: 40, reorderPoint: 50 }), med({ id: 'default', stock: 40 })];
+  assert.deepEqual(inventoryAttention(items, '2026-12-29', 10).low.map(m => m.id), ['own']);
 });
 test('fractional packs from loose dispensing still trigger reorder attention', () => {
   assert.equal(inventoryAttention([med({ stock: 0.5 })], '2026-12-29').low.length, 1);

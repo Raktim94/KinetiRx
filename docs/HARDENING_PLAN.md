@@ -16,3 +16,13 @@ phones (#16), locale/tax (#14 #15), loading (#20), docs/fit (#21)
 
 ## Upgrade notes
 Migrations 0012–0015 run at start-up. Back up first. Old columns and `daily_register` are kept.
+
+## Releasing 1.7.0
+
+Not released yet. `Container images` failed with `permission_denied: write_package` on 2026-12-30. In GitHub, open each
+package (`kinetirx-backend`, `kinetirx-frontend`) > Package settings > Manage Actions access > add this repository
+with the **Write** role. Then:
+
+1. `gh workflow run images.yml -f version=1.7.0`
+2. Bump `casaos/docker-compose.yml` (both image tags, `version`, description) and the default in `deb.yml`.
+3. `gh workflow run deb.yml -f version=1.7.0`

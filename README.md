@@ -329,3 +329,7 @@ It is a counter sale system, not a prescription-management or controlled-drug re
 ## Restore testing
 
 A "verified" backup means the upload checksum matched. To prove it restores, create an empty database whose name contains `drill`, set `BACKUP_DRILL_DATABASE_URL`, then use **Test restore**.
+
+## Spreadsheet exports
+
+In CSV exports, any text cell that a spreadsheet could run as a formula (starting with `=`, `+`, `-`, `@`, a tab or a carriage return, including after spaces) is prefixed with an apostrophe. Plain numbers are unchanged.

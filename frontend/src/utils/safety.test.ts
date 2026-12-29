@@ -3,11 +3,13 @@ import assert from 'node:assert/strict';
 import { csvCell } from './csvCell.ts';
 import { formatAmount, setRegion } from './region.ts';
 import { samePhone, toE164, whatsappNumber } from './phone.ts';
+import { temporaryPassword } from './random.ts';
 import { billTotals, expiryState, settle } from './checkout.ts';
 
 test('spreadsheet formulas are neutralised and numbers are left alone', () => {
-  for (const bad of ['=1+1', '+SUM(A1)', '-cmd', '@x', '\tx']) assert.equal(csvCell(bad)[1], "'");
+  for (const bad of ['=1+1', '+SUM(A1)', '-cmd', '@x', '\tx', '  =1+1', '\n=1+1', '＝1+1']) assert.equal(csvCell(bad)[1], "'");
   assert.equal(csvCell('-12.50'), '"-12.50"');
+  for (const text of ['Zoë Müller', 'রক্তিম', '10% off']) assert.equal(csvCell(text), `"${text}"`);
   assert.equal(csvCell('say "hi"'), '"say ""hi"""');
 });
 
@@ -38,4 +40,10 @@ test('tax, tender and expiry rules', () => {
   assert.equal(settle(100, 'cash', 40, 0).due, 60);
   assert.equal(expiryState('2026-11', '2026-12-30', 90), 'expired');
   assert.equal(expiryState('2026-12', '2026-12-30', 90), 'near');
+});
+
+test('temporary passwords are long, unambiguous and do not repeat', () => {
+  const made = new Set(Array.from({ length: 500 }, temporaryPassword));
+  assert.equal(made.size, 500);
+  for (const password of made) assert.match(password, /^[A-HJ-NP-Za-kmnp-z2-9]{14}$/);
 });

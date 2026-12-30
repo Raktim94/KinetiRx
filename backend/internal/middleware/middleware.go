@@ -113,6 +113,13 @@ func Authenticate(issuer *auth.TokenIssuer) gin.HandlerFunc {
 	}
 }
 
+// SetAccess replaces the role and permissions taken from the token with the
+// account's current ones.
+func SetAccess(c *gin.Context, role string, permissions []string) {
+	c.Set(ctxRole, role)
+	c.Set(ctxPermissions, permissions)
+}
+
 // EmployeeID returns the authenticated employee's ID from the request context.
 func EmployeeID(c *gin.Context) string {
 	v, _ := c.Get(ctxEmployeeID)

@@ -35,8 +35,14 @@ func (d *Deps) EventsStream(c *gin.Context) {
 		httpx.Unauthorized(c, "Missing access token")
 		return
 	}
-	if _, err := d.Tokens.VerifyAccessToken(token); err != nil {
+	claims, err := d.Tokens.VerifyAccessToken(token)
+	if err != nil {
 		httpx.Unauthorized(c, "Invalid or expired access token")
+		return
+	}
+	var exists bool
+	if err := d.DB.QueryRow(c.Request.Context(), `SELECT true FROM employees WHERE id = $1`, claims.EmployeeID).Scan(&exists); err != nil {
+		httpx.Unauthorized(c, "This account no longer exists")
 		return
 	}
 

@@ -33,6 +33,8 @@ type Deps struct {
 	// Migrations upgrades a restored (possibly older) database.
 	Migrations       fs.FS
 	DrillDatabaseURL string
+
+	logins failedLogins
 }
 
 // NewDeps builds a Deps with a sane default HTTP client (bounded timeout —

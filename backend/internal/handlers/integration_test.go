@@ -103,7 +103,9 @@ func newEnv(t *testing.T) *env {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return &env{t: t, db: pool, router: r, admin: admin, tokens: tokens}
+	e := &env{t: t, db: pool, router: r, admin: admin, tokens: tokens}
+	e.account("admin", "admin")
+	return e
 }
 
 func (e *env) as(token, method, path string, body any) (int, map[string]any, []byte) {
@@ -150,6 +152,16 @@ func (e *env) exec(q string, args ...any) {
 	if _, err := e.db.Exec(context.Background(), q, args...); err != nil {
 		e.t.Fatal(err)
 	}
+}
+
+// account adds the employee row a token refers to.
+func (e *env) account(id, role string, permissions ...string) {
+	e.t.Helper()
+	if permissions == nil {
+		permissions = []string{}
+	}
+	e.exec(`INSERT INTO employees (id, name, password_hash, role, permissions, must_change_password)
+		VALUES ($1, $1, 'x', $2, $3, false) ON CONFLICT (id) DO NOTHING`, id, role, permissions)
 }
 
 // medicine adds a synthetic stock item: MRP per pack, stock in packs.
@@ -506,6 +518,8 @@ func TestPermissions(t *testing.T) {
 	e.medicine("m1", 100, 10, 10, future())
 	till, _, _ := e.tokens.IssueAccessToken("till", "Till", "staff", []string{"pos"})
 	none, _, _ := e.tokens.IssueAccessToken("none", "None", "staff", []string{"opd"})
+	e.account("till", "staff", "pos")
+	e.account("none", "staff", "opd")
 	for _, tc := range []struct {
 		token, method, path string
 		body                any
@@ -582,6 +596,7 @@ func TestUpgradeKeepsExistingData(t *testing.T) {
 		VALUES ('old1','INV-1','INV-1','2026-03-04',180,'Cash',10,'[{"name":"A","qty":2,"price":100,"total":200}]'),
 		       ('old2','INV-1','INV-1','2026-03-04',5,'Cash',0,'[]')`)
 	migrate(t, pool, "")
+	e.account("admin", "admin")
 	e.router = gin.New()
 	RegisterRoutes(e.router, NewDeps(pool, tokens, "", "", nil))
 

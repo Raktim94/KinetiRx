@@ -36,7 +36,7 @@ func RegisterRoutes(r *gin.Engine, d *Deps) {
 	api.GET("/events/stream", d.EventsStream)
 
 	authed := api.Group("")
-	authed.Use(middleware.Authenticate(d.Tokens), d.requirePasswordChanged())
+	authed.Use(middleware.Authenticate(d.Tokens), d.requireCurrentAccount())
 	{
 		authed.GET("/auth/me", d.Me)
 		authed.PUT("/auth/password", middleware.RateLimit(10, time.Minute), d.ChangePassword)

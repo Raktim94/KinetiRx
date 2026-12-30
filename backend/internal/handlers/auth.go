@@ -3,6 +3,9 @@ package handlers
 import (
 	"errors"
 	"net/http"
+	"strings"
+	"sync"
+	"time"
 
 	"github.com/gin-gonic/gin"
 	"github.com/jackc/pgx/v5"
@@ -11,6 +14,35 @@ import (
 	"kinetirx/backend/internal/httpx"
 	"kinetirx/backend/internal/middleware"
 )
+
+// failedLogins limits password guesses per account, which a caller cannot
+// dodge by changing the address it claims to come from.
+type failedLogins struct {
+	mu     sync.Mutex
+	counts map[string]int
+	since  time.Time
+}
+
+const maxFailedLogins = 10
+
+func (f *failedLogins) blocked(account string) bool {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if time.Since(f.since) > 5*time.Minute {
+		f.counts, f.since = map[string]int{}, time.Now()
+	}
+	return f.counts[account] >= maxFailedLogins
+}
+
+func (f *failedLogins) record(account string, ok bool) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if ok {
+		delete(f.counts, account)
+	} else if f.counts != nil && len(f.counts) < 10_000 {
+		f.counts[account]++
+	}
+}
 
 type loginRequest struct {
 	// Identifier matches either the employee's id or their name (case-insensitive).
@@ -48,6 +80,12 @@ func (d *Deps) Login(c *gin.Context) {
 		return
 	}
 
+	account := strings.ToLower(strings.TrimSpace(req.Identifier))
+	if d.logins.blocked(account) {
+		httpx.Error(c, http.StatusTooManyRequests, "rate_limited", "Too many attempts — please wait a few minutes and try again")
+		return
+	}
+
 	const q = `
 		SELECT id, name, desig, password_hash, role, permissions, must_change_password
 		FROM employees
@@ -61,6 +99,7 @@ func (d *Deps) Login(c *gin.Context) {
 	)
 	err := d.DB.QueryRow(c.Request.Context(), q, req.Identifier).Scan(&id, &name, &desig, &passwordHash, &role, &permissions, &mustChangePassword)
 	if errors.Is(err, pgx.ErrNoRows) {
+		d.logins.record(account, false)
 		httpx.Unauthorized(c, "Invalid credentials")
 		return
 	}
@@ -69,7 +108,9 @@ func (d *Deps) Login(c *gin.Context) {
 		return
 	}
 
-	if !auth.VerifyPassword(passwordHash, req.Password) {
+	ok := auth.VerifyPassword(passwordHash, req.Password)
+	d.logins.record(account, ok)
+	if !ok {
 		httpx.Unauthorized(c, "Invalid credentials")
 		return
 	}
@@ -175,24 +216,29 @@ func (d *Deps) Me(c *gin.Context) {
 	})
 }
 
-// requirePasswordChanged blocks an account still on a temporary password from
-// everything except changing it (and reading its own profile). Enforced here
+// requireCurrentAccount re-reads the account on every request, so a deleted or
+// demoted employee loses access at once rather than when the token expires.
+// It also blocks a temporary password from everything except changing it,
 // because the screen that asks for the change can be bypassed.
-func (d *Deps) requirePasswordChanged() gin.HandlerFunc {
+func (d *Deps) requireCurrentAccount() gin.HandlerFunc {
 	return func(c *gin.Context) {
-		if path := c.FullPath(); path == "/api/auth/password" || path == "/api/auth/me" {
-			c.Next()
+		var mustChange bool
+		var role string
+		var permissions []string
+		err := d.DB.QueryRow(c.Request.Context(),
+			`SELECT must_change_password, role, permissions FROM employees WHERE id = $1`, middleware.EmployeeID(c)).
+			Scan(&mustChange, &role, &permissions)
+		if errors.Is(err, pgx.ErrNoRows) {
+			httpx.Unauthorized(c, "This account no longer exists")
 			return
 		}
-		var mustChange bool
-		err := d.DB.QueryRow(c.Request.Context(),
-			`SELECT must_change_password FROM employees WHERE id = $1`, middleware.EmployeeID(c)).Scan(&mustChange)
-		if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+		if err != nil {
 			httpx.Internal(c, "Failed to check the account")
 			c.Abort()
 			return
 		}
-		if mustChange {
+		middleware.SetAccess(c, role, permissions)
+		if path := c.FullPath(); mustChange && path != "/api/auth/password" && path != "/api/auth/me" {
 			httpx.Error(c, http.StatusForbidden, "password_change_required", "Change your temporary password first")
 			c.Abort()
 			return

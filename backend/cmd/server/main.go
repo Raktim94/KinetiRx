@@ -88,6 +88,11 @@ func main() {
 	}
 
 	router := gin.New()
+	// Only the bundled reverse proxy, on a private network, may name the
+	// client address; otherwise a header would dodge the login rate limit.
+	if err := router.SetTrustedProxies([]string{"127.0.0.1/8", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "::1/128", "fc00::/7"}); err != nil {
+		log.Fatalf("trusted proxies: %v", err)
+	}
 	router.Use(gin.Recovery())
 	router.Use(middleware.RequestID())
 	router.Use(middleware.StructuredLogger())

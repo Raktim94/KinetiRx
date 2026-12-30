@@ -552,21 +552,15 @@ export function App() {
         neededMeds: neededMeds.length,
         campaigns: marketingCampaigns.length,
       },
+      // Kept in this browser, so nothing that identifies a patient or a member
+      // of staff: no sales, patients, balances, visits or orders. The keys are
+      // left out, so restoring never blanks those lists.
       payload: {
         medicines,
-        salesHistory,
         dailyRegister,
         expenses,
-        patients,
-        // Runtime shape here is actually PatientRecord (see the
-        // dueKhataAsPatientRecordApi comment in src/lib/api.ts) even though
-        // SystemBackupSnapshot's payload type declares PatientDue[].
-        patientsDue: patientsDue as unknown as PatientDue[],
-        neededMeds,
-        opdVisits,
         marketingCampaigns,
         worksheetTasks,
-        employees,
         invoiceConfig,
         distributors,
         adminPass: '',

@@ -109,8 +109,14 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
           </dl>
           <p className="dashboard-muted">Low stock: more than 0, up to the item’s reorder point (store default {getRegion().reorderPoint} packs). Services and untracked items excluded.</p>
           {(() => {
-            const n = [...stock.low, ...stock.out].filter(m => !m.dist && !m.distributor).length;
-            return n > 0 && <p className="dashboard-notice">{number(n)} low or out of stock {n === 1 ? 'item has' : 'items have'} no supplier recorded.</p>;
+            const needed = [...stock.low, ...stock.out];
+            const noSupplier = needed.filter(m => !m.dist && !m.distributor).length;
+            const noLead = needed.filter(m => m.leadTimeDays === undefined).length;
+            const longest = Math.max(0, ...needed.map(m => m.leadTimeDays ?? 0));
+            return <>
+              {noSupplier > 0 && <p className="dashboard-notice">{number(noSupplier)} low or out of stock {noSupplier === 1 ? 'item has' : 'items have'} no supplier recorded.</p>}
+              {needed.length > 0 && <p className="dashboard-muted">{longest > 0 ? `Longest supplier lead time among them: ${number(longest)} days. ` : ''}{noLead > 0 ? `Lead time not recorded for ${number(noLead)}.` : ''}</p>}
+            </>;
           })()}
           {stock.missingExpiry.length > 0 && <p className="dashboard-notice">{number(stock.missingExpiry.length)} stocked {stock.missingExpiry.length === 1 ? 'item needs' : 'items need'} a valid expiry date. <button type="button" onClick={stockAction} disabled={!canOpen(onOpenStockDetails)}>Review items</button></p>}
           {expiryRows.length ? <>

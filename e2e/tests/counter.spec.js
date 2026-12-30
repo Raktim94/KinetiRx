@@ -230,3 +230,19 @@ test('a pasted bill with missing figures adds nothing to stock', async ({ page, 
   await expect(page.getByText(/Nothing was added/)).toBeVisible();
   expect((await api('GET', '/medicines')).some(m => m.name === name)).toBe(false);
 });
+
+test('a browser snapshot keeps no patient or sales records', async ({ page, api }) => {
+  const patient = unique('Snapshot Person');
+  await api('POST', '/needed-meds', { id: unique('nm'), med: 'x', name: patient, dist: 'y', qty: 1, status: 'Pending' });
+  await signIn(page);
+  await go(page, 'Settings');
+  await page.locator('#btn-goto-system-reset').click();
+  await page.locator('#input-admin-pass-unlock').fill(PASSWORD);
+  await page.locator('#btn-unlock-admin-reset').click();
+  await page.getByRole('button', { name: /Browser snapshots/ }).click();
+  await page.locator('#btn-create-instant-snapshot').click();
+  const stored = () => page.evaluate(() => localStorage.getItem('pcp_backup_snapshots_v1'));
+  await expect.poll(stored).toContain('medicines');
+  expect(await stored()).not.toContain(patient);
+  expect(await stored()).not.toContain('salesHistory');
+});

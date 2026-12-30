@@ -952,7 +952,7 @@ export const SystemResetTab: React.FC<SystemResetTabProps> = ({
                 <span>Snapshots in this browser</span>
               </h4>
               <p className="text-xs text-text-muted">
-                Copies kept in this browser only, not on the server. They do not restore invoices and are not a replacement for server backups.
+                Stock and settings kept in this browser only. Patients, invoices and staff are not included. Older snapshots may hold patient details: delete them on a shared computer.
               </p>
             </div>
 
@@ -986,7 +986,7 @@ export const SystemResetTab: React.FC<SystemResetTabProps> = ({
               </div>
               <h5 className="text-sm font-bold text-text">No Backup Snapshots Saved Yet</h5>
               <p className="text-xs text-text-muted max-w-md mx-auto">
-                "Take Snapshot Now" keeps a copy in this browser only, including patient details. It is not a backup: use a server backup file for that.
+                "Take Snapshot Now" keeps stock and settings in this browser only. It is not a backup: use a server backup file for that.
               </p>
             </div>
           ) : (

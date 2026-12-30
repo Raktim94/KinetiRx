@@ -53,6 +53,7 @@ export interface Medicine {
   recallReason?: string;
   reorderPoint?: number;
   reorderQty?: number;
+  leadTimeDays?: number;
   updatedAt?: string;
 }
 
@@ -449,16 +450,16 @@ export interface SystemBackupSnapshot {
   };
   payload: {
     medicines: Medicine[];
-    salesHistory: SalesRecord[];
+    salesHistory?: SalesRecord[];
     dailyRegister: DailyRegisterState;
     expenses: ExpenseRecord[];
-    patients: PatientRecord[];
+    patients?: PatientRecord[];
     patientsDue?: PatientDue[];
-    neededMeds: NeededMedOrder[];
-    opdVisits: OPDVisit[];
+    neededMeds?: NeededMedOrder[];
+    opdVisits?: OPDVisit[];
     marketingCampaigns: MarketingCampaign[];
     worksheetTasks: WorksheetTask[];
-    employees: Employee[];
+    employees?: Employee[];
     invoiceConfig: InvoiceConfig;
     distributors: Distributor[];
     adminPass: string;

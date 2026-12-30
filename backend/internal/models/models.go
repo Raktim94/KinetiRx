@@ -53,6 +53,7 @@ type Medicine struct {
 	RecallReason string    `json:"recallReason,omitempty"`
 	ReorderPoint *float64  `json:"reorderPoint,omitempty"`
 	ReorderQty   *float64  `json:"reorderQty,omitempty"`
+	LeadTimeDays *int      `json:"leadTimeDays,omitempty"`
 	CreatedAt    time.Time `json:"createdAt"`
 	UpdatedAt    time.Time `json:"updatedAt"`
 }

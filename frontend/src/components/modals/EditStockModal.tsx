@@ -251,6 +251,18 @@ export const EditStockModal: React.FC<EditStockModalProps> = ({
                 />
               </label>
             ))}
+            <label className="font-medium text-text-muted block">
+              Supplier lead time (days)
+              <input
+                type="number"
+                min="0"
+                step="1"
+                value={form.leadTimeDays ?? ''}
+                placeholder="Not known"
+                onChange={e => set('leadTimeDays', e.target.value === '' ? undefined : Math.max(0, Math.round(Number(e.target.value))))}
+                className="mt-1 w-full p-2.5 bg-surface border border-border rounded-xl font-mono text-text outline-none focus:border-primary focus:bg-bg"
+              />
+            </label>
           </div>
 
           <RecallPanel medicine={medicine!} onDone={onClose} />

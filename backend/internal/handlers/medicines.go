@@ -40,6 +40,7 @@ type medicineInput struct {
 	Barcode      *string  `json:"barcode"`
 	ReorderPoint *float64 `json:"reorderPoint"`
 	ReorderQty   *float64 `json:"reorderQty"`
+	LeadTimeDays *int     `json:"leadTimeDays"`
 	// UpdatedAt, when sent with an update, must match the stored record so a
 	// stale form cannot overwrite stock that a sale has since changed.
 	UpdatedAt *time.Time `json:"updatedAt"`
@@ -53,7 +54,8 @@ func (in *medicineInput) validate(previousExpiry string) string {
 			return "Stock, prices, tax and discount cannot be negative"
 		}
 	}
-	if (in.ReorderPoint != nil && *in.ReorderPoint < 0) || (in.ReorderQty != nil && *in.ReorderQty < 0) {
+	if (in.ReorderPoint != nil && *in.ReorderPoint < 0) || (in.ReorderQty != nil && *in.ReorderQty < 0) ||
+		(in.LeadTimeDays != nil && *in.LeadTimeDays < 0) {
 		return "Reorder values cannot be negative"
 	}
 	if in.Expiry != "" && in.Expiry != previousExpiry {
@@ -67,14 +69,14 @@ func (in *medicineInput) validate(previousExpiry string) string {
 }
 
 const medicineColumns = `id, name, company, dist, distributor_id, hsn, batch, pack, salt, generic, group_name, rack,
-	stock, rate, omrp, mrp, scheme, gst, disc, tabs_per_strip, expiry, is_lab_test, track_stock, item_type, barcode, stock_units, recalled, recall_reason, reorder_point, reorder_qty, created_at, updated_at`
+	stock, rate, omrp, mrp, scheme, gst, disc, tabs_per_strip, expiry, is_lab_test, track_stock, item_type, barcode, stock_units, recalled, recall_reason, reorder_point, reorder_qty, lead_time_days, created_at, updated_at`
 
 func scanMedicine(row pgx.Row) (models.Medicine, error) {
 	var m models.Medicine
 	err := row.Scan(&m.ID, &m.Name, &m.Company, &m.Dist, &m.Distributor, &m.HSN, &m.Batch, &m.Pack, &m.Salt, &m.Generic,
 		&m.Group, &m.Rack, &m.Stock, &m.Rate, &m.OMRP, &m.MRP, &m.Scheme, &m.GST, &m.Disc, &m.TabsPerStrip, &m.Expiry,
 		&m.IsLabTest, &m.TrackStock, &m.ItemType, &m.Barcode, &m.StockUnits, &m.Recalled, &m.RecallReason,
-		&m.ReorderPoint, &m.ReorderQty, &m.CreatedAt, &m.UpdatedAt)
+		&m.ReorderPoint, &m.ReorderQty, &m.LeadTimeDays, &m.CreatedAt, &m.UpdatedAt)
 	return m, err
 }
 
@@ -144,13 +146,13 @@ func (d *Deps) CreateMedicine(c *gin.Context) {
 
 	const q = `
 		INSERT INTO medicines (id, name, company, dist, distributor_id, hsn, batch, pack, salt, generic, group_name, rack,
-			stock, rate, omrp, mrp, scheme, gst, disc, tabs_per_strip, expiry, is_lab_test, track_stock, item_type, barcode, reorder_point, reorder_qty)
-		VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27)
+			stock, rate, omrp, mrp, scheme, gst, disc, tabs_per_strip, expiry, is_lab_test, track_stock, item_type, barcode, reorder_point, reorder_qty, lead_time_days)
+		VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28)
 		RETURNING ` + medicineColumns
 
 	row := d.DB.QueryRow(c.Request.Context(), q, id, in.Name, in.Company, in.Dist, in.Distributor, in.HSN, in.Batch,
 		in.Pack, in.Salt, in.Generic, in.Group, in.Rack, in.Stock, in.Rate, in.OMRP, in.MRP, in.Scheme, in.GST, in.Disc,
-		in.TabsPerStrip, in.Expiry, in.IsLabTest, trackStock, itemType, in.Barcode, in.ReorderPoint, in.ReorderQty)
+		in.TabsPerStrip, in.Expiry, in.IsLabTest, trackStock, itemType, in.Barcode, in.ReorderPoint, in.ReorderQty, in.LeadTimeDays)
 	m, err := scanMedicine(row)
 	if err != nil {
 		httpx.Conflict(c, "Failed to create medicine (id may already exist, or barcode already assigned to another item): "+err.Error())
@@ -197,14 +199,14 @@ func (d *Deps) UpdateMedicine(c *gin.Context) {
 			name = $2, company = $3, dist = $4, distributor_id = $5, hsn = $6, batch = $7, pack = $8, salt = $9,
 			generic = $10, group_name = $11, rack = $12, stock = $13, rate = $14, omrp = $15, mrp = $16, scheme = $17,
 			gst = $18, disc = $19, tabs_per_strip = $20, expiry = $21, is_lab_test = $22, track_stock = $23,
-			item_type = $24, barcode = $25, reorder_point = $26, reorder_qty = $27, updated_at = now()
+			item_type = $24, barcode = $25, reorder_point = $26, reorder_qty = $27, lead_time_days = $29, updated_at = now()
 		WHERE id = $1 AND ($28::timestamptz IS NULL OR updated_at = $28)
 		RETURNING ` + medicineColumns
 
 	row := d.DB.QueryRow(c.Request.Context(), q, c.Param("id"), in.Name, in.Company, in.Dist, in.Distributor, in.HSN,
 		in.Batch, in.Pack, in.Salt, in.Generic, in.Group, in.Rack, in.Stock, in.Rate, in.OMRP, in.MRP, in.Scheme, in.GST,
 		in.Disc, in.TabsPerStrip, in.Expiry, in.IsLabTest, trackStock, itemType, in.Barcode, in.ReorderPoint, in.ReorderQty,
-		in.UpdatedAt)
+		in.UpdatedAt, in.LeadTimeDays)
 	m, err := scanMedicine(row)
 	if errors.Is(err, pgx.ErrNoRows) {
 		httpx.Conflict(c, "This item changed since you opened it (a sale or another user). Reload and try again.")

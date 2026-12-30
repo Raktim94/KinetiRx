@@ -15,7 +15,7 @@ import/OCR (#24 #25), passwords (#29), snapshots (#26), change (#27), expiry (#3
 phones (#16), locale/tax (#14 #15), loading (#20), docs/fit (#21)
 
 ## Upgrade notes
-Migrations 0012–0017 run at start-up. Back up first. Old columns and `daily_register` are kept.
+Migrations 0012–0018 run at start-up. Back up first. Old columns and `daily_register` are kept.
 Rolling back 0016 needs duplicate batch barcodes cleared first (see its down file).
 
 ## Releasing 1.7.0

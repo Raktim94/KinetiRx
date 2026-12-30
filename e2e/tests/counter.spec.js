@@ -97,6 +97,8 @@ test('text in a product name is printed, never run', async ({ page, api }) => {
   const html = await page.locator('iframe[title="Invoice preview"]').getAttribute('srcdoc');
   expect(html).toContain('&lt;img');
   expect(html).not.toContain('<img src=x');
+  expect(html).toContain(`Batch ${med.batch}`);
+  expect(html).toContain(`Exp ${med.expiry}`);
 });
 
 test('a barcode label prints the name as text, with scripts and network blocked', async ({ page, api }) => {

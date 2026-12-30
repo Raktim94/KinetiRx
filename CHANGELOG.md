@@ -40,6 +40,7 @@ Upgrading runs migrations 0012–0016 at startup. Take a backup first.
 - A patient ID is never guessed: if the server does not answer, nothing is saved.
 - Dashboard shows the real reorder rule and how many low items have no supplier.
 - Fixed: page titles were squeezed into a column on tablets.
+- Receipts show each line's batch and expiry, and leave out blank shop or patient fields.
 - Temporary passwords are random and must be changed, enforced by the server.
 - Breaking: `POST /api/sales` returns 410; the MCP `create_sale` tool takes `lines` and `paymentMethod`.
 

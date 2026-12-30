@@ -19,6 +19,12 @@ function moneyFor(currencySymbol: string) {
   return (n: number): string => `${currencySymbol} ${formatAmount(n)}`;
 }
 
+// Lets the customer match a pack against a recall.
+function batchLine(it: InvoicePrintData['items'][number]): string {
+  const parts = [it.batch && `Batch ${esc(it.batch)}`, it.expiry && `Exp ${esc(it.expiry)}`].filter(Boolean);
+  return parts.length ? `<br><small>${parts.join(' · ')}</small>` : '';
+}
+
 // Thermal receipts (58mm / 80mm) — self-contained HTML, no dependency on the
 // app's Tailwind stylesheet. Modeled on nodedr-pos's proven zero-setup
 // pattern: @page{size:<width>mm auto; margin:0}, box-sizing:border-box, and a
@@ -35,7 +41,7 @@ function buildThermalHtml(config: InvoiceConfig, invoice: InvoicePrintData, widt
     .map(
       it => `
       <tr>
-        <td colspan="3" style="padding-top:3px;">${esc(it.name)}</td>
+        <td colspan="3" style="padding-top:3px;">${esc(it.name)}${batchLine(it)}</td>
       </tr>
       <tr>
         <td style="color:#333;">${esc(it.qty)} x ${formatAmount(it.price)}</td>
@@ -78,7 +84,7 @@ function buildThermalHtml(config: InvoiceConfig, invoice: InvoicePrintData, widt
 <body>
   <div class="center bold" style="font-size:${widthMm === 58 ? '12px' : '13px'};">${esc(config.name)}</div>
   <div class="center small">${esc(config.addr)}</div>
-  <div class="center small">Ph: ${esc(config.phone)}</div>
+  ${config.phone ? `<div class="center small">Ph: ${esc(config.phone)}</div>` : ''}
   <div class="center small">${[config.dl && `DL: ${esc(config.dl)}`, config.gst && `${!config.country || config.country === 'IN' ? 'GSTIN' : 'Tax ID'}: ${esc(config.gst)}`].filter(Boolean).join(' | ')}</div>
   <div class="divider"></div>
   <table>
@@ -125,7 +131,7 @@ function buildA4Html(config: InvoiceConfig, invoice: InvoicePrintData): string {
       (it, idx) => `
       <tr>
         <td class="c">${idx + 1}</td>
-        <td class="b">${esc(it.name)}</td>
+        <td class="b">${esc(it.name)}<span style="font-weight:400;color:#475569;">${batchLine(it)}</span></td>
         <td class="c">${it.qty}</td>
         <td class="r">${currencySymbol} ${formatAmount(Math.abs(it.price))}</td>
         <td class="r b">${currencySymbol} ${formatAmount(it.total)}</td>
@@ -170,7 +176,7 @@ function buildA4Html(config: InvoiceConfig, invoice: InvoicePrintData): string {
       <div>
         <div class="shop-name">${esc(config.name)}</div>
         <div class="shop-sub">${[config.dl && `DL No: ${esc(config.dl)}`, config.gst && `${!config.country || config.country === 'IN' ? 'GSTIN' : 'Tax ID'}: ${esc(config.gst)}`].filter(Boolean).join(' | ')}</div>
-        <div class="shop-sub">${esc(config.addr)} • ${esc(config.phone)}</div>
+        <div class="shop-sub">${[config.addr, config.phone].filter(Boolean).map(esc).join(' • ')}</div>
       </div>
       <div class="meta">
         <span class="badge">Tax Invoice / Cash Memo</span>
@@ -185,7 +191,7 @@ function buildA4Html(config: InvoiceConfig, invoice: InvoicePrintData): string {
         <div>Patient ID: ${esc(formatPatientId(invoice.patientId))}</div>
         <div class="b">${esc(invoice.patientName)}</div>
         <div>Phone: ${esc(invoice.phone)}</div>
-        <div>${esc(invoice.ageGender)} • ${esc(invoice.address)}</div>
+        <div>${[invoice.ageGender, invoice.address].filter(Boolean).map(esc).join(' • ')}</div>
       </div>
       <div>
         <div class="sec-title">Clinical Consultation &amp; Mode</div>

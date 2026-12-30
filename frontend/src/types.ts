@@ -402,6 +402,8 @@ export interface InvoicePrintData {
     qty: number;
     price: number;
     total: number;
+    batch?: string;
+    expiry?: string;
   }>;
   subtotal: number;
   discountPercent: number;

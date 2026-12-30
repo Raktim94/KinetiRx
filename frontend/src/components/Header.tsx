@@ -76,11 +76,11 @@ export const Header: React.FC<HeaderProps> = ({
         <div className="min-w-0">
           <h2 className="text-base sm:text-lg font-extrabold text-text flex items-center gap-2 tracking-tight">
             <span>{currentInfo.title}</span>
-            <span className="text-xs text-text-muted font-normal hidden sm:inline">
+            <span className="text-xs text-text-muted font-normal hidden xl:inline">
               ({currentInfo.subtitle})
             </span>
           </h2>
-          <p className="text-[11px] text-text-muted hidden sm:flex items-center gap-1.5 mt-0.5">
+          <p className="text-[11px] text-text-muted hidden lg:flex items-center gap-1.5 mt-0.5">
             <User className="w-3 h-3 text-primary" />
             <span>
               Active User:{' '}
@@ -112,8 +112,8 @@ export const Header: React.FC<HeaderProps> = ({
             className="flex items-center gap-1.5 bg-primary/10 hover:bg-primary/15 text-primary border border-primary/30 px-3 py-1.5 rounded-xl text-xs font-bold transition shadow-lg shadow-primary/10 backdrop-blur-md cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5 animate-pulse" />
-            <span className="hidden sm:inline">AI Medicine Finder</span>
-            <span className="sr-only sm:hidden">AI Medicine Finder</span>
+            <span className="hidden lg:inline">AI Medicine Finder</span>
+            <span className="sr-only lg:hidden">AI Medicine Finder</span>
           </button>
         )}
 
@@ -146,7 +146,7 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             id="header-switch-user-btn"
             onClick={onOpenLoginModal}
-            className="hidden sm:block text-xs text-text-muted hover:text-text border border-border px-2.5 py-1.5 rounded-xl font-medium hover:bg-bg transition backdrop-blur-md cursor-pointer"
+            className="hidden md:block text-xs text-text-muted hover:text-text border border-border px-2.5 py-1.5 rounded-xl font-medium hover:bg-bg transition backdrop-blur-md cursor-pointer"
           >
             Switch User
           </button>

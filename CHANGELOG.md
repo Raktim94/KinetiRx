@@ -39,6 +39,7 @@ Upgrading runs migrations 0012–0016 at startup. Take a backup first.
 - Drawer cash shows as unavailable on a day with invoices that have no payment record.
 - A patient ID is never guessed: if the server does not answer, nothing is saved.
 - Dashboard shows the real reorder rule and how many low items have no supplier.
+- Fixed: page titles were squeezed into a column on tablets.
 - Temporary passwords are random and must be changed, enforced by the server.
 - Breaking: `POST /api/sales` returns 410; the MCP `create_sale` tool takes `lines` and `paymentMethod`.
 

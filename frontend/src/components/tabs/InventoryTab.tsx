@@ -4,6 +4,7 @@ import { expiryState } from '../../utils/checkout';
 import { isLowStock } from '../../utils/dashboardMetrics';
 import { formatAmount } from '../../utils/region';
 import React, { useState } from 'react';
+import { MoreRows, useRowLimit } from '../MoreRows';
 import {
   AlertTriangle,
   Barcode as BarcodeIcon,
@@ -175,6 +176,7 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
     }
   };
 
+  const filteredPage = useRowLimit(filtered);
   return (
     <div className="space-y-6">
       {scanFeedback && (
@@ -426,7 +428,7 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
                 </td>
               </tr>
             ) : (
-              filtered.map(i => {
+              filteredPage.shown.map(i => {
                 const isLab = i.isLabTest || i.itemType === 'lab_test';
                 const isLow = !isLab && isLowStock(i);
                 const expiry = isLab ? 'ok' : expiryState(i.expiry, getTodayISODate(), getRegion().expiryWarningDays);
@@ -582,6 +584,7 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
             )}
           </tbody>
         </table>
+            <MoreRows hidden={filteredPage.hidden} onMore={filteredPage.showMore} />
       </div>
 
       <BarcodeModal

@@ -1,5 +1,6 @@
 import { formatAmount } from '../../utils/region';
 import React, { useMemo, useRef, useState } from 'react';
+import { MoreRows, useRowLimit } from '../MoreRows';
 import {
   AlertTriangle,
   Calendar,
@@ -288,6 +289,7 @@ export const InvoiceSettingsTab: React.FC<InvoiceSettingsTabProps> = ({
     window.open(url, '_blank');
   };
 
+  const filteredInvoicesPage = useRowLimit(filteredInvoices);
   return (
     <div className="space-y-6 text-text">
       {/* 1. INVOICE RECORDS */}
@@ -481,7 +483,7 @@ export const InvoiceSettingsTab: React.FC<InvoiceSettingsTabProps> = ({
                   </td>
                 </tr>
               ) : (
-                filteredInvoices.map((s, idx) => {
+                filteredInvoicesPage.shown.map((s, idx) => {
                   const invNo = s.inv || s.invoiceNo || `INV-${s.id}`;
 
                   return (
@@ -553,6 +555,7 @@ export const InvoiceSettingsTab: React.FC<InvoiceSettingsTabProps> = ({
               )}
             </tbody>
           </table>
+            <MoreRows hidden={filteredInvoicesPage.hidden} onMore={filteredInvoicesPage.showMore} />
         </div>
       </div>
 

@@ -102,6 +102,7 @@ import { useDailyRegister } from './hooks/useDailyRegister';
 import { formatAmount, setRegion } from './utils/region';
 import { useSaveStatus } from './hooks/saveStatus';
 import { useLiveSync } from './hooks/useLiveSync';
+import { mergeNew, syncFrom } from './utils/salesSync';
 
 // Screens load when first opened, keeping the first paint small.
 const BusinessDevTab = lazy(() => import('./components/tabs/BusinessDevTab').then(x => ({ default: x.BusinessDevTab })));
@@ -389,6 +390,20 @@ export function App() {
       .catch(() => {});
   };
 
+  const salesRef = useRef<SalesRecord[]>([]);
+  salesRef.current = salesHistory;
+  // After a sale only the new rows are fetched; anything odd reloads the lot.
+  const loadNewSales = async () => {
+    const have = salesRef.current;
+    const from = syncFrom(have);
+    if (from) {
+      const { rows, total } = await salesApi.newerThan(from);
+      const merged = mergeNew(have, rows, total);
+      if (merged) return merged;
+    }
+    return salesApi.list();
+  };
+
   const handleLiveResourceChanged = useCallback((resource: string) => {
     if (resource === '*') {
       ['medicines', 'sales', 'dueKhata', 'dailyRegister', 'patients', 'expenses', 'neededMeds'].forEach(
@@ -401,7 +416,7 @@ export function App() {
         refetch('medicines', () => medicinesApi.list(), setMedicinesRaw);
         break;
       case 'sales':
-        refetch('sales', () => salesApi.list(), setSalesHistoryRaw);
+        refetch('sales', loadNewSales, setSalesHistoryRaw);
         break;
       case 'dueKhata':
         refetch('dueKhata', () => dueKhataAsPatientRecordApi.list(), setPatientsDueRaw);

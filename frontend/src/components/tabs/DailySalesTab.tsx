@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { MoreRows, useRowLimit } from '../MoreRows';
 import { dailyRegisterApi } from '../../lib/api';
 import { formatAmount, roundMoney } from '../../utils/region';
 import {
@@ -390,6 +391,7 @@ export const DailySalesTab: React.FC<DailySalesTabProps> = ({
     .filter(s => s.mode === 'Due' || (s.dueAmount && s.dueAmount > 0))
     .reduce((sum, s) => sum + Number(s.dueAmount || 0), 0);
 
+  const filteredSalesPage = useRowLimit(filteredSales);
   return (
     <div className="space-y-6">
       {/* SUCCESS NOTIFICATION TOAST */}
@@ -1319,7 +1321,7 @@ export const DailySalesTab: React.FC<DailySalesTabProps> = ({
                       </td>
                     </tr>
                   ) : (
-                    filteredSales.map(s => (
+                    filteredSalesPage.shown.map(s => (
                       <tr key={s.id} className="hover:bg-bg transition">
                         <td className="p-3">
                           <span className="font-mono font-bold text-primary block text-[11px]">
@@ -1343,6 +1345,7 @@ export const DailySalesTab: React.FC<DailySalesTabProps> = ({
                   )}
                 </tbody>
               </table>
+            <MoreRows hidden={filteredSalesPage.hidden} onMore={filteredSalesPage.showMore} />
             </div>
           </div>
         )}

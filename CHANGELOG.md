@@ -32,6 +32,7 @@ Upgrading runs migrations 0012–0016 at startup. Take a backup first.
 - New special orders start as Pending until you mark them ordered.
 - Fixed: live updates stopped after a minute; large backups and bill photos were cut off or rejected.
 - A till reconnects and reloads after a network drop, and no update is silently discarded.
+- Faster with large data: long lists show 100 rows at a time, and after a sale each till fetches only the new sales (migration 0017).
 - Temporary passwords are random and must be changed, enforced by the server.
 - Breaking: `POST /api/sales` returns 410; the MCP `create_sale` tool takes `lines` and `paymentMethod`.
 

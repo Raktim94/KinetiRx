@@ -298,6 +298,8 @@ export const salesApi = {
     const suffix = qs.toString() ? `?${qs.toString()}` : '';
     return request<SalesRecord[]>(`/api/sales${suffix}`);
   },
+  newerThan: (after: string) =>
+    request<{ total: number; rows: SalesRecord[] }>(`/api/sales?after=${encodeURIComponent(after)}`),
   get: (id: string) => request<SalesRecord>(`/api/sales/${encodeURIComponent(id)}`),
 };
 

@@ -1,5 +1,6 @@
 import { formatAmount } from '../../utils/region';
 import React, { useState } from 'react';
+import { MoreRows, useRowLimit } from '../MoreRows';
 import {
   Coins,
   Download,
@@ -116,6 +117,7 @@ export const PatientsTab: React.FC<PatientsTabProps> = ({
     }
   };
 
+  const filteredPage = useRowLimit(filtered);
   return (
     <div className="space-y-6">
       {/* 1. HEADER & ACTIONS BAR */}
@@ -243,7 +245,7 @@ export const PatientsTab: React.FC<PatientsTabProps> = ({
                   </td>
                 </tr>
               ) : (
-                filtered.map(p => (
+                filteredPage.shown.map(p => (
                   <tr key={p.id} className="hover:bg-bg transition group">
                     <td className="p-3.5 font-mono font-bold text-primary">
                       <span className="bg-primary/12 border border-primary/30 px-2 py-0.5 rounded-md">
@@ -317,6 +319,7 @@ export const PatientsTab: React.FC<PatientsTabProps> = ({
               )}
             </tbody>
           </table>
+            <MoreRows hidden={filteredPage.hidden} onMore={filteredPage.showMore} />
         </div>
       </div>
 

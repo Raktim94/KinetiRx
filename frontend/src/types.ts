@@ -105,6 +105,7 @@ export interface PatientDue {
 }
 
 export interface SalesRecord {
+  createdAt?: string;
   id: string;
   inv?: string;
   invoiceNo?: string;

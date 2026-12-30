@@ -3,6 +3,7 @@ package handlers
 import (
 	"context"
 	"errors"
+	"time"
 
 	"github.com/gin-gonic/gin"
 	"github.com/jackc/pgx/v5"
@@ -27,6 +28,10 @@ func scanSale(row pgx.Row) (models.SalesRecord, error) {
 // ListSales handles GET /api/sales. Supports optional ?date=YYYY-MM-DD and
 // ?patientId= filters used by the daily-sales register and patient history views.
 func (d *Deps) ListSales(c *gin.Context) {
+	if after := c.Query("after"); after != "" {
+		d.listNewSales(c, after)
+		return
+	}
 	date := c.Query("date")
 	patientID := c.Query("patientId")
 
@@ -52,6 +57,43 @@ func (d *Deps) ListSales(c *gin.Context) {
 		return
 	}
 	httpx.OK(c, out)
+}
+
+// listNewSales answers GET /api/sales?after=<RFC 3339>: only the recent rows,
+// so a till does not download the whole history after every sale. total lets
+// the client notice it is out of step (a restore or reset) and reload.
+func (d *Deps) listNewSales(c *gin.Context, after string) {
+	since, err := time.Parse(time.RFC3339Nano, after)
+	if err != nil {
+		httpx.BadRequest(c, "after must be a timestamp")
+		return
+	}
+	ctx := c.Request.Context()
+	var total int
+	if err := d.DB.QueryRow(ctx, `SELECT count(*) FROM sales_history`).Scan(&total); err != nil {
+		httpx.Internal(c, "Failed to list sales")
+		return
+	}
+	rows, err := d.DB.Query(ctx, `SELECT `+saleColumns+` FROM sales_history WHERE created_at >= $1 ORDER BY created_at DESC`, since)
+	if err != nil {
+		httpx.Internal(c, "Failed to list sales")
+		return
+	}
+	defer rows.Close()
+	out := []models.SalesRecord{}
+	for rows.Next() {
+		s, err := scanSale(rows)
+		if err != nil {
+			httpx.Internal(c, "Failed to read sale row")
+			return
+		}
+		out = append(out, s)
+	}
+	if rows.Err() != nil {
+		httpx.Internal(c, "The list could not be read completely")
+		return
+	}
+	httpx.OK(c, gin.H{"total": total, "rows": out})
 }
 
 // GetSale handles GET /api/sales/:id.

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { MoreRows, useRowLimit } from '../MoreRows';
 import {
   Barcode as BarcodeIcon,
   CheckCircle2,
@@ -484,6 +485,7 @@ export const POSTab: React.FC<POSTabProps> = ({
     return matchQuery && matchDoctorGroup;
   });
 
+  const filteredItemsPage = useRowLimit(filteredItems);
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
       {showReturns && (
@@ -805,7 +807,7 @@ export const POSTab: React.FC<POSTabProps> = ({
                     </td>
                   </tr>
                 ) : (
-                  filteredItems.map(item => {
+                  filteredItemsPage.shown.map(item => {
                     const isMed = 'tabsPerStrip' in item && item.tabsPerStrip > 1;
                     const isLowStock = item.stock <= 5;
                     const med = item as Medicine;
@@ -897,6 +899,7 @@ export const POSTab: React.FC<POSTabProps> = ({
                 )}
               </tbody>
             </table>
+            <MoreRows hidden={filteredItemsPage.hidden} onMore={filteredItemsPage.showMore} />
           </div>
         </div>
       </div>

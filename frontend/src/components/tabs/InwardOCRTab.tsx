@@ -1193,8 +1193,8 @@ export const InwardOCRTab: React.FC<InwardOCRTabProps> = ({
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-text flex items-center gap-2.5">
               <span>Universal Supplier Purchase Bill Auto-Scan (OCR)</span>
             </h1>
-            <span className="bg-amber-500/20 border border-amber-500/40 text-amber-700 dark:text-amber-300 font-mono font-bold text-xs px-3 py-1 rounded-full flex items-center gap-1.5 backdrop-blur-md">
-              <Sparkles className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+            <span className="bg-amber-500/20 border border-amber-500/40 text-amber-800 dark:text-amber-300 font-mono font-bold text-xs px-3 py-1 rounded-full flex items-center gap-1.5 backdrop-blur-md">
+              <Sparkles className="w-3.5 h-3.5 text-amber-800 dark:text-amber-400" />
               <span>Multi-Format Distributor AI</span>
             </span>
           </div>
@@ -1205,7 +1205,7 @@ export const InwardOCRTab: React.FC<InwardOCRTabProps> = ({
 
         <div className="flex items-center gap-2 flex-wrap">
           <span className="text-xs bg-surface border border-border px-3 py-1.5 rounded-xl text-text-muted font-mono flex items-center gap-1.5">
-            <PackageCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+            <PackageCheck className="w-4 h-4 text-emerald-800 dark:text-emerald-400" />
             <span>Live Inventory: {medicines.length} SKUs</span>
           </span>
           <span className="text-xs bg-surface border border-border px-3 py-1.5 rounded-xl text-text-muted font-mono flex items-center gap-1.5">
@@ -1219,10 +1219,10 @@ export const InwardOCRTab: React.FC<InwardOCRTabProps> = ({
       {successNotice && (
         <div className="p-4 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-800 dark:text-emerald-200 text-xs flex items-center justify-between backdrop-blur-xl shadow-lg animate-in fade-in">
           <div className="flex items-center gap-2 font-semibold">
-            <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+            <CheckCircle2 className="w-5 h-5 text-emerald-800 dark:text-emerald-400 shrink-0" />
             <span>{successNotice}</span>
           </div>
-          <button onClick={() => setSuccessNotice(null)} className="text-emerald-600 dark:text-emerald-400 hover:text-text p-1">
+          <button onClick={() => setSuccessNotice(null)} className="text-emerald-800 dark:text-emerald-400 hover:text-text p-1">
             ✕
           </button>
         </div>
@@ -1231,10 +1231,10 @@ export const InwardOCRTab: React.FC<InwardOCRTabProps> = ({
       {errorNotice && (
         <div className="p-4 rounded-2xl bg-rose-500/20 border border-rose-500/40 text-rose-800 dark:text-rose-200 text-xs flex items-center justify-between backdrop-blur-xl shadow-lg animate-in fade-in">
           <div className="flex items-center gap-2 font-semibold">
-            <AlertCircle className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0" />
+            <AlertCircle className="w-5 h-5 text-rose-700 dark:text-rose-400 shrink-0" />
             <span>{errorNotice}</span>
           </div>
-          <button onClick={() => setErrorNotice(null)} className="text-rose-600 dark:text-rose-400 hover:text-text p-1">
+          <button onClick={() => setErrorNotice(null)} className="text-rose-700 dark:text-rose-400 hover:text-text p-1">
             ✕
           </button>
         </div>
@@ -1244,7 +1244,7 @@ export const InwardOCRTab: React.FC<InwardOCRTabProps> = ({
       <div className="p-6 rounded-3xl bg-surface/90 backdrop-blur-2xl border border-border shadow-2xl space-y-5">
         <div className="flex items-center justify-between border-b border-border pb-4 flex-wrap gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-primary/20 border border-primary/30 flex items-center justify-center text-primary">
+            <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/30 flex items-center justify-center text-primary">
               <ScanLine className="w-5 h-5" />
             </div>
             <div>
@@ -1299,7 +1299,7 @@ export const InwardOCRTab: React.FC<InwardOCRTabProps> = ({
         {/* ONLINE OCR TOGGLE */}
         <div className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex-wrap">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
+            <div className="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-800 dark:text-amber-400 shrink-0">
               <Zap className="w-4 h-4" />
             </div>
             <div className="min-w-0">
@@ -1314,6 +1314,7 @@ export const InwardOCRTab: React.FC<InwardOCRTabProps> = ({
           <button
             type="button"
             role="switch"
+            aria-label="Use online OCR"
             aria-checked={puterOcrEnabled}
             onClick={handleTogglePuterOcr}
             className={`shrink-0 w-11 h-6 rounded-full transition-colors relative cursor-pointer ${
@@ -1339,7 +1340,7 @@ export const InwardOCRTab: React.FC<InwardOCRTabProps> = ({
               className="hidden"
             />
             <label htmlFor="purchase-bill-file-input" className="cursor-pointer space-y-3 block">
-              <div className="w-14 h-14 rounded-2xl bg-primary/20 border border-primary/30 text-primary flex items-center justify-center mx-auto shadow-inner">
+              <div className="w-14 h-14 rounded-2xl bg-primary/10 border border-primary/30 text-primary flex items-center justify-center mx-auto shadow-inner">
                 <UploadCloud className="w-7 h-7" />
               </div>
               <div>
@@ -1351,7 +1352,7 @@ export const InwardOCRTab: React.FC<InwardOCRTabProps> = ({
                 </p>
               </div>
               <div className="inline-flex items-center gap-2 px-3 py-1 bg-surface border border-border rounded-full text-[11px] text-primary font-mono">
-                <Sparkles className="w-3 h-3 text-amber-600 dark:text-amber-400" />
+                <Sparkles className="w-3 h-3 text-amber-800 dark:text-amber-400" />
                 <span>Auto-detects distributor format, updates stock & creates missing medicines</span>
               </div>
             </label>
@@ -1364,7 +1365,7 @@ export const InwardOCRTab: React.FC<InwardOCRTabProps> = ({
             <div className="relative max-w-md mx-auto aspect-video rounded-2xl overflow-hidden bg-bg border border-border shadow-2xl flex items-center justify-center">
               <video ref={videoRef} autoPlay playsInline className="w-full h-full object-cover" />
               <div className="absolute inset-0 border-2 border-primary/60 rounded-2xl pointer-events-none animate-pulse m-3" />
-              <div className="absolute top-4 left-4 bg-black/70 backdrop-blur-md px-2.5 py-1 rounded-full text-[10px] font-mono text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center gap-1.5">
+              <div className="absolute top-4 left-4 bg-black/70 backdrop-blur-md px-2.5 py-1 rounded-full text-[10px] font-mono text-emerald-800 dark:text-emerald-400 border border-emerald-500/30 flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
                 <span>Live Camera Active</span>
               </div>
@@ -1438,8 +1439,8 @@ INV NO: A002223, Date: 2026-08-19
 
         {/* Processing Indicator */}
         {isProcessing && (
-          <div className="flex items-center justify-center gap-3 text-amber-700 dark:text-amber-300 font-bold text-xs py-4 bg-amber-500/10 rounded-2xl border border-amber-500/20 backdrop-blur-md animate-pulse">
-            <Loader2 className="w-5 h-5 animate-spin text-amber-600 dark:text-amber-400" />
+          <div className="flex items-center justify-center gap-3 text-amber-800 dark:text-amber-300 font-bold text-xs py-4 bg-amber-500/10 rounded-2xl border border-amber-500/20 backdrop-blur-md animate-pulse">
+            <Loader2 className="w-5 h-5 animate-spin text-amber-800 dark:text-amber-400" />
             <span>{statusMessage || 'Scanning distributor bill with AI & updating medicine stock...'}</span>
           </div>
         )}
@@ -1460,8 +1461,8 @@ INV NO: A002223, Date: 2026-08-19
           <div className="flex justify-between items-center border-b border-border pb-4 flex-wrap gap-3">
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                <span className="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-xs font-bold flex items-center gap-1.5">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-800 dark:text-emerald-400" />
                   <span>Invoice Ingested & Synced</span>
                 </span>
                 <span className="font-mono text-xs text-text-muted bg-surface border border-border px-3 py-1 rounded-full">
@@ -1477,7 +1478,7 @@ INV NO: A002223, Date: 2026-08-19
               <button
                 type="button"
                 onClick={handleAddNewManualItem}
-                className="px-3 py-1.5 bg-primary/20 hover:bg-primary/30 border border-primary/40 text-primary rounded-xl text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
+                className="px-3 py-1.5 bg-primary/10 hover:bg-primary/15 border border-primary/40 text-primary rounded-xl text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
                 title="Add any missing line manually"
               >
                 <Plus className="w-3.5 h-3.5" />
@@ -1516,7 +1517,7 @@ INV NO: A002223, Date: 2026-08-19
                 <span className="text-[10px] text-text-muted uppercase font-bold tracking-wider">
                   Distributor Registration Details:
                 </span>
-                <span className="bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10px] px-2 py-0.5 rounded-full font-semibold">
+                <span className="bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30 text-[10px] px-2 py-0.5 rounded-full font-semibold">
                   ✓ Registered in Master Directory
                 </span>
               </div>
@@ -1573,7 +1574,7 @@ INV NO: A002223, Date: 2026-08-19
                         setExpenses(prev => [newExpense, ...(prev || [])]);
                       }
                     }}
-                    className="w-3.5 h-3.5 rounded text-emerald-500 focus:ring-emerald-500 cursor-pointer"
+                    className="w-3.5 h-3.5 rounded text-emerald-800 dark:text-emerald-400 focus:ring-emerald-500 cursor-pointer"
                   />
                   <span>Record {currencySymbol}{formatAmount(scannedResult.totalCost)} in Daily Expense Ledger</span>
                 </label>
@@ -1585,7 +1586,7 @@ INV NO: A002223, Date: 2026-08-19
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
             <div className="p-3.5 rounded-2xl bg-surface border border-border space-y-1">
               <p className="text-text-muted">Total Purchase Cost</p>
-              <h4 className="text-lg font-bold text-emerald-600 dark:text-emerald-400 font-mono">
+              <h4 className="text-lg font-bold text-emerald-800 dark:text-emerald-400 font-mono">
                 {currencySymbol} {formatAmount(scannedResult.totalCost)}
               </h4>
             </div>
@@ -1598,11 +1599,11 @@ INV NO: A002223, Date: 2026-08-19
             </div>
 
             <div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 space-y-1">
-              <p className="text-emerald-700 dark:text-emerald-300 font-semibold flex items-center gap-1">
+              <p className="text-emerald-800 dark:text-emerald-300 font-semibold flex items-center gap-1">
                 <PackagePlus className="w-3.5 h-3.5" />
                 <span>New Medicines Added</span>
               </p>
-              <h4 className="text-lg font-bold text-emerald-700 dark:text-emerald-300 font-mono">
+              <h4 className="text-lg font-bold text-emerald-800 dark:text-emerald-300 font-mono">
                 {newMedsCount} Missing SKUs Created
               </h4>
             </div>
@@ -1645,7 +1646,7 @@ INV NO: A002223, Date: 2026-08-19
                 type="button"
                 onClick={() => setStatusFilter('new')}
                 className={`px-2.5 py-1 rounded-lg transition ${
-                  statusFilter === 'new' ? 'bg-emerald-600 text-text font-bold' : 'text-emerald-600 dark:text-emerald-400 hover:text-text'
+                  statusFilter === 'new' ? 'bg-emerald-700 text-white font-bold' : 'text-emerald-800 dark:text-emerald-400 hover:text-text'
                 }`}
               >
                 New Added ({newMedsCount})
@@ -1663,7 +1664,7 @@ INV NO: A002223, Date: 2026-08-19
           </div>
 
           {/* SCANNED ITEMS RECONCILIATION TABLE */}
-          <div className="overflow-x-auto border border-border rounded-2xl bg-surface backdrop-blur-md">
+          <div tabIndex={0} className="overflow-x-auto border border-border rounded-2xl bg-surface backdrop-blur-md">
             <table className="w-full text-left border-collapse text-xs">
               <thead className="bg-surface-elevated text-text-muted font-bold border-b border-border text-[11px]">
                 <tr>
@@ -1701,12 +1702,12 @@ INV NO: A002223, Date: 2026-08-19
 
                         <td className="p-3">
                           {item.isNewMedicine ? (
-                            <span className="inline-flex items-center gap-1 bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full text-[10px] font-bold">
+                            <span className="inline-flex items-center gap-1 bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full text-[10px] font-bold">
                               <PackagePlus className="w-3 h-3" />
                               <span>New Stock Added</span>
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 bg-primary/20 text-primary border border-primary/30 px-2 py-0.5 rounded-full text-[10px] font-medium">
+                            <span className="inline-flex items-center gap-1 bg-primary/10 text-primary border border-primary/30 px-2 py-0.5 rounded-full text-[10px] font-medium">
                               <Check className="w-3 h-3" />
                               <span>Stock Updated (+{item.qty})</span>
                             </span>
@@ -1715,7 +1716,7 @@ INV NO: A002223, Date: 2026-08-19
 
                         <td className="p-3 font-mono">
                           <span className="font-bold text-text block">{item.pack}</span>
-                          <span className="text-emerald-600 dark:text-emerald-400 font-bold">Qty: {item.qty} units</span>
+                          <span className="text-emerald-800 dark:text-emerald-400 font-bold">Qty: {item.qty} units</span>
                         </td>
 
                         <td className="p-3 font-mono text-[11px]">
@@ -1726,13 +1727,13 @@ INV NO: A002223, Date: 2026-08-19
 
                         <td className="p-3 font-mono text-text-muted text-[11px]">{item.hsn}</td>
 
-                        <td className="p-3 font-mono font-bold text-emerald-600 dark:text-emerald-400 text-sm">
+                        <td className="p-3 font-mono font-bold text-emerald-800 dark:text-emerald-400 text-sm">
                           {currencySymbol} {formatAmount(item.rate)}
                         </td>
 
                         <td className="p-3 font-mono">
                           <span className="font-bold text-text block">{currencySymbol} {formatAmount(item.mrp)}</span>
-                          <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">{marginPercent}% Margin</span>
+                          <span className="text-[10px] text-emerald-800 dark:text-emerald-400 font-semibold">{marginPercent}% Margin</span>
                         </td>
 
                         <td className="p-3 font-mono text-[11px] text-text-muted">
@@ -1784,7 +1785,7 @@ INV NO: A002223, Date: 2026-08-19
               <span className="text-xs text-text-muted font-normal">
                 {scannedResult.items.length} Line Items &bull; {newMedsCount} New Medicines Added
               </span>
-              <span className="text-xl font-mono font-black text-emerald-700 dark:text-emerald-300">
+              <span className="text-xl font-mono font-black text-emerald-800 dark:text-emerald-300">
                 {currencySymbol} {formatAmount(scannedResult.totalCost)}
               </span>
             </div>
@@ -1812,7 +1813,7 @@ INV NO: A002223, Date: 2026-08-19
             <div className="grid grid-cols-2 gap-3">
               <div className="col-span-2">
                 <label className="font-semibold text-text-muted block mb-1">Medicine Name</label>
-                <input
+                <input aria-label="Medicine Name"
                   type="text"
                   value={editFormData.name}
                   onChange={e => setEditFormData({ ...editFormData, name: e.target.value })}
@@ -1822,7 +1823,7 @@ INV NO: A002223, Date: 2026-08-19
 
               <div>
                 <label className="font-semibold text-text-muted block mb-1">Salt / Molecule</label>
-                <input
+                <input aria-label="Salt / Molecule"
                   type="text"
                   value={editFormData.salt}
                   onChange={e => setEditFormData({ ...editFormData, salt: e.target.value })}
@@ -1832,7 +1833,7 @@ INV NO: A002223, Date: 2026-08-19
 
               <div>
                 <label className="font-semibold text-text-muted block mb-1">Mfg Company</label>
-                <input
+                <input aria-label="Mfg Company"
                   type="text"
                   value={editFormData.company}
                   onChange={e => setEditFormData({ ...editFormData, company: e.target.value })}
@@ -1842,7 +1843,7 @@ INV NO: A002223, Date: 2026-08-19
 
               <div>
                 <label className="font-semibold text-text-muted block mb-1">Purchased Quantity</label>
-                <input
+                <input aria-label="Purchased Quantity"
                   type="number"
                   value={editFormData.qty}
                   onChange={e => setEditFormData({ ...editFormData, qty: Number(e.target.value) || 0 })}
@@ -1857,7 +1858,7 @@ INV NO: A002223, Date: 2026-08-19
                   step="0.01"
                   value={editFormData.rate}
                   onChange={e => setEditFormData({ ...editFormData, rate: Number(e.target.value) || 0 })}
-                  className="w-full p-2.5 bg-surface border border-border rounded-xl text-emerald-600 dark:text-emerald-400 font-mono font-bold outline-none focus:border-primary"
+                  className="w-full p-2.5 bg-surface border border-border rounded-xl text-emerald-800 dark:text-emerald-400 font-mono font-bold outline-none focus:border-primary"
                 />
               </div>
 
@@ -1874,7 +1875,7 @@ INV NO: A002223, Date: 2026-08-19
 
               <div>
                 <label className="font-semibold text-text-muted block mb-1">Batch Number</label>
-                <input
+                <input aria-label="Batch Number"
                   type="text"
                   value={editFormData.batch}
                   onChange={e => setEditFormData({ ...editFormData, batch: e.target.value })}
@@ -1884,7 +1885,7 @@ INV NO: A002223, Date: 2026-08-19
 
               <div>
                 <label className="font-semibold text-text-muted block mb-1">Expiry Date (YYYY-MM)</label>
-                <input
+                <input aria-label="Expiry Date (YYYY-MM)"
                   type="text"
                   value={editFormData.exp}
                   onChange={e => setEditFormData({ ...editFormData, exp: e.target.value })}
@@ -1895,7 +1896,7 @@ INV NO: A002223, Date: 2026-08-19
 
               <div>
                 <label className="font-semibold text-text-muted block mb-1">Rack Location</label>
-                <input
+                <input aria-label="Rack Location"
                   type="text"
                   value={editFormData.rack || ''}
                   onChange={e => setEditFormData({ ...editFormData, rack: e.target.value })}
@@ -1949,7 +1950,7 @@ INV NO: A002223, Date: 2026-08-19
                 </div>
                 <h4 className="font-bold text-text truncate">{entry.distributor}</h4>
                 <div className="flex justify-between items-center pt-1 border-t border-border">
-                  <span className="text-[11px] text-emerald-600 dark:text-emerald-400">
+                  <span className="text-[11px] text-emerald-800 dark:text-emerald-400">
                     {entry.itemCount} Items ({entry.newMedsCount} new added)
                   </span>
                   <span className="font-mono font-bold text-text">{currencySymbol} {formatAmount(entry.totalCost)}</span>

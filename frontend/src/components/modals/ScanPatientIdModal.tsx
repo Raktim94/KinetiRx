@@ -158,7 +158,7 @@ export const ScanPatientIdModal: React.FC<ScanPatientIdModalProps> = ({
       <div className="glass-panel rounded-3xl max-w-lg w-full p-6 space-y-4 text-xs text-text animate-in zoom-in-95">
         <div className="flex justify-between items-center border-b border-border pb-3">
           <h3 className="text-sm font-bold text-text flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-primary/15 border border-primary/30 flex items-center justify-center text-primary">
+            <div className="w-8 h-8 rounded-xl bg-primary/10 border border-primary/30 flex items-center justify-center text-primary">
               <ScanLine className="w-4 h-4" />
             </div>
             <span>Scan Patient ID (Offline)</span>
@@ -227,7 +227,7 @@ export const ScanPatientIdModal: React.FC<ScanPatientIdModalProps> = ({
         )}
 
         {notFoundText && (
-          <div className="flex items-start gap-2 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3 text-amber-700 dark:text-amber-400">
+          <div className="flex items-start gap-2 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3 text-amber-800 dark:text-amber-400">
             <UserX className="w-4 h-4 mt-0.5 shrink-0" />
             <div className="space-y-1">
               <p>{notFoundText}</p>

@@ -80,7 +80,7 @@ export const AIProviderPanel: React.FC = () => {
     <div className="p-5 rounded-3xl bg-surface border border-border shadow-xl space-y-4">
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-xl bg-primary/20 border border-primary/30 flex items-center justify-center text-primary">
+          <div className="w-8 h-8 rounded-xl bg-primary/10 border border-primary/30 flex items-center justify-center text-primary">
             <BrainCircuit className="w-4 h-4" />
           </div>
           <div>
@@ -121,8 +121,8 @@ export const AIProviderPanel: React.FC = () => {
         <div
           className={`p-2.5 rounded-xl border text-xs font-semibold flex items-center gap-2 ${
             notice.ok
-              ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
-              : 'bg-rose-500/15 border-rose-500/30 text-rose-700 dark:text-rose-300'
+              ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-800 dark:text-emerald-300'
+              : 'bg-rose-500/15 border-rose-500/30 text-rose-800 dark:text-rose-300'
           }`}
         >
           {notice.ok ? <CheckCircle2 className="w-4 h-4 shrink-0" /> : <AlertTriangle className="w-4 h-4 shrink-0" />}
@@ -131,7 +131,7 @@ export const AIProviderPanel: React.FC = () => {
       )}
 
       {loadError && (
-        <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs">
+        <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-800 dark:text-rose-300 text-xs">
           {loadError}
         </div>
       )}
@@ -154,7 +154,7 @@ export const AIProviderPanel: React.FC = () => {
               <button
                 type="button"
                 onClick={handleRemove}
-                className="p-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/30 text-rose-600 dark:text-rose-400 transition cursor-pointer"
+                className="p-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/30 text-rose-700 dark:text-rose-400 transition cursor-pointer"
                 title="Remove"
               >
                 <Trash2 className="w-3.5 h-3.5" />
@@ -166,7 +166,7 @@ export const AIProviderPanel: React.FC = () => {
           </div>
         </div>
       ) : (
-        <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs">
+        <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs">
           No AI provider configured from Settings yet. Bill scanning and the assistant use the server's
           GEMINI_API_KEY environment variable if set, otherwise offline/fallback mode. Add one below for
           consistently accurate results on dense, small-print invoices.
@@ -178,7 +178,7 @@ export const AIProviderPanel: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div className="sm:col-span-2">
               <label className="text-[11px] text-text-muted block mb-1">Base URL *</label>
-              <input
+              <input aria-label="Base URL"
                 type="text"
                 value={baseUrl}
                 onChange={e => setBaseUrl(e.target.value)}
@@ -194,7 +194,7 @@ export const AIProviderPanel: React.FC = () => {
             </div>
             <div>
               <label className="text-[11px] text-text-muted block mb-1">Model *</label>
-              <input
+              <input aria-label="Model"
                 type="text"
                 value={model}
                 onChange={e => setModel(e.target.value)}
@@ -205,7 +205,7 @@ export const AIProviderPanel: React.FC = () => {
             </div>
             <div>
               <label className="text-[11px] text-text-muted block mb-1">API Key *</label>
-              <input
+              <input aria-label="API Key"
                 type="password"
                 value={apiKey}
                 onChange={e => setApiKey(e.target.value)}

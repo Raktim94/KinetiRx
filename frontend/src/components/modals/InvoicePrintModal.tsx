@@ -56,13 +56,13 @@ export const InvoicePrintModal: React.FC<InvoicePrintModalProps> = ({
         {/* Top Header Controls */}
         <div className="flex justify-between items-center border-b border-border pb-3 flex-wrap gap-2">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-xl bg-primary/20 border border-primary/30 flex items-center justify-center text-primary">
+            <div className="w-8 h-8 rounded-xl bg-primary/10 border border-primary/30 flex items-center justify-center text-primary">
               <Printer className="w-4 h-4" />
             </div>
             <div>
               <h3 className="text-sm font-bold text-text flex items-center gap-2">
                 <span>Tax Invoice Slip & PDF Preview</span>
-                <span className="text-[10px] bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded-full font-mono border border-emerald-500/30">
+                <span className="text-[10px] bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 px-2 py-0.5 rounded-full font-mono border border-emerald-500/30">
                   {invoice.invNo}
                 </span>
               </h3>
@@ -80,7 +80,7 @@ export const InvoicePrintModal: React.FC<InvoicePrintModalProps> = ({
               onClick={() => setCleanInvoiceOnly(prev => !prev)}
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer ${
                 cleanInvoiceOnly
-                  ? 'bg-emerald-600 text-text shadow-md'
+                  ? 'bg-emerald-700 text-white shadow-md'
                   : 'bg-bg hover:bg-border text-text-muted border border-border'
               }`}
               title="Show only the pure bill invoice without extraneous controls"

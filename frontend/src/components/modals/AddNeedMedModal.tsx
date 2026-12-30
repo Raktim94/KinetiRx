@@ -453,7 +453,7 @@ export const AddNeedMedModal: React.FC<AddNeedMedModalProps> = ({
       <div className="glass-panel rounded-3xl max-w-2xl w-full p-5 sm:p-6 space-y-4 text-xs text-text animate-in zoom-in-95 max-h-[92vh] overflow-y-auto">
         <div className="flex justify-between items-center border-b border-border pb-3">
           <h3 className="text-sm font-bold text-text flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-primary/20 border border-primary/30 flex items-center justify-center text-primary">
+            <div className="w-8 h-8 rounded-xl bg-primary/10 border border-primary/30 flex items-center justify-center text-primary">
               <FileCheck2 className="w-4 h-4" />
             </div>
             <span>Special Need Medicine Order</span>
@@ -515,7 +515,7 @@ export const AddNeedMedModal: React.FC<AddNeedMedModalProps> = ({
                           Ph: {p.phone} &bull; {p.addr || 'Local Area'}
                         </span>
                       </div>
-                      <span className="text-[10px] bg-primary/20 text-primary px-2 py-0.5 rounded-md font-mono">
+                      <span className="text-[10px] bg-primary/10 text-primary px-2 py-0.5 rounded-md font-mono">
                         Select
                       </span>
                     </div>
@@ -529,9 +529,9 @@ export const AddNeedMedModal: React.FC<AddNeedMedModalProps> = ({
               <div className="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-800 dark:text-emerald-200 flex items-center justify-between text-[11px]">
                 <div className="space-y-0.5">
                   <div className="flex items-center gap-1.5 font-bold text-text">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-800 dark:text-emerald-400" />
                     <span>{patientName}</span>
-                    <span className="font-mono text-xs text-primary bg-primary/20 px-1.5 rounded">
+                    <span className="font-mono text-xs text-primary bg-primary/10 px-1.5 rounded">
                       {formatPatientId(selectedPatientId)}
                     </span>
                   </div>
@@ -626,7 +626,7 @@ export const AddNeedMedModal: React.FC<AddNeedMedModalProps> = ({
               <label className="font-bold text-text flex items-center gap-2">
                 <Pill className="w-4 h-4 text-primary" />
                 <span>Medicines Required List</span>
-                <span className="text-rose-600 dark:text-rose-400">*</span>
+                <span className="text-rose-700 dark:text-rose-400">*</span>
               </label>
               <span className="text-[11px] text-text-muted font-mono">
                 {medItems.length} {medItems.length === 1 ? 'Medicine' : 'Medicines'} in this requisition
@@ -641,7 +641,7 @@ export const AddNeedMedModal: React.FC<AddNeedMedModalProps> = ({
                   className="p-2.5 rounded-xl bg-bg border border-border space-y-2"
                 >
                   <div className="flex items-center gap-2.5 flex-wrap sm:flex-nowrap">
-                    <span className="w-6 h-6 rounded-lg bg-primary/20 text-primary font-mono font-bold flex items-center justify-center text-xs shrink-0">
+                    <span className="w-6 h-6 rounded-lg bg-primary/10 text-primary font-mono font-bold flex items-center justify-center text-xs shrink-0">
                       {idx + 1}
                     </span>
 
@@ -665,7 +665,7 @@ export const AddNeedMedModal: React.FC<AddNeedMedModalProps> = ({
                     {/* Quantity + Unit input */}
                     <div className="flex items-center gap-1.5 shrink-0">
                       <label className="text-[10px] text-text-muted font-medium">Qty:</label>
-                      <input
+                      <input aria-label="Qty"
                         type="number"
                         min="1"
                         value={item.qty}
@@ -703,7 +703,7 @@ export const AddNeedMedModal: React.FC<AddNeedMedModalProps> = ({
                   {item.unit === 'Strips' && (
                     <div className="flex items-center gap-2 pl-8 text-[10px] text-text-muted">
                       <label className="font-medium">Tablets per strip:</label>
-                      <input
+                      <input aria-label="Tablets per strip"
                         type="number"
                         min="1"
                         value={item.tabsPerStrip ?? 10}
@@ -750,11 +750,11 @@ export const AddNeedMedModal: React.FC<AddNeedMedModalProps> = ({
 
                         <div className="text-right shrink-0 ml-2">
                           {m.stock > 0 ? (
-                            <span className="bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[10px] px-2 py-0.5 rounded-md font-mono border border-emerald-500/30 font-bold block">
+                            <span className="bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 text-[10px] px-2 py-0.5 rounded-md font-mono border border-emerald-500/30 font-bold block">
                               In Stock: {m.stock}
                             </span>
                           ) : (
-                            <span className="bg-rose-500/20 text-rose-700 dark:text-rose-300 text-[10px] px-2 py-0.5 rounded-md font-mono border border-rose-500/30 font-bold block">
+                            <span className="bg-rose-500/20 text-rose-800 dark:text-rose-300 text-[10px] px-2 py-0.5 rounded-md font-mono border border-rose-500/30 font-bold block">
                               Stock 0 (Out)
                             </span>
                           )}
@@ -764,7 +764,7 @@ export const AddNeedMedModal: React.FC<AddNeedMedModalProps> = ({
                   </>
                 ) : (
                   <div className="p-2.5 text-center text-text-muted">
-                    <span className="text-amber-600 dark:text-amber-300 font-semibold block">"{activeSearchQuery}"</span>
+                    <span className="text-amber-800 dark:text-amber-300 font-semibold block">"{activeSearchQuery}"</span>
                     <span className="text-[10px]">Will be procured as custom special medicine from supplier.</span>
                   </div>
                 )}
@@ -775,7 +775,7 @@ export const AddNeedMedModal: React.FC<AddNeedMedModalProps> = ({
             <button
               type="button"
               onClick={handleAddMedicineRow}
-              className="w-full py-2.5 bg-primary/10 hover:bg-primary/20 text-primary border border-dashed border-primary/40 rounded-xl font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
+              className="w-full py-2.5 bg-primary/10 hover:bg-primary/15 text-primary border border-dashed border-primary/40 rounded-xl font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>+ Add Another Medicine</span>
@@ -793,7 +793,7 @@ export const AddNeedMedModal: React.FC<AddNeedMedModalProps> = ({
               <button
                 type="button"
                 onClick={() => setShowDistRegisterDrawer(!showDistRegisterDrawer)}
-                className="text-[11px] text-primary hover:text-text font-semibold flex items-center gap-1 bg-primary/15 hover:bg-primary/25 border border-primary/40 px-2.5 py-1 rounded-xl transition cursor-pointer"
+                className="text-[11px] text-primary hover:text-text font-semibold flex items-center gap-1 bg-primary/10 hover:bg-primary/15 border border-primary/40 px-2.5 py-1 rounded-xl transition cursor-pointer"
               >
                 <Plus className="w-3 h-3" />
                 <span>+ Register New Supplier</span>
@@ -850,7 +850,7 @@ export const AddNeedMedModal: React.FC<AddNeedMedModalProps> = ({
                           {d.addr || 'Registered Supplier'}
                         </span>
                       </div>
-                      <span className="text-[10px] bg-primary/20 text-primary px-2 py-0.5 rounded-md font-mono">
+                      <span className="text-[10px] bg-primary/10 text-primary px-2 py-0.5 rounded-md font-mono">
                         Select
                       </span>
                     </div>
@@ -872,8 +872,8 @@ export const AddNeedMedModal: React.FC<AddNeedMedModalProps> = ({
                   </div>
                   <div className="text-[10px] text-text-muted font-mono flex flex-wrap gap-x-3 gap-y-0.5">
                     {matchedDistributor.phone && matchedDistributor.phone !== 'N/A' && (
-                      <span className="flex items-center gap-1 text-emerald-700 dark:text-emerald-300 font-bold">
-                        <Phone className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+                      <span className="flex items-center gap-1 text-emerald-800 dark:text-emerald-300 font-bold">
+                        <Phone className="w-3 h-3 text-emerald-800 dark:text-emerald-400" />
                         <span>{matchedDistributor.phone}</span>
                       </span>
                     )}
@@ -886,7 +886,7 @@ export const AddNeedMedModal: React.FC<AddNeedMedModalProps> = ({
                 </div>
               </div>
             ) : distInput.trim() ? (
-              <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/25 text-[11px] text-amber-700 dark:text-amber-200 flex items-center justify-between">
+              <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/25 text-[11px] text-amber-800 dark:text-amber-200 flex items-center justify-between">
                 <span>
                   Custom Supplier: <b>{distInput}</b> (Not in registry)
                 </span>
@@ -896,7 +896,7 @@ export const AddNeedMedModal: React.FC<AddNeedMedModalProps> = ({
                     setNewDistName(distInput);
                     setShowDistRegisterDrawer(true);
                   }}
-                  className="text-[10px] text-amber-700 dark:text-amber-300 hover:text-text underline font-bold"
+                  className="text-[10px] text-amber-800 dark:text-amber-300 hover:text-text underline font-bold"
                 >
                   + Add to Registry
                 </button>
@@ -923,7 +923,7 @@ export const AddNeedMedModal: React.FC<AddNeedMedModalProps> = ({
                 <div className="grid grid-cols-2 gap-2">
                   <div className="col-span-2">
                     <label className="text-[10px] text-text-muted block mb-0.5">
-                      Distributor / Agency Name <span className="text-rose-600 dark:text-rose-400">*</span>
+                      Distributor / Agency Name <span className="text-rose-700 dark:text-rose-400">*</span>
                     </label>
                     <input
                       type="text"
@@ -939,7 +939,7 @@ export const AddNeedMedModal: React.FC<AddNeedMedModalProps> = ({
                     <label className="text-[10px] text-text-muted block mb-0.5">
                       Mobile / WhatsApp Phone
                     </label>
-                    <input
+                    <input aria-label="Mobile / WhatsApp Phone"
                       type="text"
                       placeholder="e.g. 9876543210"
                       value={newDistPhone}
@@ -950,7 +950,7 @@ export const AddNeedMedModal: React.FC<AddNeedMedModalProps> = ({
 
                   <div>
                     <label className="text-[10px] text-text-muted block mb-0.5">GSTIN Number</label>
-                    <input
+                    <input aria-label="GSTIN Number"
                       type="text"
                       placeholder="19ABCDE1234F1Z5"
                       value={newDistGstin}
@@ -961,7 +961,7 @@ export const AddNeedMedModal: React.FC<AddNeedMedModalProps> = ({
 
                   <div>
                     <label className="text-[10px] text-text-muted block mb-0.5">Drug License (DL No)</label>
-                    <input
+                    <input aria-label="Drug License (DL No)"
                       type="text"
                       placeholder="e.g. WB-MED-2024-9988"
                       value={newDistDlNo}
@@ -972,7 +972,7 @@ export const AddNeedMedModal: React.FC<AddNeedMedModalProps> = ({
 
                   <div>
                     <label className="text-[10px] text-text-muted block mb-0.5">Contact Person / Agent</label>
-                    <input
+                    <input aria-label="Contact Person / Agent"
                       type="text"
                       placeholder="e.g. Mr. Ramesh Ghosh"
                       value={newDistContactPerson}
@@ -983,7 +983,7 @@ export const AddNeedMedModal: React.FC<AddNeedMedModalProps> = ({
 
                   <div className="col-span-2">
                     <label className="text-[10px] text-text-muted block mb-0.5">Address / City</label>
-                    <input
+                    <input aria-label="Address / City"
                       type="text"
                       placeholder="e.g. Kharagpur / Medinipur, West Bengal"
                       value={newDistAddr}
@@ -1020,7 +1020,7 @@ export const AddNeedMedModal: React.FC<AddNeedMedModalProps> = ({
               <label className="font-semibold text-text-muted block mb-1">
                 Promise Delivery Time
               </label>
-              <input
+              <input aria-label="Promise Delivery Time"
                 type="text"
                 value={time}
                 onChange={e => setTime(e.target.value)}
@@ -1034,7 +1034,7 @@ export const AddNeedMedModal: React.FC<AddNeedMedModalProps> = ({
               <label className="font-semibold text-text-muted block mb-1">
                 Prescription / Remarks Notes
               </label>
-              <input
+              <input aria-label="Prescription / Remarks Notes"
                 type="text"
                 value={notes}
                 onChange={e => setNotes(e.target.value)}

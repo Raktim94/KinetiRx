@@ -266,7 +266,7 @@ export const AddOPDModal: React.FC<AddOPDModalProps> = ({
               <label className="font-medium text-text-muted block mb-1">
                 Patient Mobile Number *
               </label>
-              <input
+              <input aria-label="Patient Mobile Number"
                 type="text"
                 value={phone}
                 onChange={handlePhoneChange}
@@ -303,7 +303,7 @@ export const AddOPDModal: React.FC<AddOPDModalProps> = ({
               <label className="font-medium text-text-muted block mb-1">
                 Patient Full Name *
               </label>
-              <input
+              <input aria-label="Patient Full Name"
                 type="text"
                 value={name}
                 onChange={e => setName(e.target.value)}
@@ -315,7 +315,7 @@ export const AddOPDModal: React.FC<AddOPDModalProps> = ({
 
             <div>
               <label className="font-medium text-text-muted block mb-1">Age & Sex</label>
-              <input
+              <input aria-label="Age & Sex"
                 type="text"
                 value={ageSex}
                 onChange={e => setAgeSex(e.target.value)}
@@ -337,12 +337,12 @@ export const AddOPDModal: React.FC<AddOPDModalProps> = ({
                   onClick={() => setIsManagingDoctors(prev => !prev)}
                   className={`text-[11px] px-2 py-1 rounded-lg border transition cursor-pointer font-medium flex items-center gap-1 ${
                     isManagingDoctors
-                      ? 'bg-rose-500/20 text-rose-700 dark:text-rose-300 border-rose-500/40 shadow-sm'
+                      ? 'bg-rose-500/20 text-rose-800 dark:text-rose-300 border-rose-500/40 shadow-sm'
                       : 'bg-surface text-text-muted hover:text-text border-border hover:border-text-muted'
                   }`}
                   title="Remove or add doctors in preset list"
                 >
-                  <Trash2 className="w-3 h-3 text-rose-600 dark:text-rose-400" />
+                  <Trash2 className="w-3 h-3 text-rose-700 dark:text-rose-400" />
                   <span>{isManagingDoctors ? 'Close Manager' : 'Manage / Remove'}</span>
                 </button>
 
@@ -404,7 +404,7 @@ export const AddOPDModal: React.FC<AddOPDModalProps> = ({
                         <button
                           type="button"
                           onClick={() => handleDeleteDoctor(docItem)}
-                          className="px-2 py-1 bg-rose-500/20 hover:bg-rose-600 border border-rose-500/40 hover:border-rose-600 text-rose-700 dark:text-rose-300 hover:text-white rounded-lg transition text-[11px] font-medium flex items-center gap-1 cursor-pointer"
+                          className="px-2 py-1 bg-rose-500/20 hover:bg-rose-600 border border-rose-500/40 hover:border-rose-600 text-rose-800 dark:text-rose-300 hover:text-white rounded-lg transition text-[11px] font-medium flex items-center gap-1 cursor-pointer"
                           title={`Delete ${docItem} from list`}
                         >
                           <Trash2 className="w-3 h-3" />
@@ -485,7 +485,7 @@ export const AddOPDModal: React.FC<AddOPDModalProps> = ({
                       <button
                         type="button"
                         onClick={() => handleAddDoctor(customDoc.trim())}
-                        className="px-3 py-2 bg-emerald-600/30 hover:bg-emerald-600 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 hover:text-white rounded-xl text-[11px] font-medium transition cursor-pointer whitespace-nowrap flex items-center gap-1"
+                        className="px-3 py-2 bg-emerald-600/30 hover:bg-emerald-600 border border-emerald-500/40 text-emerald-800 dark:text-emerald-300 hover:text-white rounded-xl text-[11px] font-medium transition cursor-pointer whitespace-nowrap flex items-center gap-1"
                         title="Save this doctor permanently to list"
                       >
                         <Plus className="w-3 h-3" />
@@ -505,7 +505,7 @@ export const AddOPDModal: React.FC<AddOPDModalProps> = ({
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="font-medium text-text-muted block mb-1">Visit Date</label>
-              <input
+              <input aria-label="Visit Date"
                 type="date"
                 value={vdate}
                 onChange={e => setVdate(e.target.value)}
@@ -515,7 +515,7 @@ export const AddOPDModal: React.FC<AddOPDModalProps> = ({
             </div>
             <div>
               <label className="font-medium text-text-muted block mb-1">Next Re-visit Date</label>
-              <input
+              <input aria-label="Next Re-visit Date"
                 type="date"
                 value={rvdate}
                 onChange={e => setRvdate(e.target.value)}
@@ -528,7 +528,7 @@ export const AddOPDModal: React.FC<AddOPDModalProps> = ({
           {/* Row 5: Tests Advised */}
           <div>
             <label className="font-medium text-text-muted block mb-1">Blood / Lab Tests Advised</label>
-            <input
+            <input aria-label="Blood / Lab Tests Advised"
               type="text"
               value={btest}
               onChange={e => setBtest(e.target.value)}

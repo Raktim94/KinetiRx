@@ -81,7 +81,7 @@ export const EditNeedMedModal: React.FC<EditNeedMedModalProps> = ({
         <form onSubmit={handleSubmit} className="space-y-3.5">
           <div>
             <label className="font-semibold text-text-muted block mb-1">Medicine Name *</label>
-            <input
+            <input aria-label="Medicine Name"
               type="text"
               value={med}
               onChange={e => setMed(e.target.value)}
@@ -94,7 +94,7 @@ export const EditNeedMedModal: React.FC<EditNeedMedModalProps> = ({
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="font-semibold text-text-muted block mb-1">Patient / Customer</label>
-              <input
+              <input aria-label="Patient / Customer"
                 type="text"
                 value={name}
                 onChange={e => setName(e.target.value)}
@@ -103,7 +103,7 @@ export const EditNeedMedModal: React.FC<EditNeedMedModalProps> = ({
             </div>
             <div>
               <label className="font-semibold text-text-muted block mb-1">Phone</label>
-              <input
+              <input aria-label="Phone"
                 type="text"
                 value={phone}
                 onChange={e => setPhone(e.target.value)}
@@ -115,7 +115,7 @@ export const EditNeedMedModal: React.FC<EditNeedMedModalProps> = ({
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="font-semibold text-text-muted block mb-1">Distributor</label>
-              <select
+              <select aria-label="Distributor"
                 value={dist}
                 onChange={e => setDist(e.target.value)}
                 className="w-full p-2.5 bg-surface border border-border rounded-xl text-text outline-none focus:border-primary"
@@ -130,7 +130,7 @@ export const EditNeedMedModal: React.FC<EditNeedMedModalProps> = ({
             </div>
             <div>
               <label className="font-semibold text-text-muted block mb-1">Quantity</label>
-              <input
+              <input aria-label="Quantity"
                 type="number"
                 min={1}
                 value={qty}
@@ -142,7 +142,7 @@ export const EditNeedMedModal: React.FC<EditNeedMedModalProps> = ({
 
           <div>
             <label className="font-semibold text-text-muted block mb-1">Status</label>
-            <select
+            <select aria-label="Status"
               value={status}
               onChange={e => setStatus(e.target.value as NeededMedOrder['status'])}
               className="w-full p-2.5 bg-surface border border-border rounded-xl text-text outline-none focus:border-primary"
@@ -165,7 +165,7 @@ export const EditNeedMedModal: React.FC<EditNeedMedModalProps> = ({
             </button>
             <button
               type="submit"
-              className="px-5 py-2 bg-sky-600 hover:bg-sky-500 text-text font-bold rounded-xl shadow-lg transition flex items-center gap-1.5 cursor-pointer"
+              className="px-5 py-2 bg-sky-700 hover:bg-sky-800 text-white font-bold rounded-xl shadow-lg transition flex items-center gap-1.5 cursor-pointer"
             >
               <Save className="w-4 h-4" />
               <span>Save Changes</span>

@@ -39,6 +39,7 @@ import {
   SalesRecord,
 } from '../../types';
 import { getCurrencySymbol } from '../../utils/currency';
+import { getRegion } from '../../utils/region';
 import { inventoryAttention, saleDate, saleTotal, expectedDrawerCash } from '../../utils/dashboardMetrics';
 import { getTodayISODate } from '../../utils/dateUtils';
 import { formatPatientId, stripPatientIdPrefix } from '../../utils/patientUtils';
@@ -153,13 +154,13 @@ export const UniversalDetailsModal: React.FC<UniversalDetailsModalProps> = ({
         <div className="flex justify-between items-center border-b border-border pb-3 flex-wrap gap-2">
           {type === 'expiry' && (
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-600 dark:text-amber-400">
+              <div className="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-800 dark:text-amber-400">
                 <AlertTriangle className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-text">Short Expiry Batches Alert (≤ 6 Months)</h3>
+                <h3 className="text-sm font-bold text-text">Expired and near-expiry batches</h3>
                 <p className="text-[11px] text-text-muted">
-                  {expiringMeds.length} medicines expiring before December 2026.
+                  {expiringMeds.length} batches expired or expiring within {getRegion().expiryWarningDays} days.
                 </p>
               </div>
             </div>
@@ -167,7 +168,7 @@ export const UniversalDetailsModal: React.FC<UniversalDetailsModalProps> = ({
 
           {(type === 'revisit' || type === 'revisits') && (
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+              <div className="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-800 dark:text-emerald-400">
                 <Clock className="w-5 h-5" />
               </div>
               <div>
@@ -181,12 +182,12 @@ export const UniversalDetailsModal: React.FC<UniversalDetailsModalProps> = ({
 
           {(type === 'due_list' || type === 'total_due') && (
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-rose-500/20 border border-rose-500/30 flex items-center justify-center text-rose-600 dark:text-rose-400">
+              <div className="w-9 h-9 rounded-xl bg-rose-500/20 border border-rose-500/30 flex items-center justify-center text-rose-700 dark:text-rose-400">
                 <Receipt className="w-5 h-5" />
               </div>
               <div>
                 <h3 className="text-sm font-bold text-text">Customer Due Khata Ledger</h3>
-                <p className="text-[11px] text-rose-700 dark:text-rose-300 font-bold">
+                <p className="text-[11px] text-rose-800 dark:text-rose-300 font-bold">
                   Total Outstanding Balance: {currencySymbol} {formatAmount(totalDueSum)} ({dueList.length} Patients)
                 </p>
               </div>
@@ -195,7 +196,7 @@ export const UniversalDetailsModal: React.FC<UniversalDetailsModalProps> = ({
 
           {(type === 'sales_list' || type === 'today_sales') && (
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-primary/20 border border-primary/30 flex items-center justify-center text-primary">
+              <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/30 flex items-center justify-center text-primary">
                 <Coins className="w-5 h-5" />
               </div>
               <div>
@@ -209,12 +210,12 @@ export const UniversalDetailsModal: React.FC<UniversalDetailsModalProps> = ({
 
           {(type === 'cash_drawer' || type === 'drawer_cash') && (
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+              <div className="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-800 dark:text-emerald-400">
                 <Vault className="w-5 h-5" />
               </div>
               <div>
                 <h3 className="text-sm font-bold text-text">Daily Cash Drawer Reconciliation</h3>
-                <p className="text-[11px] text-emerald-700 dark:text-emerald-300 font-bold">
+                <p className="text-[11px] text-emerald-800 dark:text-emerald-300 font-bold">
                   Expected Cash In Drawer: {currencySymbol} {formatAmount(netDrawerCash)}
                 </p>
               </div>
@@ -277,15 +278,15 @@ export const UniversalDetailsModal: React.FC<UniversalDetailsModalProps> = ({
         <div className="flex-1 overflow-y-auto pr-1">
           {/* 1. EXPIRY LIST */}
           {type === 'expiry' && (
-            <div className="overflow-x-auto border border-border rounded-2xl bg-surface backdrop-blur-md">
+            <div tabIndex={0} className="overflow-x-auto border border-border rounded-2xl bg-surface backdrop-blur-md">
               <table className="w-full text-left text-xs">
-                <thead className="bg-bg text-amber-700 dark:text-amber-300 font-bold border-b border-border sticky top-0 text-[11px]">
+                <thead className="bg-bg text-amber-800 dark:text-amber-300 font-bold border-b border-border sticky top-0 text-[11px]">
                   <tr>
                     <th className="p-3">Medicine Name</th>
                     <th className="p-3">Distributor</th>
                     <th className="p-3">Batch / Rack</th>
                     <th className="p-3">Stock Units</th>
-                    <th className="p-3 font-bold text-rose-600 dark:text-rose-400">Expiry Date</th>
+                    <th className="p-3 font-bold text-rose-700 dark:text-rose-400">Expiry Date</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border text-text">
@@ -305,7 +306,7 @@ export const UniversalDetailsModal: React.FC<UniversalDetailsModalProps> = ({
                           <span className="block text-text-muted text-[10px]">{m.rack}</span>
                         </td>
                         <td className="p-3 font-bold font-mono text-text">{m.stock} Units</td>
-                        <td className="p-3 font-mono font-bold text-rose-600 dark:text-rose-400 bg-rose-500/10">
+                        <td className="p-3 font-mono font-bold text-rose-700 dark:text-rose-400 bg-rose-500/10">
                           {m.expiry}
                         </td>
                       </tr>
@@ -318,9 +319,9 @@ export const UniversalDetailsModal: React.FC<UniversalDetailsModalProps> = ({
 
           {/* 2. OPD REVISITS */}
           {(type === 'revisit' || type === 'revisits') && (
-            <div className="overflow-x-auto border border-border rounded-2xl bg-surface backdrop-blur-md">
+            <div tabIndex={0} className="overflow-x-auto border border-border rounded-2xl bg-surface backdrop-blur-md">
               <table className="w-full text-left text-xs">
-                <thead className="bg-bg text-emerald-700 dark:text-emerald-300 font-bold border-b border-border sticky top-0 text-[11px]">
+                <thead className="bg-bg text-emerald-800 dark:text-emerald-300 font-bold border-b border-border sticky top-0 text-[11px]">
                   <tr>
                     <th className="p-3">Patient Name</th>
                     <th className="p-3">Doctor Assigned</th>
@@ -346,7 +347,7 @@ export const UniversalDetailsModal: React.FC<UniversalDetailsModalProps> = ({
                         </td>
                         <td className="p-3 font-semibold text-text">{v.doc}</td>
                         <td className="p-3 font-mono text-text-muted">{v.phone}</td>
-                        <td className="p-3 font-mono font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10">
+                        <td className="p-3 font-mono font-bold text-emerald-800 dark:text-emerald-400 bg-emerald-500/10">
                           {v.rvdate}
                         </td>
                         <td className="p-3 text-text-muted text-[11px]">{v.btest || 'None'}</td>
@@ -357,7 +358,7 @@ export const UniversalDetailsModal: React.FC<UniversalDetailsModalProps> = ({
                             )}`}
                             target="_blank"
                             rel="noreferrer"
-                            className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-text font-bold rounded-xl text-[10px] inline-flex items-center gap-1 shadow-md transition"
+                            className="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl text-[10px] inline-flex items-center gap-1 shadow-md transition"
                           >
                             <MessageCircle className="w-3 h-3" />
                             <span>WhatsApp</span>
@@ -373,14 +374,14 @@ export const UniversalDetailsModal: React.FC<UniversalDetailsModalProps> = ({
 
           {/* 3. DUE LIST */}
           {(type === 'due_list' || type === 'total_due') && (
-            <div className="overflow-x-auto border border-border rounded-2xl bg-surface backdrop-blur-md">
+            <div tabIndex={0} className="overflow-x-auto border border-border rounded-2xl bg-surface backdrop-blur-md">
               <table className="w-full text-left text-xs">
-                <thead className="bg-bg text-rose-700 dark:text-rose-300 font-bold border-b border-border sticky top-0 text-[11px]">
+                <thead className="bg-bg text-rose-800 dark:text-rose-300 font-bold border-b border-border sticky top-0 text-[11px]">
                   <tr>
                     <th className="p-3">Patient Name</th>
                     <th className="p-3">Phone Number</th>
                     <th className="p-3">Address</th>
-                    <th className="p-3 font-bold text-rose-600 dark:text-rose-400 text-right">Outstanding Due</th>
+                    <th className="p-3 font-bold text-rose-700 dark:text-rose-400 text-right">Outstanding Due</th>
                     <th className="p-3 text-center">Reminder</th>
                   </tr>
                 </thead>
@@ -397,7 +398,7 @@ export const UniversalDetailsModal: React.FC<UniversalDetailsModalProps> = ({
                         <td className="p-3 font-bold text-text">{p.name}</td>
                         <td className="p-3 font-mono text-text-muted">{p.phone}</td>
                         <td className="p-3 text-text-muted">{p.addr}</td>
-                        <td className="p-3 font-mono font-bold text-rose-600 dark:text-rose-400 text-right text-sm">
+                        <td className="p-3 font-mono font-bold text-rose-700 dark:text-rose-400 text-right text-sm">
                           {currencySymbol} {formatAmount(p.due)}
                         </td>
                         <td className="p-3 text-center">
@@ -407,7 +408,7 @@ export const UniversalDetailsModal: React.FC<UniversalDetailsModalProps> = ({
                             )}`}
                             target="_blank"
                             rel="noreferrer"
-                            className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-text font-bold rounded-xl text-[10px] inline-flex items-center gap-1 shadow-md transition"
+                            className="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl text-[10px] inline-flex items-center gap-1 shadow-md transition"
                           >
                             <MessageCircle className="w-3 h-3" />
                             <span>WhatsApp</span>
@@ -423,7 +424,7 @@ export const UniversalDetailsModal: React.FC<UniversalDetailsModalProps> = ({
 
           {/* 4. SALES LIST */}
           {(type === 'sales_list' || type === 'today_sales') && (
-            <div className="overflow-x-auto border border-border rounded-2xl bg-surface backdrop-blur-md">
+            <div tabIndex={0} className="overflow-x-auto border border-border rounded-2xl bg-surface backdrop-blur-md">
               <table className="w-full text-left text-xs">
                 <thead className="bg-bg text-text-muted font-bold border-b border-border sticky top-0 text-[11px]">
                   <tr>
@@ -455,7 +456,7 @@ export const UniversalDetailsModal: React.FC<UniversalDetailsModalProps> = ({
                         </td>
                         <td className="p-3 text-text-muted max-w-[200px] truncate">{s.items || s.name}</td>
                         <td className="p-3">
-                          <span className="bg-primary/20 text-primary border border-primary/30 px-2 py-0.5 rounded-full text-[10px] font-semibold">
+                          <span className="bg-primary/10 text-primary border border-primary/30 px-2 py-0.5 rounded-full text-[10px] font-semibold">
                             {s.mode}
                           </span>
                         </td>
@@ -515,7 +516,7 @@ export const UniversalDetailsModal: React.FC<UniversalDetailsModalProps> = ({
 
           {/* 6. STOCK SKUs */}
           {type === 'stock_skus' && (
-            <div className="overflow-x-auto border border-border rounded-2xl bg-surface backdrop-blur-md">
+            <div tabIndex={0} className="overflow-x-auto border border-border rounded-2xl bg-surface backdrop-blur-md">
               <table className="w-full text-left text-xs">
                 <thead className="bg-bg text-blue-700 dark:text-blue-300 font-bold border-b border-border sticky top-0 text-[11px]">
                   <tr>
@@ -553,9 +554,9 @@ export const UniversalDetailsModal: React.FC<UniversalDetailsModalProps> = ({
                           <span
                             className={`px-2 py-0.5 rounded-full text-[11px] ${
                               (m.stock || 0) <= 0
-                                ? 'bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/30'
+                                ? 'bg-rose-500/20 text-rose-800 dark:text-rose-300 border border-rose-500/30'
                                 : (m.stock || 0) <= 10
-                                ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30'
+                                ? 'bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/30'
                                 : 'text-text'
                             }`}
                           >
@@ -565,7 +566,7 @@ export const UniversalDetailsModal: React.FC<UniversalDetailsModalProps> = ({
                         <td className="p-3 text-right font-mono text-text-muted">
                           {currencySymbol} {formatAmount(Number(m.rate) || Number(m.mrp || 0) * 0.7)}
                         </td>
-                        <td className="p-3 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                        <td className="p-3 text-right font-mono font-bold text-emerald-800 dark:text-emerald-400">
                           {currencySymbol} {formatAmount(Number(m.mrp || 0))}
                         </td>
                       </tr>
@@ -623,7 +624,7 @@ export const UniversalDetailsModal: React.FC<UniversalDetailsModalProps> = ({
                     </div>
                     <div>
                       <span className="text-text-muted block text-[10px] uppercase font-semibold">Outstanding Due:</span>
-                      <span className="font-bold text-rose-600 dark:text-rose-400 font-mono text-base block">
+                      <span className="font-bold text-rose-700 dark:text-rose-400 font-mono text-base block">
                         {currencySymbol} {formatAmount(Number(selectedPatient.totalDue || (selectedPatient as any).due || (selectedPatient as any).dueAmount || 0))}
                       </span>
                       <span className="text-[10px] text-text-muted">
@@ -646,7 +647,7 @@ export const UniversalDetailsModal: React.FC<UniversalDetailsModalProps> = ({
                       {patientSales.length} Invoices Found
                     </span>
                   </h5>
-                  <div className="overflow-x-auto border border-border rounded-2xl bg-surface backdrop-blur-md">
+                  <div tabIndex={0} className="overflow-x-auto border border-border rounded-2xl bg-surface backdrop-blur-md">
                     <table className="w-full text-left text-xs">
                       <thead className="bg-bg text-text-muted font-bold border-b border-border text-[11px]">
                         <tr>
@@ -685,7 +686,7 @@ export const UniversalDetailsModal: React.FC<UniversalDetailsModalProps> = ({
                 {patientOPD.length > 0 && (
                   <div>
                     <h5 className="font-bold text-text mb-2 text-xs">Doctor Consultations & OPD Visits:</h5>
-                    <div className="overflow-x-auto border border-border rounded-2xl bg-surface backdrop-blur-md">
+                    <div tabIndex={0} className="overflow-x-auto border border-border rounded-2xl bg-surface backdrop-blur-md">
                       <table className="w-full text-left text-xs">
                         <thead className="bg-bg text-text-muted font-bold border-b border-border text-[11px]">
                           <tr>
@@ -702,7 +703,7 @@ export const UniversalDetailsModal: React.FC<UniversalDetailsModalProps> = ({
                               <td className="p-2.5 font-mono text-text-muted">{v.date}</td>
                               <td className="p-2.5 font-bold text-primary">{v.doc}</td>
                               <td className="p-2.5 font-mono text-text-muted">{v.bp || '--'} mmHg</td>
-                              <td className="p-2.5 font-mono text-emerald-700 dark:text-emerald-300">{v.rvdate || '--'}</td>
+                              <td className="p-2.5 font-mono text-emerald-800 dark:text-emerald-300">{v.rvdate || '--'}</td>
                               <td className="p-2.5 font-mono font-bold text-text text-right">
                                 {currencySymbol} {formatAmount(Number(v.fee || 0))}
                               </td>

@@ -88,7 +88,7 @@ export const BarcodeModal: React.FC<BarcodeModalProps> = ({
       <div className="glass-panel rounded-3xl max-w-sm w-full p-6 space-y-4 text-xs text-text animate-in zoom-in-95">
         <div className="flex justify-between items-center border-b border-border pb-3">
           <h3 className="text-sm font-bold text-text flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-primary/20 border border-primary/30 flex items-center justify-center text-primary">
+            <div className="w-7 h-7 rounded-lg bg-primary/10 border border-primary/30 flex items-center justify-center text-primary">
               <BarcodeIcon className="w-4 h-4" />
             </div>
             <span>Product Barcode</span>
@@ -165,7 +165,7 @@ export const BarcodeModal: React.FC<BarcodeModalProps> = ({
             </button>
           </div>
           {scanFeedback && (
-            <p className={`text-[11px] font-semibold ${scanFeedback.ok ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
+            <p className={`text-[11px] font-semibold ${scanFeedback.ok ? 'text-emerald-800 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}`}>
               {scanFeedback.msg}
             </p>
           )}

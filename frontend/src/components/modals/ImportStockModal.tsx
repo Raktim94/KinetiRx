@@ -62,7 +62,7 @@ export const ImportStockModal: React.FC<ImportStockModalProps> = ({ isOpen, onCl
       <div className="glass-panel rounded-3xl max-w-lg w-full p-6 space-y-4 text-xs text-text max-h-[92vh] overflow-y-auto animate-in zoom-in-95">
         <div className="flex justify-between items-center border-b border-border pb-3">
           <h3 className="text-sm font-bold text-text flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-primary/20 border border-primary/30 flex items-center justify-center text-primary">
+            <div className="w-7 h-7 rounded-lg bg-primary/10 border border-primary/30 flex items-center justify-center text-primary">
               <FileSpreadsheet className="w-4 h-4" />
             </div>
             <span>Import Stock (CSV / Excel)</span>
@@ -166,7 +166,7 @@ export const ImportStockModal: React.FC<ImportStockModalProps> = ({ isOpen, onCl
         )}
 
         {imported && (
-          <div className="p-3 rounded-2xl bg-success/15 border border-success/30 text-success font-semibold text-center">
+          <div className="p-3 rounded-2xl bg-success/10 border border-success/30 text-success font-semibold text-center">
             Imported {parsed.length} item{parsed.length === 1 ? '' : 's'} into stock.
           </div>
         )}

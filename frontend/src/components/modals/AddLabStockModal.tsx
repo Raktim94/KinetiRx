@@ -220,7 +220,7 @@ export const AddLabStockModal: React.FC<AddLabStockModalProps> = ({
         {/* Quick Click Preset Templates */}
         <div className="space-y-1.5">
           <p className="text-[11px] font-semibold text-text-muted flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+            <Sparkles className="w-3.5 h-3.5 text-amber-800 dark:text-amber-400" />
             <span>Popular Lab Test Presets:</span>
           </p>
           <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto p-1.5 bg-surface border border-border rounded-2xl">
@@ -243,7 +243,7 @@ export const AddLabStockModal: React.FC<AddLabStockModalProps> = ({
           {/* 1. Item Name */}
           <div>
             <label className="block text-[11px] font-bold text-text-muted mb-1">
-              Lab Item / Test Name <span className="text-rose-600 dark:text-rose-400">*</span>
+              Lab Item / Test Name <span className="text-rose-700 dark:text-rose-400">*</span>
             </label>
             <div className="relative">
               <input
@@ -264,7 +264,7 @@ export const AddLabStockModal: React.FC<AddLabStockModalProps> = ({
               <label className="block text-[11px] font-bold text-text-muted mb-1">
                 Brand / Lab Name
               </label>
-              <input
+              <input aria-label="Brand / Lab Name"
                 type="text"
                 value={brand}
                 onChange={e => setBrand(e.target.value)}
@@ -278,7 +278,7 @@ export const AddLabStockModal: React.FC<AddLabStockModalProps> = ({
               <label className="block text-[11px] font-bold text-text-muted mb-1">
                 Salt Composition / Test Parameter
               </label>
-              <input
+              <input aria-label="Salt Composition / Test Parameter"
                 type="text"
                 value={salt}
                 onChange={e => setSalt(e.target.value)}
@@ -353,7 +353,7 @@ export const AddLabStockModal: React.FC<AddLabStockModalProps> = ({
                 <label className="block text-[10px] font-bold text-purple-700 dark:text-purple-300 mb-1">
                   Available Reagent / Kit Test Count:
                 </label>
-                <input
+                <input aria-label="Available Reagent / Kit Test Count"
                   type="number"
                   min="1"
                   value={stockCount}
@@ -369,7 +369,7 @@ export const AddLabStockModal: React.FC<AddLabStockModalProps> = ({
             {/* MRP */}
             <div>
               <label className="block text-[11px] font-bold text-text mb-1">
-                MRP / Test Fee ({currencySymbol}) <span className="text-rose-600 dark:text-rose-400">*</span>
+                MRP / Test Fee ({currencySymbol}) <span className="text-rose-700 dark:text-rose-400">*</span>
               </label>
               <input
                 type="number"
@@ -402,7 +402,7 @@ export const AddLabStockModal: React.FC<AddLabStockModalProps> = ({
               <label className="block text-[11px] font-semibold text-text-muted mb-1">
                 Lab Chamber / Rack
               </label>
-              <input
+              <input aria-label="Lab Chamber / Rack"
                 type="text"
                 value={rack}
                 onChange={e => setRack(e.target.value)}
@@ -416,7 +416,7 @@ export const AddLabStockModal: React.FC<AddLabStockModalProps> = ({
               <label className="block text-[11px] font-semibold text-text-muted mb-1">
                 GST Rate (%)
               </label>
-              <select
+              <select aria-label="GST Rate (%)"
                 value={gst}
                 onChange={e => setGst(e.target.value)}
                 className="w-full bg-bg border border-border rounded-2xl px-3 py-2 text-xs text-text outline-none focus:border-purple-400 transition"
@@ -440,7 +440,7 @@ export const AddLabStockModal: React.FC<AddLabStockModalProps> = ({
             </button>
             <button
               type="submit"
-              className="px-5 py-2 rounded-2xl bg-purple-600 hover:bg-purple-500 text-text font-bold flex items-center gap-2 shadow-lg transition cursor-pointer"
+              className="px-5 py-2 rounded-2xl bg-purple-700 hover:bg-purple-800 text-white font-bold flex items-center gap-2 shadow-lg transition cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>Save Lab Stock Item</span>

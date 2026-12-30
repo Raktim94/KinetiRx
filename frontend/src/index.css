@@ -73,14 +73,14 @@
   --color-border: #ded7c6;
   --color-text: #1c2b38;
   --color-text-muted: #5c6b75;
-  --color-primary: #3368a0;
-  --color-primary-hover: #285480;
+  --color-primary: #2b5a8c;
+  --color-primary-hover: #224771;
   --color-primary-foreground: #f7f5ef;
-  --color-accent: #4d7f96;
+  --color-accent: #3a6478;
   --color-accent-soft: #c8dfdb;
-  --color-success: #47765d;
-  --color-warning: #a8763c;
-  --color-danger: #a2483f;
+  --color-success: #3b634e;
+  --color-warning: #835a24;
+  --color-danger: #954036;
   /* Not exposed as a Tailwind utility; used directly via bg-[var(--color-overlay)] */
   --color-overlay: rgb(28 43 56 / 0.55);
   /* Glass material tokens — see the .glass-panel family below. */
@@ -97,14 +97,14 @@
   --color-border: rgb(200 223 219 / 0.12);
   --color-text: #eae6da;
   --color-text-muted: #93a3ac;
-  --color-primary: #6fa0c8;
-  --color-primary-hover: #8ab3d6;
+  --color-primary: #84b2d8;
+  --color-primary-hover: #9fc4e2;
   --color-primary-foreground: #10202e;
   --color-accent: #7fb3bd;
   --color-accent-soft: #2c3e42;
-  --color-success: #6fa588;
+  --color-success: #82ba9c;
   --color-warning: #c9a06a;
-  --color-danger: #c17b73;
+  --color-danger: #d7928a;
   --color-overlay: rgb(10 15 20 / 0.7);
   --glass-tint: var(--color-surface-elevated);
   --glass-highlight: rgb(255 255 255 / 0.06);

@@ -480,16 +480,6 @@ export function App() {
   const [universalModalType, setUniversalModalType] = useState<ModalType>(null);
   const [selectedPatientForCV, setSelectedPatientForCV] = useState<PatientRecord | null>(null);
 
-  // 6-Month Invoice Retention — the real backend deliberately has no DELETE
-  // for sales records (append-only audit trail, see backend/API.md), so
-  // this can no longer actually purge old invoices. Kept as an informative
-  // no-op rather than silently removed, since InvoiceSettingsTab still
-  // offers the button.
-  const handlePurgeOldInvoices = () => {
-    alert(
-      'Invoice retention notice: the live server keeps sales history as a permanent, append-only audit trail — old invoices can no longer be deleted from this screen. If you need to prune historical data, do it directly at the database layer.'
-    );
-  };
 
   // 5-Day Rolling Backup Snapshots State — a local-only convenience export/
   // import feature, independent of the real per-entity server sync above.
@@ -1156,7 +1146,6 @@ export function App() {
                 invoiceConfig={invoiceConfig}
                 setInvoiceConfig={setInvoiceConfig}
                 salesHistory={salesHistory}
-                onPurgeOldInvoices={handlePurgeOldInvoices}
                 onPrintInvoice={data => setInvoicePrintData(data)}
                 onNavigateToReset={() => handleSelectTab('system-reset')}
               />

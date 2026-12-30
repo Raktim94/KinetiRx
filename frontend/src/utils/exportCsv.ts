@@ -195,7 +195,6 @@ export function exportInvoicesJSON(filename: string, invoices: SalesRecord[], co
   const exportPayload = {
     shop: config,
     exportTimestamp: new Date().toISOString(),
-    retentionPolicy: `${config.retentionMonths || 6} Months`,
     totalInvoices: invoices.length,
     invoices: invoices,
   };

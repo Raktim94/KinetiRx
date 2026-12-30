@@ -63,7 +63,7 @@ export const EditStockModal: React.FC<EditStockModalProps> = ({
       <div className="glass-panel rounded-3xl max-w-lg w-full p-6 space-y-4 text-xs text-text max-h-[92vh] overflow-y-auto animate-in zoom-in-95">
         <div className="flex justify-between items-center border-b border-border pb-3">
           <h3 className="text-sm font-bold text-text flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-primary/20 border border-primary/30 flex items-center justify-center text-primary">
+            <div className="w-7 h-7 rounded-lg bg-primary/10 border border-primary/30 flex items-center justify-center text-primary">
               <Boxes className="w-4 h-4" />
             </div>
             <span>Edit Stock Item</span>
@@ -77,7 +77,7 @@ export const EditStockModal: React.FC<EditStockModalProps> = ({
           <div className="grid grid-cols-2 gap-3.5">
             <div className="col-span-2">
               <label className="font-medium text-text-muted block mb-1">Medicine Name</label>
-              <input
+              <input aria-label="Medicine Name"
                 type="text"
                 value={form.name}
                 onChange={e => set('name', e.target.value)}
@@ -89,7 +89,7 @@ export const EditStockModal: React.FC<EditStockModalProps> = ({
 
             <div>
               <label className="font-medium text-text-muted block mb-1">Company / Brand</label>
-              <input
+              <input aria-label="Company / Brand"
                 type="text"
                 value={form.company}
                 onChange={e => set('company', e.target.value)}
@@ -99,7 +99,7 @@ export const EditStockModal: React.FC<EditStockModalProps> = ({
 
             <div>
               <label className="font-medium text-text-muted block mb-1">Salt Formulation</label>
-              <input
+              <input aria-label="Salt Formulation"
                 type="text"
                 value={form.salt}
                 onChange={e => set('salt', e.target.value)}
@@ -109,7 +109,7 @@ export const EditStockModal: React.FC<EditStockModalProps> = ({
 
             <div>
               <label className="font-medium text-text-muted block mb-1">Batch Number</label>
-              <input
+              <input aria-label="Batch Number"
                 type="text"
                 value={form.batch}
                 onChange={e => set('batch', e.target.value)}
@@ -119,7 +119,7 @@ export const EditStockModal: React.FC<EditStockModalProps> = ({
 
             <div>
               <label className="font-medium text-text-muted block mb-1">HSN Code</label>
-              <input
+              <input aria-label="HSN Code"
                 type="text"
                 value={form.hsn}
                 onChange={e => set('hsn', e.target.value)}
@@ -129,7 +129,7 @@ export const EditStockModal: React.FC<EditStockModalProps> = ({
 
             <div>
               <label className="font-medium text-text-muted block mb-1">Rack / Chamber</label>
-              <input
+              <input aria-label="Rack / Chamber"
                 type="text"
                 value={form.rack}
                 onChange={e => set('rack', e.target.value)}
@@ -139,7 +139,7 @@ export const EditStockModal: React.FC<EditStockModalProps> = ({
 
             <div>
               <label className="font-medium text-text-muted block mb-1">Pack (e.g. 10*T)</label>
-              <input
+              <input aria-label="Pack (e.g. 10*T)"
                 type="text"
                 value={form.pack}
                 onChange={e => set('pack', e.target.value)}
@@ -149,7 +149,7 @@ export const EditStockModal: React.FC<EditStockModalProps> = ({
 
             <div>
               <label className="font-medium text-text-muted block mb-1">Units per Pack</label>
-              <input
+              <input aria-label="Units per Pack"
                 type="number"
                 value={form.tabsPerStrip}
                 onChange={e => set('tabsPerStrip', Number(e.target.value) as any)}
@@ -159,7 +159,7 @@ export const EditStockModal: React.FC<EditStockModalProps> = ({
 
             <div>
               <label className="font-medium text-text-muted block mb-1">Stock Quantity (packs)</label>
-              <input
+              <input aria-label="Stock Quantity (packs)"
                 type="number"
                 step="any"
                 min="0"
@@ -207,7 +207,7 @@ export const EditStockModal: React.FC<EditStockModalProps> = ({
 
             <div>
               <label className="font-medium text-text-muted block mb-1">GST / Tax Rate (%)</label>
-              <input
+              <input aria-label="GST / Tax Rate (%)"
                 type="number"
                 step="any"
                 value={form.gst}
@@ -218,7 +218,7 @@ export const EditStockModal: React.FC<EditStockModalProps> = ({
 
             <div>
               <label className="font-medium text-text-muted block mb-1">Discount (%)</label>
-              <input
+              <input aria-label="Discount (%)"
                 type="number"
                 step="any"
                 value={form.disc}
@@ -229,7 +229,7 @@ export const EditStockModal: React.FC<EditStockModalProps> = ({
 
             <div className="col-span-2">
               <label className="font-medium text-text-muted block mb-1">Expiry Date (YYYY-MM)</label>
-              <input
+              <input aria-label="Expiry Date (YYYY-MM)"
                 type="month"
                 value={form.expiry}
                 onChange={e => set('expiry', e.target.value)}

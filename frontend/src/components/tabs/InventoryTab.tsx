@@ -181,8 +181,8 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
         <div
           className={`p-3 rounded-2xl border text-xs font-semibold flex items-center gap-2 ${
             scanFeedback.ok
-              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
-              : 'bg-amber-500/10 border-amber-500/30 text-amber-700 dark:text-amber-300'
+              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-800 dark:text-emerald-300'
+              : 'bg-amber-500/10 border-amber-500/30 text-amber-800 dark:text-amber-300'
           }`}
         >
           <BarcodeIcon className="w-3.5 h-3.5 shrink-0" />
@@ -209,7 +209,7 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
             <button
               id="btn-clear-all-stock"
               onClick={handleClearAllInventory}
-              className="bg-danger/15 hover:bg-danger/25 text-danger border border-danger/30 font-semibold px-3 py-2 rounded-2xl text-xs flex items-center gap-1.5 backdrop-blur-md transition cursor-pointer"
+              className="bg-danger/10 hover:bg-danger/15 text-danger border border-danger/30 font-semibold px-3 py-2 rounded-2xl text-xs flex items-center gap-1.5 backdrop-blur-md transition cursor-pointer"
               title="Delete all medicine records"
             >
               <Trash2 className="w-3.5 h-3.5" />
@@ -281,7 +281,7 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
               {physicalMeds.length} Items ({totalStockUnits} packs)
             </h4>
           </div>
-          <div className="w-10 h-10 rounded-2xl bg-primary/15 border border-primary/30 text-primary flex items-center justify-center">
+          <div className="w-10 h-10 rounded-2xl bg-primary/10 border border-primary/30 text-primary flex items-center justify-center">
             <Boxes className="w-5 h-5" />
           </div>
         </div>
@@ -305,7 +305,7 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
               {currencySymbol} {formatAmount(totalValuation)}
             </h4>
           </div>
-          <div className="w-10 h-10 rounded-2xl bg-warning/15 border border-warning/30 text-warning flex items-center justify-center">
+          <div className="w-10 h-10 rounded-2xl bg-warning/10 border border-warning/30 text-warning flex items-center justify-center">
             <Coins className="w-5 h-5" />
           </div>
         </div>
@@ -317,7 +317,7 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
               {currencySymbol} {formatAmount(totalRetailValue)}
             </h4>
           </div>
-          <div className="w-10 h-10 rounded-2xl bg-success/15 border border-success/30 text-success flex items-center justify-center">
+          <div className="w-10 h-10 rounded-2xl bg-success/10 border border-success/30 text-success flex items-center justify-center">
             <Coins className="w-5 h-5" />
           </div>
         </div>
@@ -340,7 +340,7 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
             onClick={() => setFilterType('meds')}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
               filterType === 'meds'
-                ? 'bg-blue-600 text-text shadow-md'
+                ? 'bg-blue-700 text-white shadow-md'
                 : 'text-text-muted hover:text-text'
             }`}
           >
@@ -350,7 +350,7 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
             onClick={() => setFilterType('labs')}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
               filterType === 'labs'
-                ? 'bg-purple-600 text-text shadow-md'
+                ? 'bg-purple-700 text-white shadow-md'
                 : 'text-text-muted hover:text-text'
             }`}
           >
@@ -360,16 +360,16 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
             onClick={() => setFilterType('low')}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
               filterType === 'low'
-                ? 'bg-rose-600 text-text shadow-md'
+                ? 'bg-rose-700 text-white shadow-md'
                 : 'text-text-muted hover:text-text'
             }`}
           >
-            Low Stock (&le; 10 units)
+            Low stock
           </button>
           {filterType === 'low' && (
             <button
               onClick={onOpenLowStockReorderModal}
-              className="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-text shadow-md flex items-center gap-1.5 cursor-pointer"
+              className="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-700 hover:bg-rose-800 text-white shadow-md flex items-center gap-1.5 cursor-pointer"
             >
               <ShoppingCart className="w-3.5 h-3.5" />
               <span>Bulk Reorder</span>
@@ -379,11 +379,11 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
             onClick={() => setFilterType('expiry')}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
               filterType === 'expiry'
-                ? 'bg-amber-600 text-text shadow-md'
+                ? 'bg-amber-700 text-white shadow-md'
                 : 'text-text-muted hover:text-text'
             }`}
           >
-            Short Expiry (&le; 6 Months)
+            Expiry alerts
           </button>
         </div>
 
@@ -400,7 +400,7 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
       </div>
 
       {/* Inventory table */}
-      <div className="bg-surface backdrop-blur-xl border border-border rounded-3xl shadow-xl overflow-x-auto text-xs text-text">
+      <div tabIndex={0} className="bg-surface backdrop-blur-xl border border-border rounded-3xl shadow-xl overflow-x-auto text-xs text-text">
         <table className="w-full text-left border-collapse min-w-[1050px]">
           <thead className="bg-surface-elevated border-b border-border text-[11px] font-semibold text-text-muted uppercase sticky top-0 backdrop-blur-md">
             <tr>
@@ -481,7 +481,7 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
                             {i.stock} Kits (Tracked)
                           </span>
                         ) : (
-                          <span className="px-2.5 py-1 rounded-full text-xs bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 flex items-center gap-1 w-fit">
+                          <span className="px-2.5 py-1 rounded-full text-xs bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30 flex items-center gap-1 w-fit">
                             <span>Service (No Limit)</span>
                           </span>
                         )
@@ -489,7 +489,7 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
                         <span
                           className={`px-2.5 py-1 rounded-full text-xs ${
                             isLow
-                              ? 'bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/30'
+                              ? 'bg-rose-500/20 text-rose-800 dark:text-rose-300 border border-rose-500/30'
                               : 'bg-surface-elevated text-text border border-border'
                           }`}
                         >
@@ -506,7 +506,7 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
                       {currencySymbol} {formatAmount(i.mrp)}
                     </td>
 
-                    <td className="p-3.5 font-mono text-emerald-600 dark:text-emerald-400 font-bold">
+                    <td className="p-3.5 font-mono text-emerald-800 dark:text-emerald-400 font-bold">
                       {currencySymbol} {formatAmount(i.rate || 0)}
                     </td>
 
@@ -524,16 +524,16 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
 
                     <td
                       className={`p-3.5 font-mono font-semibold ${
-                        isShortExpiry ? 'text-amber-700 dark:text-amber-300 bg-amber-500/10 font-bold' : 'text-text-muted'
+                        isShortExpiry ? 'text-amber-800 dark:text-amber-300 bg-amber-500/10 font-bold' : 'text-text-muted'
                       }`}
                     >
                       {isLab ? (
-                        <span className="text-emerald-600 dark:text-emerald-400 font-semibold text-[11px]">Active Service</span>
+                        <span className="text-emerald-800 dark:text-emerald-400 font-semibold text-[11px]">Active Service</span>
                       ) : (
                         <>
                           {i.expiry}
                           {isShortExpiry && (
-                            <span className="block text-[9px] text-amber-600 dark:text-amber-400 font-bold uppercase">
+                            <span className="block text-[9px] text-amber-800 dark:text-amber-400 font-bold uppercase">
                               {expiry === 'expired' ? 'Expired' : expiry === 'invalid' ? 'Check expiry' : 'Expiring Soon'}
                             </span>
                           )}
@@ -555,21 +555,21 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
                       <div className="flex items-center justify-end gap-1.5">
                         <button
                           onClick={() => setEditTargetId(i.id)}
-                          className="p-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/30 text-emerald-600 dark:text-emerald-400 transition border border-emerald-500/20"
+                          className="p-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/30 text-emerald-800 dark:text-emerald-400 transition border border-emerald-500/20"
                           title={`Edit ${i.name}`}
                         >
                           <Pencil className="w-3.5 h-3.5" />
                         </button>
                         <button
                           onClick={() => setBarcodeTargetId(i.id)}
-                          className="p-1.5 rounded-lg bg-primary/10 hover:bg-primary/30 text-primary transition border border-primary/20"
+                          className="p-1.5 rounded-lg bg-primary/10 hover:bg-primary/15 text-primary transition border border-primary/20"
                           title={`Barcode for ${i.name}`}
                         >
                           <BarcodeIcon className="w-3.5 h-3.5" />
                         </button>
                         <button
                           onClick={() => handleDeleteItem(i.id, i.name)}
-                          className="p-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/30 text-rose-600 dark:text-rose-400 hover:text-rose-800 dark:hover:text-rose-200 transition border border-rose-500/20"
+                          className="p-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/30 text-rose-700 dark:text-rose-400 hover:text-rose-800 dark:hover:text-rose-200 transition border border-rose-500/20"
                           title={`Delete ${i.name}`}
                         >
                           <Trash2 className="w-3.5 h-3.5" />

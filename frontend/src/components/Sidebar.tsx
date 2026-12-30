@@ -187,7 +187,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       <Receipt className="w-4 h-4 text-success" />
                       <span>POS</span>
                     </div>
-                    <span className="bg-success/15 text-success border border-success/30 text-[10px] font-bold px-2 py-0.5 rounded-full">
+                    <span className="bg-success/10 text-success border border-success/30 text-[10px] font-bold px-2 py-0.5 rounded-full">
                       Live
                     </span>
                   </button>
@@ -204,7 +204,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       <span>Due Register</span>
                     </div>
                     {dueKhataCount > 0 && (
-                      <span className="bg-danger/15 text-danger border border-danger/30 text-[10px] font-bold px-2 py-0.5 rounded-full">
+                      <span className="bg-danger/10 text-danger border border-danger/30 text-[10px] font-bold px-2 py-0.5 rounded-full">
                         {dueKhataCount}
                       </span>
                     )}
@@ -276,7 +276,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       <span>Special Need Orders</span>
                     </div>
                     {neededMedsCount > 0 && (
-                      <span className="bg-primary/15 text-primary border border-primary/30 text-[10px] font-bold px-2 py-0.5 rounded-full">
+                      <span className="bg-primary/10 text-primary border border-primary/30 text-[10px] font-bold px-2 py-0.5 rounded-full">
                         {neededMedsCount}
                       </span>
                     )}
@@ -433,7 +433,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           href="https://kinetirx.nodedr.com/"
           target="_blank"
           rel="noopener noreferrer"
-          className="block px-4 py-2.5 border-t border-border text-center text-[11px] leading-tight text-text-muted/70 hover:text-text-muted hover:underline transition"
+          className="block px-4 py-2.5 border-t border-border text-center text-[11px] leading-tight text-text-muted hover:text-text-muted hover:underline transition"
         >
           KinetiRx · made by Nodedr Infotech Private Limited
         </a>

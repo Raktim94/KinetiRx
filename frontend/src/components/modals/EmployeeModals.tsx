@@ -106,7 +106,7 @@ export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
     return (
       <div className="fixed inset-0 bg-[var(--color-overlay)] backdrop-blur-md z-50 flex items-center justify-center p-4">
         <div className="glass-panel rounded-3xl max-w-sm w-full p-6 space-y-4 text-xs text-text animate-in zoom-in-95">
-          <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400">
+          <div className="flex items-center gap-2 text-emerald-800 dark:text-emerald-400">
             <CheckCircle2 className="w-5 h-5" />
             <h3 className="text-sm font-bold text-text">Employee account created</h3>
           </div>
@@ -129,7 +129,7 @@ export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="px-5 py-2 bg-pink-600 hover:bg-pink-500 text-text font-bold rounded-2xl shadow-lg transition cursor-pointer"
+              className="px-5 py-2 bg-pink-700 hover:bg-pink-800 text-white font-bold rounded-2xl shadow-lg transition cursor-pointer"
             >
               Done
             </button>
@@ -157,7 +157,7 @@ export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="font-medium text-text-muted block mb-1">Employee Full Name</label>
-            <input
+            <input aria-label="Employee Full Name"
               type="text"
               value={name}
               onChange={e => setName(e.target.value)}
@@ -170,7 +170,7 @@ export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="font-medium text-text-muted block mb-1">Designation / Role</label>
-              <input
+              <input aria-label="Designation / Role"
                 type="text"
                 value={desig}
                 onChange={e => setDesig(e.target.value)}
@@ -225,8 +225,8 @@ export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
           </div>
 
           {error && (
-            <div className="p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-[11px] flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
+            <div className="p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-800 dark:text-rose-300 text-[11px] flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 text-rose-700 dark:text-rose-400 shrink-0" />
               <span>{error}</span>
             </div>
           )}
@@ -242,7 +242,7 @@ export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
             <button
               type="submit"
               disabled={submitting}
-              className="px-5 py-2 bg-pink-600 hover:bg-pink-500 text-text font-bold rounded-2xl shadow-lg transition flex items-center gap-1.5 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+              className="px-5 py-2 bg-pink-700 hover:bg-pink-800 text-white font-bold rounded-2xl shadow-lg transition flex items-center gap-1.5 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
             >
               <Plus className="w-4 h-4" />
               <span>{submitting ? 'Saving…' : 'Save Employee'}</span>
@@ -340,7 +340,7 @@ export const EditEmployeeModal: React.FC<EditEmployeeModalProps> = ({
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="font-medium text-text-muted block mb-1">Designation</label>
-              <input
+              <input aria-label="Designation"
                 type="text"
                 value={desig}
                 onChange={e => setDesig(e.target.value)}
@@ -349,7 +349,7 @@ export const EditEmployeeModal: React.FC<EditEmployeeModalProps> = ({
             </div>
             <div>
               <label className="font-medium text-text-muted block mb-1">New Password (optional)</label>
-              <input
+              <input aria-label="New Password (optional)"
                 type="text"
                 value={pass}
                 onChange={e => setPass(e.target.value)}
@@ -383,8 +383,8 @@ export const EditEmployeeModal: React.FC<EditEmployeeModalProps> = ({
           </div>
 
           {error && (
-            <div className="p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-[11px] flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
+            <div className="p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-800 dark:text-rose-300 text-[11px] flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 text-rose-700 dark:text-rose-400 shrink-0" />
               <span>{error}</span>
             </div>
           )}
@@ -400,7 +400,7 @@ export const EditEmployeeModal: React.FC<EditEmployeeModalProps> = ({
             <button
               type="submit"
               disabled={submitting}
-              className="px-5 py-2 bg-sky-600 hover:bg-sky-500 text-text font-bold rounded-2xl shadow-lg transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+              className="px-5 py-2 bg-sky-700 hover:bg-sky-800 text-white font-bold rounded-2xl shadow-lg transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {submitting ? 'Saving…' : 'Update Permissions'}
             </button>
@@ -491,7 +491,7 @@ export const ChangeAdminPassModal: React.FC<ChangeAdminPassModalProps> = ({
       <div className="glass-panel rounded-3xl max-w-sm w-full p-6 space-y-4 text-xs text-text animate-in zoom-in-95">
         <div className="flex justify-between items-center border-b border-border pb-3">
           <h3 className="text-sm font-bold text-text flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-primary/20 border border-primary/30 flex items-center justify-center text-primary">
+            <div className="w-8 h-8 rounded-xl bg-primary/10 border border-primary/30 flex items-center justify-center text-primary">
               <KeyRound className="w-4 h-4" />
             </div>
             <span>Change Admin Master Password</span>
@@ -583,16 +583,16 @@ export const ChangeAdminPassModal: React.FC<ChangeAdminPassModalProps> = ({
 
           {/* Error message */}
           {error && (
-            <div className="p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-[11px] flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
+            <div className="p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-800 dark:text-rose-300 text-[11px] flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 text-rose-700 dark:text-rose-400 shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
           {/* Success message */}
           {success && (
-            <div className="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-[11px] flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+            <div className="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-[11px] flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-800 dark:text-emerald-400 shrink-0" />
               <span>{success}</span>
             </div>
           )}

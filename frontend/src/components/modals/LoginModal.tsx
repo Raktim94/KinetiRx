@@ -56,7 +56,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
       <div className="glass-panel glass-sheen relative rounded-3xl max-w-sm w-full p-6 space-y-4 text-xs text-text animate-in zoom-in-95">
         <div className="flex justify-between items-center border-b border-border pb-3">
           <h3 className="text-sm font-bold text-text flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-primary/20 border border-primary/30 flex items-center justify-center text-primary">
+            <div className="w-8 h-8 rounded-xl bg-primary/10 border border-primary/30 flex items-center justify-center text-primary">
               <Lock className="w-4 h-4" />
             </div>
             <span>Sign In to KinetiRx</span>
@@ -76,7 +76,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
             <label className="font-semibold text-text-muted block mb-1.5">
               Employee ID or Name
             </label>
-            <input
+            <input aria-label="Employee ID or Name"
               type="text"
               value={identifier}
               onChange={e => {
@@ -116,8 +116,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
           </div>
 
           {error && (
-            <div className="p-3 bg-rose-500/15 border border-rose-500/30 text-rose-700 dark:text-rose-300 font-medium rounded-2xl text-xs flex items-center gap-2">
-              <ShieldAlert className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
+            <div className="p-3 bg-rose-500/15 border border-rose-500/30 text-rose-800 dark:text-rose-300 font-medium rounded-2xl text-xs flex items-center gap-2">
+              <ShieldAlert className="w-4 h-4 text-rose-700 dark:text-rose-400 shrink-0" />
               <span>{error}</span>
             </div>
           )}

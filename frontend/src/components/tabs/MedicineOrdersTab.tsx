@@ -179,12 +179,12 @@ export const MedicineOrdersTab: React.FC<MedicineOrdersTabProps> = ({
         <div>
           <div className="flex items-center gap-2.5 flex-wrap">
             <h2 className="text-xl sm:text-2xl font-bold text-text flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-primary/20 border border-primary/30 flex items-center justify-center text-primary">
+              <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/30 flex items-center justify-center text-primary">
                 <FileCheck2 className="w-5 h-5" />
               </div>
               <span>Special Medicine Need Orders</span>
             </h2>
-            <span className="bg-primary/20 border border-primary/30 text-primary text-xs font-mono px-3 py-0.5 rounded-full font-bold">
+            <span className="bg-primary/10 border border-primary/30 text-primary text-xs font-mono px-3 py-0.5 rounded-full font-bold">
               {neededMeds.length} Orders
             </span>
           </div>
@@ -240,7 +240,7 @@ export const MedicineOrdersTab: React.FC<MedicineOrdersTabProps> = ({
                     <Truck className="w-3.5 h-3.5 text-primary shrink-0" />
                     <span>{distName}</span>
                   </div>
-                  <span className="text-[10px] font-mono bg-primary/15 text-primary px-2 py-0.5 rounded-full border border-primary/25">
+                  <span className="text-[10px] font-mono bg-primary/10 text-primary px-2 py-0.5 rounded-full border border-primary/25">
                     {orders.length} item{orders.length === 1 ? '' : 's'}
                   </span>
                 </div>
@@ -267,7 +267,7 @@ export const MedicineOrdersTab: React.FC<MedicineOrdersTabProps> = ({
                   </button>
                   <button
                     onClick={() => handleWhatsAppPO(distName, orders, po.number)}
-                    className="px-2.5 py-1.5 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 rounded-xl text-[11px] font-semibold flex items-center gap-1 transition cursor-pointer"
+                    className="px-2.5 py-1.5 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-800 dark:text-emerald-300 rounded-xl text-[11px] font-semibold flex items-center gap-1 transition cursor-pointer"
                                       >
                     <MessageCircle className="w-3.5 h-3.5" />
                     <span>WhatsApp</span>
@@ -305,6 +305,7 @@ export const MedicineOrdersTab: React.FC<MedicineOrdersTabProps> = ({
         <div className="flex items-center gap-2">
           <label className="text-xs text-text-muted font-medium">Status:</label>
           <select
+            aria-label="Filter by status"
             value={statusFilter}
             onChange={e => setStatusFilter(e.target.value)}
             className="p-2 rounded-xl text-xs font-semibold bg-surface border border-border text-text outline-none focus:border-primary"
@@ -321,14 +322,14 @@ export const MedicineOrdersTab: React.FC<MedicineOrdersTabProps> = ({
 
       {/* ORDERS TABLE */}
       <div className="bg-surface/90 backdrop-blur-2xl border border-border rounded-3xl shadow-2xl overflow-hidden text-xs text-text">
-        <div className="overflow-x-auto">
+        <div tabIndex={0} className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead className="bg-surface-elevated border-b border-border text-[11px] font-bold text-text-muted uppercase backdrop-blur-md">
               <tr>
                 <th className="p-3.5">Medicine Required</th>
                 <th className="p-3.5">Patient Details</th>
                 <th className="p-3.5">Distributor Assigned</th>
-                <th className="p-3.5 text-emerald-600 dark:text-emerald-400 font-bold">Commitment Delivery Time</th>
+                <th className="p-3.5 text-emerald-800 dark:text-emerald-400 font-bold">Commitment Delivery Time</th>
                 <th className="p-3.5 text-center">Quantity</th>
                 <th className="p-3.5">Order Status</th>
                 <th className="p-3.5 text-center">Edit</th>
@@ -374,9 +375,9 @@ export const MedicineOrdersTab: React.FC<MedicineOrdersTabProps> = ({
                         <span>{n.dist}</span>
                       </div>
                     </td>
-                    <td className="p-3.5 text-emerald-700 dark:text-emerald-300 font-bold">
+                    <td className="p-3.5 text-emerald-800 dark:text-emerald-300 font-bold">
                       <div className="flex items-center gap-1.5">
-                        <Clock className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                        <Clock className="w-3.5 h-3.5 text-emerald-800 dark:text-emerald-400 shrink-0" />
                         <span>{n.time}</span>
                       </div>
                     </td>
@@ -387,6 +388,7 @@ export const MedicineOrdersTab: React.FC<MedicineOrdersTabProps> = ({
                     </td>
                     <td className="p-3.5">
                       <select
+                        aria-label="Order status"
                         value={n.status}
                         onChange={e =>
                           handleUpdateStatus(
@@ -396,11 +398,11 @@ export const MedicineOrdersTab: React.FC<MedicineOrdersTabProps> = ({
                         }
                         className={`p-2 rounded-xl font-bold text-xs bg-surface border text-text outline-none focus:border-primary ${
                           n.status === 'Delivered'
-                            ? 'border-emerald-500/40 text-emerald-700 dark:text-emerald-300'
+                            ? 'border-emerald-500/40 text-emerald-800 dark:text-emerald-300'
                             : n.status === 'Processing'
-                            ? 'border-amber-500/40 text-amber-700 dark:text-amber-300'
+                            ? 'border-amber-500/40 text-amber-800 dark:text-amber-300'
                             : n.status === 'Cancelled'
-                            ? 'border-rose-500/40 text-rose-700 dark:text-rose-300'
+                            ? 'border-rose-500/40 text-rose-800 dark:text-rose-300'
                             : 'border-border'
                         }`}
                       >

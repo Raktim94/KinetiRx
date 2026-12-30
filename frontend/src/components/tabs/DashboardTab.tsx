@@ -4,6 +4,7 @@ import type { DailyRegister, ExpenseRecord, InvoiceConfig, MarketingCampaign, Me
 import { getPastNDays, getTodayISODate } from '../../utils/dateUtils';
 import { getCurrencySymbol, CURRENCY_OPTIONS } from '../../utils/currency';
 import { dashboardSales, dailyTrend, inventoryAttention, paymentTotals, expectedDrawerCash } from '../../utils/dashboardMetrics';
+import { getRegion } from '../../utils/region';
 import './DashboardTab.css';
 
 interface DashboardTabProps {
@@ -102,7 +103,7 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
           <div className="dashboard-section-heading"><h2 id="stock-attention-heading">Stock needing attention</h2><button type="button" className="dashboard-link" onClick={stockAction} disabled={!canOpen(onOpenStockDetails)}>Open inventory <ArrowRight size={16} aria-hidden="true" /></button></div>
           <dl className="dashboard-stock-counts">
             <div><dt>Expired</dt><dd>{number(stock.expired.length)}</dd></div>
-            <div><dt>Expires within 6 months</dt><dd>{number(stock.expiring.length)}</dd></div>
+            <div><dt>Expires within {getRegion().expiryWarningDays} days</dt><dd>{number(stock.expiring.length)}</dd></div>
             <div><dt>Out of stock</dt><dd>{number(stock.out.length)}</dd></div>
             <div><dt>Low stock</dt><dd>{number(stock.low.length)}</dd></div>
           </dl>

@@ -50,7 +50,6 @@ interface InvoiceSettingsTabProps {
   invoiceConfig: InvoiceConfig;
   setInvoiceConfig: React.Dispatch<React.SetStateAction<InvoiceConfig>>;
   salesHistory?: SalesRecord[];
-  onPurgeOldInvoices?: () => void;
   onPrintInvoice?: (data: InvoicePrintData) => void;
   onNavigateToReset?: () => void;
 }
@@ -59,13 +58,11 @@ export const InvoiceSettingsTab: React.FC<InvoiceSettingsTabProps> = ({
   invoiceConfig,
   setInvoiceConfig,
   salesHistory = [],
-  onPurgeOldInvoices,
   onPrintInvoice,
   onNavigateToReset,
 }) => {
   const [formData, setFormData] = useState<InvoiceConfig>(invoiceConfig);
   const currencySymbol = getCurrencySymbol(invoiceConfig.currency);
-  const [purgeNotice, setPurgeNotice] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [puterOcrEnabled, setPuterOcrEnabledState] = useState<boolean>(isPuterOcrEnabled());
 
@@ -121,36 +118,10 @@ export const InvoiceSettingsTab: React.FC<InvoiceSettingsTabProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [activeDatePreset, setActiveDatePreset] = useState<string>('all');
 
-  const retentionMonths = formData.retentionMonths || 6;
-
-  // Calculate cutoff date based on retention months (3, 6, or 12 months)
-  const getCutoffDate = (months: number) => {
-    const date = new Date();
-    date.setMonth(date.getMonth() - months);
-    return date.toISOString().slice(0, 10);
-  };
-
-  const cutoffDate = getCutoffDate(retentionMonths);
-  const expiredInvoices = salesHistory.filter(s => s.date < cutoffDate);
-  const retainedInvoices = salesHistory.filter(s => s.date >= cutoffDate);
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setInvoiceConfig(formData);
-    alert('Invoice settings, shop details & retention policy saved successfully!');
-  };
-
-  const handleManualPurge = () => {
-    if (onPurgeOldInvoices) {
-      onPurgeOldInvoices();
-    } else {
-      if (expiredInvoices.length === 0) {
-        setPurgeNotice(`All ${salesHistory.length} invoices are active within the ${retentionMonths}-month retention period (after ${cutoffDate}).`);
-      } else {
-        setPurgeNotice(`Purged ${expiredInvoices.length} invoices older than ${retentionMonths} months (dated before ${cutoffDate}).`);
-      }
-      setTimeout(() => setPurgeNotice(null), 5000);
-    }
+    alert('Invoice settings and shop details saved.');
   };
 
   // Quick Date Range Filter Presets
@@ -319,156 +290,10 @@ export const InvoiceSettingsTab: React.FC<InvoiceSettingsTabProps> = ({
 
   return (
     <div className="space-y-6 text-text">
-      {/* 1. INVOICE STORAGE & AUTO-DELETION POLICY CARD */}
-      <div
-        id="invoice-retention-policy-card"
-        className="p-6 rounded-3xl bg-surface/90 backdrop-blur-2xl border border-border shadow-2xl space-y-5"
-      >
-        <div className="flex justify-between items-center border-b border-border pb-3 flex-wrap gap-2">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-600 dark:text-amber-400 shadow-lg">
-              <Clock className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="text-base font-bold text-text flex items-center gap-2 flex-wrap">
-                <span>Invoice Storage & Auto-Deletion Policy</span>
-                <span className="bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[11px] px-2.5 py-0.5 rounded-full font-mono font-medium">
-                  {retentionMonths}-Month Active Policy
-                </span>
-              </h3>
-              <p className="text-xs text-text-muted mt-0.5">
-                Invoice storage duration, auto-deletion rules, and date-wise downloads
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-semibold">
-              <CheckCircle2 className="w-3.5 h-3.5" />
-              <span>Storage & Purge Active</span>
-            </span>
-          </div>
-        </div>
-
-        {/* PRIMARY MANDATORY POLICY HIGHLIGHT */}
-        <div className="p-4 rounded-2xl bg-warning/8 border border-warning/30 space-y-2 backdrop-blur-md">
-          <div className="flex items-start gap-3">
-            <div className="p-2 rounded-xl bg-warning/20 text-warning shrink-0 mt-0.5">
-              <Database className="w-4 h-4" />
-            </div>
-            <div className="space-y-1">
-              <p className="text-sm font-bold text-amber-800 dark:text-amber-200">
-                • The invoices should be stored for six months (or selected period: 3 months, 6 months, 1 year).
-              </p>
-              <p className="text-sm font-bold text-amber-800 dark:text-amber-200">
-                • After six months, older invoices will be automatically deleted from the live buffer.
-              </p>
-              <p className="text-xs text-text-muted font-sans pt-1">
-
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* RETENTION METRICS & LIVE STORAGE STATUS */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-          <div className="p-4 rounded-2xl bg-surface-elevated border border-border space-y-1.5 backdrop-blur-md">
-            <div className="text-text-muted flex items-center gap-1.5">
-              <Calendar className="w-3.5 h-3.5 text-primary" />
-              <span>Current Retention Window:</span>
-            </div>
-            <div className="text-lg font-bold text-text font-mono">
-              {retentionMonths} Months ({retentionMonths * 30} Days)
-            </div>
-            <p className="text-[11px] text-text-muted">
-              Invoices before <b className="text-primary font-mono">{cutoffDate}</b> are scheduled for deletion.
-            </p>
-          </div>
-
-          <div className="p-4 rounded-2xl bg-surface-elevated border border-border space-y-1.5 backdrop-blur-md">
-            <div className="text-text-muted flex items-center gap-1.5">
-              <FileText className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-              <span>Invoices Active in Storage:</span>
-            </div>
-            <div className="text-lg font-bold text-emerald-600 dark:text-emerald-400 font-mono">
-              {retainedInvoices.length} Invoices Available
-            </div>
-            <p className="text-[11px] text-text-muted">
-              Ready for search, reprint, and instant download.
-            </p>
-          </div>
-
-          <div className="p-4 rounded-2xl bg-surface-elevated border border-border space-y-1.5 backdrop-blur-md">
-            <div className="text-text-muted flex items-center gap-1.5">
-              <History className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
-              <span>Invoices Older than {retentionMonths} Months:</span>
-            </div>
-            <div className="text-lg font-bold text-rose-600 dark:text-rose-400 font-mono">
-              {expiredInvoices.length} Expired / Purged
-            </div>
-            <p className="text-[11px] text-text-muted">
-              Auto-purged to keep system blazing fast.
-            </p>
-          </div>
-        </div>
-
-        {/* POLICY SETTING CONTROLS */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs pt-2">
-          <div>
-            <label className="font-medium text-text-muted block mb-1">
-              Invoice Retention Period
-            </label>
-            <select
-              value={formData.retentionMonths || 6}
-              onChange={e => setFormData({ ...formData, retentionMonths: parseInt(e.target.value, 10) || 6 })}
-              className="w-full p-2.5 bg-surface border border-border rounded-xl text-text outline-none focus:border-primary font-medium"
-            >
-              <option value="6" className="bg-surface text-text">6 Months (Standard - Default)</option>
-              <option value="3" className="bg-surface text-text">3 Months (Quarterly)</option>
-              <option value="12" className="bg-surface text-text">12 Months (1 Year)</option>
-            </select>
-          </div>
-
-          <div>
-            <label className="font-medium text-text-muted block mb-1">
-              Automated Auto-Purge Routine
-            </label>
-            <div className="flex items-center justify-between p-2.5 bg-surface-elevated border border-border rounded-xl text-text">
-              <span className="text-text-muted text-xs">Auto-delete bills older than {formData.retentionMonths || 6} months</span>
-              <input
-                type="checkbox"
-                checked={formData.autoPurgeOldInvoices !== false}
-                onChange={e => setFormData({ ...formData, autoPurgeOldInvoices: e.target.checked })}
-                className="w-4 h-4 rounded text-emerald-500 focus:ring-emerald-500 cursor-pointer"
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* MANUAL PURGE BUTTON & NOTICE */}
-        <div className="flex items-center justify-between pt-3 border-t border-border flex-wrap gap-3">
-          <div className="text-xs text-text-muted flex items-center gap-1.5">
-            <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-            <span>Audit-ready storage with rolling deletion protocol</span>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleManualPurge}
-            className="px-4 py-2 bg-rose-500/20 hover:bg-rose-500/30 text-rose-700 dark:text-rose-300 border border-rose-500/30 rounded-2xl font-bold transition flex items-center gap-1.5 cursor-pointer text-xs"
-          >
-            <Trash2 className="w-3.5 h-3.5" />
-            <span>Clean Expired Invoices (&gt;{retentionMonths} Months)</span>
-          </button>
-        </div>
-
-        {purgeNotice && (
-          <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs flex items-center gap-2 animate-in fade-in">
-            <CheckCircle2 className="w-4 h-4 shrink-0" />
-            <span>{purgeNotice}</span>
-          </div>
-        )}
-      </div>
+      {/* 1. INVOICE RECORDS */}
+      <p className="p-4 rounded-2xl bg-surface-elevated border border-border text-sm text-text">
+        Invoices are kept permanently and are never deleted automatically. Check how long your local rules require you to keep them.
+      </p>
 
       {/* 2. STORED INVOICES ARCHIVE & DATE-WISE DOWNLOAD CENTER */}
       <div
@@ -477,7 +302,7 @@ export const InvoiceSettingsTab: React.FC<InvoiceSettingsTabProps> = ({
       >
         <div className="flex justify-between items-center border-b border-border pb-3 flex-wrap gap-2">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-primary/20 border border-primary/30 flex items-center justify-center text-primary shadow-lg shadow-primary/40">
+            <div className="w-10 h-10 rounded-2xl bg-primary/10 border border-primary/30 flex items-center justify-center text-primary shadow-lg shadow-primary/40">
               <Download className="w-5 h-5" />
             </div>
             <div>
@@ -491,7 +316,7 @@ export const InvoiceSettingsTab: React.FC<InvoiceSettingsTabProps> = ({
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="bg-primary/20 text-primary border border-primary/30 text-xs px-3 py-1 rounded-full font-mono font-bold">
+            <span className="bg-primary/10 text-primary border border-primary/30 text-xs px-3 py-1 rounded-full font-mono font-bold">
               {filteredInvoices.length} Invoices Found ({currencySymbol} {formatAmount(filteredTotalAmt)})
             </span>
           </div>
@@ -530,7 +355,7 @@ export const InvoiceSettingsTab: React.FC<InvoiceSettingsTabProps> = ({
         {/* DATE RANGE FILTERS & SEARCH */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs items-end">
           <div>
-            <label className="font-medium text-text-muted block mb-1 flex items-center gap-1">
+            <label htmlFor="invoice-filter-from" className="font-medium text-text-muted block mb-1 flex items-center gap-1">
               <Calendar className="w-3.5 h-3.5 text-primary" />
               <span>From Date</span>
             </label>
@@ -547,7 +372,7 @@ export const InvoiceSettingsTab: React.FC<InvoiceSettingsTabProps> = ({
           </div>
 
           <div>
-            <label className="font-medium text-text-muted block mb-1 flex items-center gap-1">
+            <label htmlFor="invoice-filter-to" className="font-medium text-text-muted block mb-1 flex items-center gap-1">
               <Calendar className="w-3.5 h-3.5 text-primary" />
               <span>To Date</span>
             </label>
@@ -564,7 +389,7 @@ export const InvoiceSettingsTab: React.FC<InvoiceSettingsTabProps> = ({
           </div>
 
           <div>
-            <label className="font-medium text-text-muted block mb-1 flex items-center gap-1">
+            <label htmlFor="invoice-filter-search" className="font-medium text-text-muted block mb-1 flex items-center gap-1">
               <Search className="w-3.5 h-3.5 text-text-muted" />
               <span>Search Invoices</span>
             </label>
@@ -599,7 +424,7 @@ export const InvoiceSettingsTab: React.FC<InvoiceSettingsTabProps> = ({
           <button
             type="button"
             onClick={handleDownloadExcel}
-            className="bg-emerald-600 hover:bg-emerald-500 text-text font-bold p-3 rounded-2xl flex items-center justify-center gap-2 shadow-lg transition cursor-pointer text-xs"
+            className="bg-emerald-700 hover:bg-emerald-800 text-white font-bold p-3 rounded-2xl flex items-center justify-center gap-2 shadow-lg transition cursor-pointer text-xs"
           >
             <FileSpreadsheet className="w-4 h-4" />
             <span>Download Excel / CSV ({filteredInvoices.length} Invoices)</span>
@@ -618,7 +443,7 @@ export const InvoiceSettingsTab: React.FC<InvoiceSettingsTabProps> = ({
             type="button"
             onClick={handleDownloadGSTFiling}
             title="HSN-wise taxable value & tax summary (GSTR-1 Table 12 format) — assumes intra-state sales, split evenly as CGST + SGST"
-            className="bg-orange-600 hover:bg-orange-500 text-white font-bold p-3 rounded-2xl flex items-center justify-center gap-2 shadow-lg transition cursor-pointer text-xs"
+            className="bg-orange-700 hover:bg-orange-800 text-white font-bold p-3 rounded-2xl flex items-center justify-center gap-2 shadow-lg transition cursor-pointer text-xs"
           >
             <FileSpreadsheet className="w-4 h-4" />
             <span>Export GST Filing Data (HSN Summary)</span>
@@ -635,7 +460,7 @@ export const InvoiceSettingsTab: React.FC<InvoiceSettingsTabProps> = ({
         </div>
 
         {/* STORED INVOICES TABLE */}
-        <div className="overflow-y-auto max-h-80 border border-border rounded-2xl bg-surface backdrop-blur-md">
+        <div tabIndex={0} className="overflow-y-auto max-h-80 border border-border rounded-2xl bg-surface backdrop-blur-md">
           <table className="w-full text-left text-xs border-collapse">
             <thead className="bg-bg font-semibold text-text-muted sticky top-0 backdrop-blur-md text-[11px] uppercase">
               <tr>
@@ -658,7 +483,6 @@ export const InvoiceSettingsTab: React.FC<InvoiceSettingsTabProps> = ({
               ) : (
                 filteredInvoices.map((s, idx) => {
                   const invNo = s.inv || s.invoiceNo || `INV-${s.id}`;
-                  const isExp = s.date < cutoffDate;
 
                   return (
                     <tr key={s.id || idx} className="hover:bg-surface transition">
@@ -666,11 +490,6 @@ export const InvoiceSettingsTab: React.FC<InvoiceSettingsTabProps> = ({
                         <span className="font-mono font-bold text-primary block">{invNo}</span>
                         <span className="text-[10px] text-text-muted font-mono flex items-center gap-1">
                           <span>{s.date}</span>
-                          {isExp && (
-                            <span className="text-amber-600 dark:text-amber-400 font-bold bg-amber-400/10 px-1.5 rounded">
-                              &gt;{retentionMonths}M
-                            </span>
-                          )}
                         </span>
                       </td>
 
@@ -695,7 +514,7 @@ export const InvoiceSettingsTab: React.FC<InvoiceSettingsTabProps> = ({
                       </td>
 
                       <td className="p-3">
-                        <span className="bg-primary/20 text-primary border border-primary/30 px-2 py-0.5 rounded-full text-[11px] font-medium">
+                        <span className="bg-primary/10 text-primary border border-primary/30 px-2 py-0.5 rounded-full text-[11px] font-medium">
                           {s.mode || 'Cash'}
                         </span>
                       </td>
@@ -709,7 +528,7 @@ export const InvoiceSettingsTab: React.FC<InvoiceSettingsTabProps> = ({
                           <button
                             type="button"
                             onClick={() => handlePrintSingle(s)}
-                            className="bg-primary/20 hover:bg-primary/30 text-primary border border-primary/30 px-2 py-1 rounded-lg text-[11px] font-bold transition flex items-center gap-1 cursor-pointer"
+                            className="bg-primary/10 hover:bg-primary/15 text-primary border border-primary/30 px-2 py-1 rounded-lg text-[11px] font-bold transition flex items-center gap-1 cursor-pointer"
                             title="Print / View PDF"
                           >
                             <Printer className="w-3 h-3" />
@@ -720,7 +539,7 @@ export const InvoiceSettingsTab: React.FC<InvoiceSettingsTabProps> = ({
                             <button
                               type="button"
                               onClick={() => handleWhatsAppSingle(s)}
-                              className="bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 p-1 rounded-lg transition cursor-pointer"
+                              className="bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30 p-1 rounded-lg transition cursor-pointer"
                               title="Share on WhatsApp"
                             >
                               <MessageCircle className="w-3.5 h-3.5" />
@@ -741,7 +560,7 @@ export const InvoiceSettingsTab: React.FC<InvoiceSettingsTabProps> = ({
       <div className="p-6 rounded-3xl bg-surface/90 backdrop-blur-2xl border border-border shadow-2xl space-y-5">
         <div className="border-b border-border pb-3">
           <h3 className="text-base font-bold text-text flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+            <div className="w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-800 dark:text-emerald-400">
               <Store className="w-4 h-4" />
             </div>
             <span>Invoice & WhatsApp Settings</span>
@@ -769,7 +588,7 @@ export const InvoiceSettingsTab: React.FC<InvoiceSettingsTabProps> = ({
                 <button
                   type="button"
                   onClick={handleRemoveLogo}
-                  className="px-3 py-1 bg-rose-500/20 hover:bg-rose-500/30 text-rose-700 dark:text-rose-300 border border-rose-500/30 rounded-xl text-xs font-semibold flex items-center gap-1 transition cursor-pointer"
+                  className="px-3 py-1 bg-rose-500/20 hover:bg-rose-500/30 text-rose-800 dark:text-rose-300 border border-rose-500/30 rounded-xl text-xs font-semibold flex items-center gap-1 transition cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   <span>Remove Logo</span>
@@ -778,8 +597,8 @@ export const InvoiceSettingsTab: React.FC<InvoiceSettingsTabProps> = ({
             </div>
 
             {uploadError && (
-              <div className="p-2.5 rounded-xl bg-rose-500/20 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
+              <div className="p-2.5 rounded-xl bg-rose-500/20 border border-rose-500/30 text-rose-800 dark:text-rose-300 text-xs flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 text-rose-700 dark:text-rose-400 shrink-0" />
                 <span>{uploadError}</span>
               </div>
             )}
@@ -815,7 +634,7 @@ export const InvoiceSettingsTab: React.FC<InvoiceSettingsTabProps> = ({
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="w-full sm:w-auto px-4 py-2.5 bg-primary/20 hover:bg-primary/30 border border-primary/40 text-primary rounded-xl font-bold flex items-center justify-center gap-2 transition cursor-pointer"
+                  className="w-full sm:w-auto px-4 py-2.5 bg-primary/10 hover:bg-primary/15 border border-primary/40 text-primary rounded-xl font-bold flex items-center justify-center gap-2 transition cursor-pointer"
                 >
                   <Upload className="w-4 h-4 text-primary" />
                   <span>{formData.logoUrl ? 'Change Shop Logo File' : 'Upload Shop Photo / Logo File'}</span>
@@ -830,7 +649,7 @@ export const InvoiceSettingsTab: React.FC<InvoiceSettingsTabProps> = ({
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="font-medium text-text-muted block mb-1">
+              <label htmlFor="inv-cfg-name" className="font-medium text-text-muted block mb-1">
                 Shop / Clinic Name
               </label>
               <input
@@ -844,7 +663,7 @@ export const InvoiceSettingsTab: React.FC<InvoiceSettingsTabProps> = ({
             </div>
 
             <div>
-              <label className="font-medium text-text-muted block mb-1">
+              <label htmlFor="inv-cfg-dl" className="font-medium text-text-muted block mb-1">
                 Drug License (D.L.) Number
               </label>
               <input
@@ -857,7 +676,7 @@ export const InvoiceSettingsTab: React.FC<InvoiceSettingsTabProps> = ({
             </div>
 
             <div>
-              <label className="font-medium text-text-muted block mb-1">
+              <label htmlFor="inv-cfg-gst" className="font-medium text-text-muted block mb-1">
                 GSTIN / Tax ID
               </label>
               <input
@@ -870,7 +689,7 @@ export const InvoiceSettingsTab: React.FC<InvoiceSettingsTabProps> = ({
             </div>
 
             <div>
-              <label className="font-medium text-text-muted block mb-1">
+              <label htmlFor="inv-cfg-phone" className="font-medium text-text-muted block mb-1">
                 Contact Phone
               </label>
               <input
@@ -884,11 +703,12 @@ export const InvoiceSettingsTab: React.FC<InvoiceSettingsTabProps> = ({
             </div>
 
             <div>
-              <label className="font-medium text-text-muted block mb-1">
+              <label htmlFor="inv-cfg-currency" className="font-medium text-text-muted block mb-1">
                 Currency
               </label>
               <select
                 id="inv-cfg-currency"
+                aria-label="Currency"
                 value={formData.currency || 'INR'}
                 onChange={e => setFormData({ ...formData, currency: e.target.value })}
                 className="w-full p-2.5 bg-surface border border-border rounded-xl text-text outline-none focus:border-primary font-medium backdrop-blur-md"
@@ -975,12 +795,13 @@ export const InvoiceSettingsTab: React.FC<InvoiceSettingsTabProps> = ({
 
 
             <div>
-              <label className="font-medium text-text-muted block mb-1 flex items-center gap-1.5">
+              <label htmlFor="inv-cfg-printer-type" className="font-medium text-text-muted block mb-1 flex items-center gap-1.5">
                 <Printer className="w-3.5 h-3.5 text-primary" />
                 Default Receipt / Printer Format
               </label>
               <select
                 id="inv-cfg-printer-type"
+                aria-label="Printer paper format"
                 value={resolvePrinterFormat(formData)}
                 onChange={e => setFormData({ ...formData, printerType: e.target.value as PrinterFormat })}
                 className="w-full p-2.5 bg-surface border border-border rounded-xl text-text outline-none focus:border-primary font-medium"
@@ -998,8 +819,8 @@ export const InvoiceSettingsTab: React.FC<InvoiceSettingsTabProps> = ({
             </div>
 
             <div className="md:col-span-2">
-              <label className="font-medium text-emerald-700 dark:text-emerald-300 block mb-1 flex items-center gap-1.5">
-                <MessageCircle className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+              <label htmlFor="inv-cfg-wagroup" className="font-medium text-emerald-800 dark:text-emerald-300 block mb-1 flex items-center gap-1.5">
+                <MessageCircle className="w-3.5 h-3.5 text-emerald-800 dark:text-emerald-400" />
                 WhatsApp Group Invite Link
               </label>
               <input
@@ -1014,7 +835,7 @@ export const InvoiceSettingsTab: React.FC<InvoiceSettingsTabProps> = ({
             </div>
 
             <div className="md:col-span-2">
-              <label className="font-medium text-text-muted block mb-1">
+              <label htmlFor="inv-cfg-addr" className="font-medium text-text-muted block mb-1">
                 Shop Address
               </label>
               <input
@@ -1028,7 +849,7 @@ export const InvoiceSettingsTab: React.FC<InvoiceSettingsTabProps> = ({
             </div>
 
             <div className="md:col-span-2">
-              <label className="font-medium text-text-muted block mb-1">
+              <label htmlFor="inv-cfg-terms" className="font-medium text-text-muted block mb-1">
                 Bill Footer Terms & Conditions
               </label>
               <input
@@ -1045,10 +866,10 @@ export const InvoiceSettingsTab: React.FC<InvoiceSettingsTabProps> = ({
           <div className="flex justify-end pt-3 border-t border-border">
             <button
               type="submit"
-              className="bg-emerald-600 hover:bg-emerald-500 text-text font-bold px-6 py-2.5 rounded-2xl text-xs flex items-center gap-1.5 shadow-lg transition cursor-pointer"
+              className="bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-6 py-2.5 rounded-2xl text-xs flex items-center gap-1.5 shadow-lg transition cursor-pointer"
             >
               <Save className="w-4 h-4" />
-              <span>Save Settings & Retention Policy</span>
+              <span>Save settings</span>
             </button>
           </div>
         </form>
@@ -1063,7 +884,7 @@ export const InvoiceSettingsTab: React.FC<InvoiceSettingsTabProps> = ({
 
         <div className="flex items-center justify-between gap-3 p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex-wrap">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-800 dark:text-amber-400 shrink-0">
               <Zap className="w-4.5 h-4.5" />
             </div>
             <div className="min-w-0">
@@ -1076,6 +897,7 @@ export const InvoiceSettingsTab: React.FC<InvoiceSettingsTabProps> = ({
           <button
             type="button"
             role="switch"
+            aria-label="Use online OCR"
             aria-checked={puterOcrEnabled}
             onClick={handleTogglePuterOcr}
             className={`shrink-0 w-11 h-6 rounded-full transition-colors relative cursor-pointer ${
@@ -1096,13 +918,13 @@ export const InvoiceSettingsTab: React.FC<InvoiceSettingsTabProps> = ({
       {/* DEDICATED RESET & 5-DAY BACKUP HIGHLIGHT CARD */}
       <div className="p-6 rounded-3xl bg-danger/8 backdrop-blur-2xl border border-danger/30 shadow-2xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-danger/20 border border-danger/30 text-danger flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-2xl bg-danger/10 border border-danger/30 text-danger flex items-center justify-center shrink-0">
             <RotateCcw className="w-5 h-5" />
           </div>
           <div>
             <h4 className="text-sm font-bold text-text flex items-center gap-2">
               <span>Organization Handover / System Reset</span>
-              <span className="bg-danger/20 text-danger text-[10px] px-2 py-0.5 rounded-full font-bold border border-danger/30">
+              <span className="bg-danger/10 text-danger text-[10px] px-2 py-0.5 rounded-full font-bold border border-danger/30">
                 Admin
               </span>
             </h4>

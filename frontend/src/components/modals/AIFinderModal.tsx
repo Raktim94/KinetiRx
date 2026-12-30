@@ -129,7 +129,7 @@ export const AIFinderModal: React.FC<AIFinderModalProps> = ({
             />
             <button
               type="submit"
-              className="bg-purple-600 hover:bg-purple-500 text-text font-bold px-4 py-3 rounded-2xl text-xs flex items-center gap-1.5 shrink-0 shadow-lg transition cursor-pointer"
+              className="bg-purple-700 hover:bg-purple-800 text-white font-bold px-4 py-3 rounded-2xl text-xs flex items-center gap-1.5 shrink-0 shadow-lg transition cursor-pointer"
             >
               <Brain className="w-4 h-4" />
               <span>Search</span>
@@ -143,7 +143,7 @@ export const AIFinderModal: React.FC<AIFinderModalProps> = ({
               <div className="bg-surface backdrop-blur-xl p-4 rounded-2xl border border-border space-y-1.5">
                 <div className="flex justify-between items-start">
                   <div>
-                    <span className="text-[10px] uppercase font-bold text-amber-600 dark:text-amber-400 tracking-wider">
+                    <span className="text-[10px] uppercase font-bold text-amber-800 dark:text-amber-400 tracking-wider">
                       Medicine Searched:
                     </span>
                     <h4 className="text-base font-bold text-text">{query.toUpperCase()}</h4>
@@ -160,8 +160,8 @@ export const AIFinderModal: React.FC<AIFinderModalProps> = ({
               {/* In-Stock shop inventory matches */}
               {inStockMatches.length > 0 && (
                 <div className="p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-2xl space-y-2.5 backdrop-blur-md">
-                  <h5 className="font-bold text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5 text-xs">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                  <h5 className="font-bold text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5 text-xs">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-800 dark:text-emerald-400" />
                     Available in Your Shop Stock:
                   </h5>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -174,7 +174,7 @@ export const AIFinderModal: React.FC<AIFinderModalProps> = ({
                           <p className="font-bold text-text">{item.name}</p>
                           <p className="text-[10px] text-text-muted">
                             Rack: <b className="text-primary">{item.rack}</b> • Stock:{' '}
-                            <b className="text-emerald-600 dark:text-emerald-400">{item.stock} Units</b>
+                            <b className="text-emerald-800 dark:text-emerald-400">{item.stock} Units</b>
                           </p>
                           <p className="text-xs font-bold text-text font-mono mt-0.5">
                             MRP: {currencySymbol} {formatAmount(item.mrp)}
@@ -185,7 +185,7 @@ export const AIFinderModal: React.FC<AIFinderModalProps> = ({
                             onAddToCart(item);
                             onClose();
                           }}
-                          className="bg-emerald-600 hover:bg-emerald-500 text-text font-bold px-3 py-1.5 rounded-xl text-xs transition shadow-md flex items-center gap-1 cursor-pointer"
+                          className="bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-3 py-1.5 rounded-xl text-xs transition shadow-md flex items-center gap-1 cursor-pointer"
                         >
                           <Plus className="w-3.5 h-3.5" />
                           <span>Add to Bill</span>

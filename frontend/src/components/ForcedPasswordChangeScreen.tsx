@@ -55,7 +55,7 @@ export const ForcedPasswordChangeScreen: React.FC<ForcedPasswordChangeScreenProp
     <div className="h-screen w-screen bg-bg flex items-center justify-center p-4">
       <div className="glass-panel rounded-3xl shadow-2xl max-w-sm w-full p-6 space-y-4 text-xs text-text">
         <div className="flex items-center gap-2.5">
-          <div className="w-10 h-10 rounded-2xl bg-primary/20 border border-primary/30 flex items-center justify-center text-primary">
+          <div className="w-10 h-10 rounded-2xl bg-primary/10 border border-primary/30 flex items-center justify-center text-primary">
             <KeyRound className="w-5 h-5" />
           </div>
           <div>
@@ -110,7 +110,7 @@ export const ForcedPasswordChangeScreen: React.FC<ForcedPasswordChangeScreenProp
 
           <div>
             <label className="font-semibold text-text-muted block mb-1">Confirm New Password</label>
-            <input
+            <input aria-label="Confirm New Password"
               type={showNew ? 'text' : 'password'}
               value={confirmPassword}
               onChange={e => setConfirmPassword(e.target.value)}
@@ -120,8 +120,8 @@ export const ForcedPasswordChangeScreen: React.FC<ForcedPasswordChangeScreenProp
           </div>
 
           {error && (
-            <div className="p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-[11px] flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
+            <div className="p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-800 dark:text-rose-300 text-[11px] flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 text-rose-700 dark:text-rose-400 shrink-0" />
               <span>{error}</span>
             </div>
           )}

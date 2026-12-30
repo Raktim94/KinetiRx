@@ -51,7 +51,7 @@ export const SetupModal: React.FC<SetupModalProps> = ({ onSetupSuccess }) => {
       <div className="glass-panel rounded-3xl max-w-sm w-full p-6 space-y-4 text-xs text-text animate-in zoom-in-95">
         <div className="border-b border-border pb-3">
           <h3 className="text-sm font-bold text-text flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-primary/20 border border-primary/30 flex items-center justify-center text-primary">
+            <div className="w-8 h-8 rounded-xl bg-primary/10 border border-primary/30 flex items-center justify-center text-primary">
               <UserPlus className="w-4 h-4" />
             </div>
             <span>Welcome to KinetiRx</span>
@@ -65,7 +65,7 @@ export const SetupModal: React.FC<SetupModalProps> = ({ onSetupSuccess }) => {
         <form onSubmit={handleSetup} className="space-y-4">
           <div>
             <label className="font-semibold text-text-muted block mb-1.5">Your Name</label>
-            <input
+            <input aria-label="Your Name"
               type="text"
               value={name}
               onChange={e => {
@@ -107,7 +107,7 @@ export const SetupModal: React.FC<SetupModalProps> = ({ onSetupSuccess }) => {
 
           <div>
             <label className="font-semibold text-text-muted block mb-1.5">Confirm Password</label>
-            <input
+            <input aria-label="Confirm Password"
               type={showPass ? 'text' : 'password'}
               value={confirmPassword}
               onChange={e => {
@@ -122,8 +122,8 @@ export const SetupModal: React.FC<SetupModalProps> = ({ onSetupSuccess }) => {
           </div>
 
           {error && (
-            <div className="p-3 bg-rose-500/15 border border-rose-500/30 text-rose-700 dark:text-rose-300 font-medium rounded-2xl text-xs flex items-center gap-2">
-              <ShieldAlert className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
+            <div className="p-3 bg-rose-500/15 border border-rose-500/30 text-rose-800 dark:text-rose-300 font-medium rounded-2xl text-xs flex items-center gap-2">
+              <ShieldAlert className="w-4 h-4 text-rose-700 dark:text-rose-400 shrink-0" />
               <span>{error}</span>
             </div>
           )}

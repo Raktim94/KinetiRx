@@ -43,7 +43,7 @@ export const BusinessDevTab: React.FC<BusinessDevTabProps> = ({
             </div>
             <button
               onClick={() => onOpenMarketingModal()}
-              className="px-3.5 py-2 bg-purple-600 hover:bg-purple-500 text-text font-bold rounded-2xl shadow-lg transition flex items-center gap-1.5 cursor-pointer"
+              className="px-3.5 py-2 bg-purple-700 hover:bg-purple-800 text-white font-bold rounded-2xl shadow-lg transition flex items-center gap-1.5 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" /> + Add Campaign
             </button>
@@ -74,7 +74,7 @@ export const BusinessDevTab: React.FC<BusinessDevTabProps> = ({
                         m.status === '7-Day Alert Active'
                           ? 'bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/30'
                           : m.status === 'Completed'
-                          ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
+                          ? 'bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30'
                           : 'bg-surface-elevated text-text border border-border'
                       }`}
                     >
@@ -98,7 +98,7 @@ export const BusinessDevTab: React.FC<BusinessDevTabProps> = ({
           <div className="flex justify-between items-center border-b border-border pb-3 flex-wrap gap-2">
             <div>
               <h4 className="font-bold text-text text-sm flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-primary/20 border border-primary/30 flex items-center justify-center text-primary">
+                <div className="w-7 h-7 rounded-lg bg-primary/10 border border-primary/30 flex items-center justify-center text-primary">
                   <Wrench className="w-4 h-4" />
                 </div>
                 <span>Monthly Tasks & Maintenance</span>
@@ -137,9 +137,9 @@ export const BusinessDevTab: React.FC<BusinessDevTabProps> = ({
                     <span
                       className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
                         w.status === 'Completed'
-                          ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
+                          ? 'bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30'
                           : w.status === 'In Progress'
-                          ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30'
+                          ? 'bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/30'
                           : 'bg-surface-elevated text-text border border-border'
                       }`}
                     >

@@ -1,3 +1,4 @@
+import { expiryState } from './checkout.ts';
 import { getRegion } from './region.ts';
 import type { DailyRegister, ExpenseRecord, Medicine, SalesRecord } from '../types';
 
@@ -19,22 +20,19 @@ export function dashboardSales(sales: SalesRecord[], register: DailyRegister | u
 export const isLowStock = (m: Medicine, fallback = getRegion().reorderPoint) =>
   amount(m.stock) <= (amount(m.reorderPoint) > 0 ? amount(m.reorderPoint) : fallback);
 
-export function inventoryAttention(medicines: Medicine[], today: string, lowStockThreshold = getRegion().reorderPoint) {
+export function inventoryAttention(medicines: Medicine[], today: string, lowStockThreshold = getRegion().reorderPoint,
+  warnDays = getRegion().expiryWarningDays) {
   const items = trackedMedicines(medicines);
-  const month = today.slice(0, 7);
-  const [year, monthNumber] = month.split('-').map(Number);
-  // Anchor on day 1 so month-end rollover cannot extend the six-month window.
-  const cutoffDate = new Date(year, monthNumber - 1 + 6, 1);
-  const cutoff = `${cutoffDate.getFullYear()}-${String(cutoffDate.getMonth() + 1).padStart(2, '0')}`;
   const withStock = items.filter(m => amount(m.stock) > 0);
-  const validExpiry = (m: Medicine) => /^\d{4}-(0[1-9]|1[0-2])(?:-\d{2})?$/.test(m.expiry || '');
+  const state = new Map(withStock.map(m => [m, expiryState(m.expiry, today, warnDays)]));
   return {
     items,
-    expired: withStock.filter(m => validExpiry(m) && m.expiry.slice(0, 7) < month),
-    expiring: withStock.filter(m => validExpiry(m) && m.expiry.slice(0, 7) >= month && m.expiry.slice(0, 7) <= cutoff),
+    // An unreadable date blocks the sale, so it is listed with expired stock.
+    expired: withStock.filter(m => state.get(m) === 'expired' || state.get(m) === 'invalid'),
+    expiring: withStock.filter(m => state.get(m) === 'near'),
     low: items.filter(m => amount(m.stock) > 0 && isLowStock(m, lowStockThreshold)),
     out: items.filter(m => amount(m.stock) <= 0),
-    missingExpiry: withStock.filter(m => !validExpiry(m)),
+    missingExpiry: withStock.filter(m => state.get(m) === 'unknown'),
   };
 }
 

@@ -94,7 +94,7 @@ export const DueKhataTab: React.FC<DueKhataTabProps> = ({
       <div className="p-6 rounded-3xl bg-surface backdrop-blur-xl border border-border shadow-xl flex justify-between items-center flex-wrap gap-4 text-text">
         <div>
           <h3 className="text-base font-bold text-text flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-danger/15 border border-danger/30 flex items-center justify-center text-danger">
+            <div className="w-8 h-8 rounded-xl bg-danger/10 border border-danger/30 flex items-center justify-center text-danger">
               <CreditCard className="w-4 h-4" />
             </div>
             <span>Patient Due Register</span>
@@ -105,7 +105,7 @@ export const DueKhataTab: React.FC<DueKhataTabProps> = ({
         </div>
 
         <div className="flex items-center gap-3 flex-wrap">
-          <div className="bg-danger/15 border border-danger/30 px-3.5 py-2 rounded-2xl text-xs font-bold text-danger backdrop-blur-md">
+          <div className="bg-danger/10 border border-danger/30 px-3.5 py-2 rounded-2xl text-xs font-bold text-danger backdrop-blur-md">
             Total Outstanding: <span className="font-mono text-sm text-danger">{currencySymbol} {formatAmount(totalDueSum)}</span>
           </div>
 
@@ -133,7 +133,7 @@ export const DueKhataTab: React.FC<DueKhataTabProps> = ({
 
       {/* Due table */}
       <div className="bg-surface backdrop-blur-xl border border-border rounded-3xl shadow-xl overflow-hidden text-xs text-text">
-        <div className="overflow-x-auto">
+        <div tabIndex={0} className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead className="bg-surface-elevated border-b border-border text-[11px] font-semibold text-text-muted uppercase backdrop-blur-md">
               <tr>
@@ -174,13 +174,13 @@ export const DueKhataTab: React.FC<DueKhataTabProps> = ({
                       <div className="flex items-center justify-center gap-2">
                         <button
                           onClick={() => handleSendWhatsAppReminder(p)}
-                          className="bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition backdrop-blur-sm cursor-pointer"
+                          className="bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30 px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition backdrop-blur-sm cursor-pointer"
                         >
-                          <MessageCircle className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> Remind
+                          <MessageCircle className="w-3.5 h-3.5 text-emerald-800 dark:text-emerald-400" /> Remind
                         </button>
                         <button
                           onClick={() => setCollecting(p)}
-                          className="bg-danger/15 hover:bg-danger/25 text-danger border border-danger/30 px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition backdrop-blur-sm cursor-pointer"
+                          className="bg-danger/10 hover:bg-danger/15 text-danger border border-danger/30 px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition backdrop-blur-sm cursor-pointer"
                         >
                           <HandCoins className="w-3.5 h-3.5" /> Collect
                         </button>

@@ -92,7 +92,7 @@ export const EditPatientModal: React.FC<EditPatientModalProps> = ({
         <form onSubmit={handleSubmit} className="space-y-3.5">
           <div>
             <label className="font-semibold text-text-muted block mb-1">Full Name *</label>
-            <input
+            <input aria-label="Full Name"
               type="text"
               value={name}
               onChange={e => setName(e.target.value)}
@@ -105,7 +105,7 @@ export const EditPatientModal: React.FC<EditPatientModalProps> = ({
           <div className="grid grid-cols-3 gap-3">
             <div>
               <label className="font-semibold text-text-muted block mb-1">Mobile Number *</label>
-              <input
+              <input aria-label="Mobile Number"
                 type="text"
                 value={phone}
                 onChange={e => setPhone(e.target.value)}
@@ -115,7 +115,7 @@ export const EditPatientModal: React.FC<EditPatientModalProps> = ({
             </div>
             <div>
               <label className="font-semibold text-text-muted block mb-1">Age</label>
-              <input
+              <input aria-label="Age"
                 type="number"
                 value={age}
                 onChange={e => setAge(e.target.value)}
@@ -124,7 +124,7 @@ export const EditPatientModal: React.FC<EditPatientModalProps> = ({
             </div>
             <div>
               <label className="font-semibold text-text-muted block mb-1">Gender</label>
-              <select
+              <select aria-label="Gender"
                 value={gender}
                 onChange={e => setGender(e.target.value)}
                 className="w-full p-2.5 bg-surface border border-border rounded-xl text-text outline-none focus:border-primary"
@@ -138,7 +138,7 @@ export const EditPatientModal: React.FC<EditPatientModalProps> = ({
 
           <div>
             <label className="font-semibold text-text-muted block mb-1">Full Address</label>
-            <input
+            <input aria-label="Full Address"
               type="text"
               value={addr}
               onChange={e => setAddr(e.target.value)}
@@ -176,7 +176,7 @@ export const EditPatientModal: React.FC<EditPatientModalProps> = ({
 
           <div>
             <label className="font-semibold text-text-muted block mb-1">Medical Notes / Reason</label>
-            <input
+            <input aria-label="Medical Notes / Reason"
               type="text"
               value={reason}
               onChange={e => setReason(e.target.value)}
@@ -194,7 +194,7 @@ export const EditPatientModal: React.FC<EditPatientModalProps> = ({
             </button>
             <button
               type="submit"
-              className="px-5 py-2 bg-sky-600 hover:bg-sky-500 text-text font-bold rounded-xl shadow-lg transition flex items-center gap-1.5 cursor-pointer"
+              className="px-5 py-2 bg-sky-700 hover:bg-sky-800 text-white font-bold rounded-xl shadow-lg transition flex items-center gap-1.5 cursor-pointer"
             >
               <Save className="w-4 h-4" />
               <span>Save Changes</span>

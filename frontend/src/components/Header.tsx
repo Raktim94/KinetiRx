@@ -61,7 +61,7 @@ export const Header: React.FC<HeaderProps> = ({
       id="app-header"
       className="glass-panel-subtle border-b border-border px-4 sm:px-6 py-3 flex justify-between items-center shrink-0 z-20 text-text"
     >
-      <div className="flex items-center space-x-3">
+      <div className="flex items-center space-x-3 min-w-0 flex-1">
         {onOpenMobileMenu && (
           <button
             id="open-mobile-menu-btn"
@@ -73,14 +73,14 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
         )}
 
-        <div>
+        <div className="min-w-0">
           <h2 className="text-base sm:text-lg font-extrabold text-text flex items-center gap-2 tracking-tight">
             <span>{currentInfo.title}</span>
             <span className="text-xs text-text-muted font-normal hidden sm:inline">
               ({currentInfo.subtitle})
             </span>
           </h2>
-          <p className="text-[11px] text-text-muted flex items-center gap-1.5 mt-0.5">
+          <p className="text-[11px] text-text-muted hidden sm:flex items-center gap-1.5 mt-0.5">
             <User className="w-3 h-3 text-primary" />
             <span>
               Active User:{' '}
@@ -109,11 +109,11 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             id="header-ai-finder-btn"
             onClick={onOpenAIFinder}
-            className="flex items-center gap-1.5 bg-primary/10 hover:bg-primary/20 text-primary border border-primary/30 px-3 py-1.5 rounded-xl text-xs font-bold transition shadow-lg shadow-primary/10 backdrop-blur-md cursor-pointer"
+            className="flex items-center gap-1.5 bg-primary/10 hover:bg-primary/15 text-primary border border-primary/30 px-3 py-1.5 rounded-xl text-xs font-bold transition shadow-lg shadow-primary/10 backdrop-blur-md cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5 animate-pulse" />
             <span className="hidden sm:inline">AI Medicine Finder</span>
-            <span className="sm:hidden">AI Finder</span>
+            <span className="sr-only sm:hidden">AI Medicine Finder</span>
           </button>
         )}
 
@@ -122,7 +122,7 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             id="quick-new-bill-btn"
             onClick={onOpenNewBill}
-            className="hidden md:flex items-center gap-1.5 bg-success/10 hover:bg-success/20 text-success border border-success/30 px-2.5 py-1.5 rounded-xl text-xs font-bold transition shadow-md backdrop-blur-md cursor-pointer"
+            className="hidden md:flex items-center gap-1.5 bg-success/10 hover:bg-success/15 text-success border border-success/30 px-2.5 py-1.5 rounded-xl text-xs font-bold transition shadow-md backdrop-blur-md cursor-pointer"
           >
             <Zap className="w-3.5 h-3.5" />
             <span>+ Quick POS Bill</span>
@@ -146,7 +146,7 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             id="header-switch-user-btn"
             onClick={onOpenLoginModal}
-            className="text-xs text-text-muted hover:text-text border border-border px-2.5 py-1.5 rounded-xl font-medium hover:bg-bg transition backdrop-blur-md cursor-pointer"
+            className="hidden sm:block text-xs text-text-muted hover:text-text border border-border px-2.5 py-1.5 rounded-xl font-medium hover:bg-bg transition backdrop-blur-md cursor-pointer"
           >
             Switch User
           </button>
@@ -180,7 +180,7 @@ export const Header: React.FC<HeaderProps> = ({
         )}
 
         {/* Live Date Badge */}
-        <div className="bg-bg border border-border px-2.5 sm:px-3 py-1 rounded-xl text-xs font-medium text-text-muted flex items-center gap-1.5 backdrop-blur-md">
+        <div className="hidden md:flex bg-bg border border-border px-2.5 sm:px-3 py-1 rounded-xl text-xs font-medium text-text-muted items-center gap-1.5 backdrop-blur-md">
           <Calendar className="w-3.5 h-3.5 text-primary" />
           <span className="font-mono text-text">{todayDate}</span>
         </div>

@@ -335,7 +335,7 @@ export const DistributorModal: React.FC<DistributorModalProps> = ({
             <div>
               <h3 className="text-base font-bold text-text flex items-center gap-2">
                 <span>Manage Distributors & Suppliers Directory</span>
-                <span className="text-[11px] font-mono font-semibold bg-primary/20 border border-primary/30 text-primary px-2.5 py-0.5 rounded-full">
+                <span className="text-[11px] font-mono font-semibold bg-primary/10 border border-primary/30 text-primary px-2.5 py-0.5 rounded-full">
                   {distributors.length} Registered
                 </span>
               </h3>
@@ -354,12 +354,12 @@ export const DistributorModal: React.FC<DistributorModalProps> = ({
                   className="p-2 rounded-xl bg-surface hover:bg-bg text-text-muted hover:text-text border border-border transition cursor-pointer"
                   title="Export Distributors CSV"
                 >
-                  <FileSpreadsheet className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                  <FileSpreadsheet className="w-4 h-4 text-emerald-800 dark:text-emerald-400" />
                 </button>
                 <button
                   type="button"
                   onClick={handleClearAllDistributors}
-                  className="p-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 hover:text-rose-800 dark:hover:text-rose-200 border border-rose-500/20 transition cursor-pointer"
+                  className="p-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-700 dark:text-rose-400 hover:text-rose-800 dark:hover:text-rose-200 border border-rose-500/20 transition cursor-pointer"
                   title="Clear All Distributors"
                 >
                   <Trash2 className="w-4 h-4" />
@@ -379,13 +379,13 @@ export const DistributorModal: React.FC<DistributorModalProps> = ({
         {scanSuccess && (
           <div className="p-3.5 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-800 dark:text-emerald-200 text-xs flex items-start justify-between gap-3 backdrop-blur-xl">
             <div className="flex items-start gap-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-4 h-4 text-emerald-800 dark:text-emerald-400 shrink-0 mt-0.5" />
               <span>
                 <b>{scanSuccess.updated ? 'Updated' : 'Registered'}</b> "{scanSuccess.distributor.name}" from the scanned
                 document (GSTIN: {scanSuccess.distributor.gstin}, Phone: {scanSuccess.distributor.phone}).
               </span>
             </div>
-            <button onClick={() => setScanSuccess(null)} className="text-emerald-600 dark:text-emerald-400 hover:text-text p-1 shrink-0">
+            <button onClick={() => setScanSuccess(null)} className="text-emerald-800 dark:text-emerald-400 hover:text-text p-1 shrink-0">
               ✕
             </button>
           </div>
@@ -411,7 +411,7 @@ export const DistributorModal: React.FC<DistributorModalProps> = ({
                 className={`text-[11px] font-semibold px-2.5 py-1 rounded-lg flex items-center gap-1.5 transition cursor-pointer ${
                   isScannerOpen
                     ? 'bg-primary text-primary-foreground'
-                    : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 hover:bg-amber-500/25'
+                    : 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30 hover:bg-amber-500/25'
                 }`}
               >
                 <ScanLine className="w-3.5 h-3.5" />
@@ -487,7 +487,7 @@ export const DistributorModal: React.FC<DistributorModalProps> = ({
               )}
 
               {scanError && (
-                <div className="flex items-start gap-2 rounded-2xl border border-rose-500/30 bg-rose-500/10 p-3 text-rose-700 dark:text-rose-400">
+                <div className="flex items-start gap-2 rounded-2xl border border-rose-500/30 bg-rose-500/10 p-3 text-rose-800 dark:text-rose-400">
                   <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
                   <span>{scanError}</span>
                 </div>
@@ -498,7 +498,7 @@ export const DistributorModal: React.FC<DistributorModalProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2.5">
             <div>
               <label className="text-[10px] text-text-muted font-semibold block mb-0.5">Agency / Distributor Name *</label>
-              <input
+              <input aria-label="Agency / Distributor Name"
                 type="text"
                 value={name}
                 onChange={e => setName(e.target.value)}
@@ -510,7 +510,7 @@ export const DistributorModal: React.FC<DistributorModalProps> = ({
 
             <div>
               <label className="text-[10px] text-text-muted font-semibold block mb-0.5">GSTIN Number</label>
-              <input
+              <input aria-label="GSTIN Number"
                 type="text"
                 value={gstin}
                 onChange={e => setGstin(e.target.value)}
@@ -521,7 +521,7 @@ export const DistributorModal: React.FC<DistributorModalProps> = ({
 
             <div>
               <label className="text-[10px] text-text-muted font-semibold block mb-0.5">Phone Number</label>
-              <input
+              <input aria-label="Phone Number"
                 type="text"
                 value={phone}
                 onChange={e => setPhone(e.target.value)}
@@ -532,7 +532,7 @@ export const DistributorModal: React.FC<DistributorModalProps> = ({
 
             <div>
               <label className="text-[10px] text-text-muted font-semibold block mb-0.5">City / Depot Address</label>
-              <input
+              <input aria-label="City / Depot Address"
                 type="text"
                 value={addr}
                 onChange={e => setAddr(e.target.value)}
@@ -545,7 +545,7 @@ export const DistributorModal: React.FC<DistributorModalProps> = ({
               <>
                 <div>
                   <label className="text-[10px] text-text-muted font-semibold block mb-0.5">Drug License (DL No)</label>
-                  <input
+                  <input aria-label="Drug License (DL No)"
                     type="text"
                     value={dlNo}
                     onChange={e => setDlNo(e.target.value)}
@@ -556,7 +556,7 @@ export const DistributorModal: React.FC<DistributorModalProps> = ({
 
                 <div>
                   <label className="text-[10px] text-text-muted font-semibold block mb-0.5">Email Address</label>
-                  <input
+                  <input aria-label="Email Address"
                     type="email"
                     value={email}
                     onChange={e => setEmail(e.target.value)}
@@ -567,7 +567,7 @@ export const DistributorModal: React.FC<DistributorModalProps> = ({
 
                 <div className="sm:col-span-2">
                   <label className="text-[10px] text-text-muted font-semibold block mb-0.5">Contact Person / Area Manager</label>
-                  <input
+                  <input aria-label="Contact Person / Area Manager"
                     type="text"
                     value={contactPerson}
                     onChange={e => setContactPerson(e.target.value)}
@@ -617,7 +617,7 @@ export const DistributorModal: React.FC<DistributorModalProps> = ({
               type="button"
               onClick={() => setSourceFilter('ocr')}
               className={`px-2.5 py-1 rounded-lg transition cursor-pointer ${
-                sourceFilter === 'ocr' ? 'bg-amber-600 text-text font-bold' : 'text-amber-600 dark:text-amber-400 hover:text-text'
+                sourceFilter === 'ocr' ? 'bg-amber-700 text-white font-bold' : 'text-amber-800 dark:text-amber-400 hover:text-text'
               }`}
             >
               Auto OCR ({ocrCount})
@@ -706,12 +706,12 @@ export const DistributorModal: React.FC<DistributorModalProps> = ({
 
                     <td className="p-3">
                       {d.source === 'OCR Purchase Bill' || d.source === 'OCR Registration Form' ? (
-                        <span className="inline-flex items-center gap-1 bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full text-[10px] font-semibold">
+                        <span className="inline-flex items-center gap-1 bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full text-[10px] font-semibold">
                           <Sparkles className="w-2.5 h-2.5" />
                           <span>{d.source === 'OCR Registration Form' ? 'Auto OCR: Reg. Form' : 'Auto OCR: Bill'}</span>
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 bg-primary/20 text-primary border border-primary/30 px-2 py-0.5 rounded-full text-[10px] font-medium">
+                        <span className="inline-flex items-center gap-1 bg-primary/10 text-primary border border-primary/30 px-2 py-0.5 rounded-full text-[10px] font-medium">
                           <Check className="w-2.5 h-2.5" />
                           <span>Manual Entry</span>
                         </span>
@@ -731,7 +731,7 @@ export const DistributorModal: React.FC<DistributorModalProps> = ({
                         <button
                           type="button"
                           onClick={() => handleRemove(d.id, d.name)}
-                          className="text-rose-600 dark:text-rose-400 hover:text-rose-800 dark:hover:text-rose-200 p-1.5 hover:bg-rose-500/20 rounded-lg transition cursor-pointer"
+                          className="text-rose-700 dark:text-rose-400 hover:text-rose-800 dark:hover:text-rose-200 p-1.5 hover:bg-rose-500/20 rounded-lg transition cursor-pointer"
                           title="Remove from directory"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -777,7 +777,7 @@ export const DistributorModal: React.FC<DistributorModalProps> = ({
             <form onSubmit={handleSaveEdit} className="space-y-3">
               <div>
                 <label className="text-[10px] text-text-muted font-semibold block mb-0.5">Distributor Name</label>
-                <input
+                <input aria-label="Distributor Name"
                   type="text"
                   value={editingDistributor.name}
                   onChange={e => setEditingDistributor({ ...editingDistributor, name: e.target.value })}
@@ -789,7 +789,7 @@ export const DistributorModal: React.FC<DistributorModalProps> = ({
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
                   <label className="text-[10px] text-text-muted font-semibold block mb-0.5">GSTIN</label>
-                  <input
+                  <input aria-label="GSTIN"
                     type="text"
                     value={editingDistributor.gstin}
                     onChange={e => setEditingDistributor({ ...editingDistributor, gstin: e.target.value })}
@@ -799,7 +799,7 @@ export const DistributorModal: React.FC<DistributorModalProps> = ({
 
                 <div>
                   <label className="text-[10px] text-text-muted font-semibold block mb-0.5">Phone Number</label>
-                  <input
+                  <input aria-label="Phone Number"
                     type="text"
                     value={editingDistributor.phone}
                     onChange={e => setEditingDistributor({ ...editingDistributor, phone: e.target.value })}
@@ -810,7 +810,7 @@ export const DistributorModal: React.FC<DistributorModalProps> = ({
 
               <div>
                 <label className="text-[10px] text-text-muted font-semibold block mb-0.5">Full Address / Hub Location</label>
-                <input
+                <input aria-label="Full Address / Hub Location"
                   type="text"
                   value={editingDistributor.addr}
                   onChange={e => setEditingDistributor({ ...editingDistributor, addr: e.target.value })}
@@ -821,7 +821,7 @@ export const DistributorModal: React.FC<DistributorModalProps> = ({
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
                   <label className="text-[10px] text-text-muted font-semibold block mb-0.5">Drug License (DL No)</label>
-                  <input
+                  <input aria-label="Drug License (DL No)"
                     type="text"
                     value={editingDistributor.dlNo || ''}
                     onChange={e => setEditingDistributor({ ...editingDistributor, dlNo: e.target.value })}
@@ -831,7 +831,7 @@ export const DistributorModal: React.FC<DistributorModalProps> = ({
 
                 <div>
                   <label className="text-[10px] text-text-muted font-semibold block mb-0.5">Contact Person</label>
-                  <input
+                  <input aria-label="Contact Person"
                     type="text"
                     value={editingDistributor.contactPerson || ''}
                     onChange={e => setEditingDistributor({ ...editingDistributor, contactPerson: e.target.value })}

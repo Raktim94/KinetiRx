@@ -74,7 +74,7 @@ export const MarketingModal: React.FC<MarketingModalProps> = ({
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="font-medium text-text-muted block mb-1">Doctor Name</label>
-            <input
+            <input aria-label="Doctor Name"
               type="text"
               value={doc}
               onChange={e => setDoc(e.target.value)}
@@ -86,7 +86,7 @@ export const MarketingModal: React.FC<MarketingModalProps> = ({
 
           <div>
             <label className="font-medium text-text-muted block mb-1">Doctor Visit Date</label>
-            <input
+            <input aria-label="Doctor Visit Date"
               type="date"
               value={date}
               onChange={e => setDate(e.target.value)}
@@ -97,7 +97,7 @@ export const MarketingModal: React.FC<MarketingModalProps> = ({
 
           <div>
             <label className="font-medium text-text-muted block mb-1">Marketing Action Plan</label>
-            <input
+            <input aria-label="Marketing Action Plan"
               type="text"
               value={action}
               onChange={e => setAction(e.target.value)}
@@ -109,7 +109,7 @@ export const MarketingModal: React.FC<MarketingModalProps> = ({
 
           <div>
             <label className="font-medium text-text-muted block mb-1">Alert & Progress Status</label>
-            <select
+            <select aria-label="Alert & Progress Status"
               value={status}
               onChange={e => setStatus(e.target.value as MarketingCampaign['status'])}
               className="w-full p-2.5 bg-surface border border-border rounded-xl text-text outline-none focus:border-primary font-medium"
@@ -131,7 +131,7 @@ export const MarketingModal: React.FC<MarketingModalProps> = ({
             </button>
             <button
               type="submit"
-              className="px-5 py-2 bg-purple-600 hover:bg-purple-500 text-text font-bold rounded-2xl shadow-lg transition flex items-center gap-1.5 cursor-pointer"
+              className="px-5 py-2 bg-purple-700 hover:bg-purple-800 text-white font-bold rounded-2xl shadow-lg transition flex items-center gap-1.5 cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>Save Campaign</span>
@@ -201,7 +201,7 @@ export const WorksheetModal: React.FC<WorksheetModalProps> = ({
       <div className="glass-panel rounded-3xl max-w-md w-full p-6 space-y-4 text-xs text-text animate-in zoom-in-95">
         <div className="flex justify-between items-center border-b border-border pb-3">
           <h3 className="text-sm font-bold text-text flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-primary/20 border border-primary/30 flex items-center justify-center text-primary">
+            <div className="w-7 h-7 rounded-lg bg-primary/10 border border-primary/30 flex items-center justify-center text-primary">
               <Wrench className="w-4 h-4" />
             </div>
             <span>{taskToEdit ? 'Edit Maintenance Task' : 'Log Maintenance / Monthly Task'}</span>
@@ -214,7 +214,7 @@ export const WorksheetModal: React.FC<WorksheetModalProps> = ({
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="font-medium text-text-muted block mb-1">Task Category</label>
-            <select
+            <select aria-label="Task Category"
               value={cat}
               onChange={e => setCat(e.target.value)}
               className="w-full p-2.5 bg-surface border border-border rounded-xl text-text outline-none focus:border-primary font-medium"
@@ -228,7 +228,7 @@ export const WorksheetModal: React.FC<WorksheetModalProps> = ({
 
           <div>
             <label className="font-medium text-text-muted block mb-1">Task Details</label>
-            <input
+            <input aria-label="Task Details"
               type="text"
               value={desc}
               onChange={e => setDesc(e.target.value)}
@@ -240,7 +240,7 @@ export const WorksheetModal: React.FC<WorksheetModalProps> = ({
 
           <div>
             <label className="font-medium text-text-muted block mb-1">Target Date</label>
-            <input
+            <input aria-label="Target Date"
               type="date"
               value={date}
               onChange={e => setDate(e.target.value)}
@@ -250,7 +250,7 @@ export const WorksheetModal: React.FC<WorksheetModalProps> = ({
 
           <div>
             <label className="font-medium text-text-muted block mb-1">Status</label>
-            <select
+            <select aria-label="Status"
               value={status}
               onChange={e => setStatus(e.target.value as WorksheetTask['status'])}
               className="w-full p-2.5 bg-surface border border-border rounded-xl text-text outline-none focus:border-primary font-medium"

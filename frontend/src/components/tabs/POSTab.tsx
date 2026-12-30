@@ -458,7 +458,7 @@ export const POSTab: React.FC<POSTabProps> = ({
         <div className="p-5 rounded-3xl bg-surface/90 backdrop-blur-2xl border border-border shadow-2xl space-y-4 text-xs text-text">
           <div className="flex justify-between items-center flex-wrap gap-2">
             <h4 className="font-bold text-text uppercase flex items-center gap-2 text-sm tracking-wide">
-              <div className="w-7 h-7 rounded-lg bg-primary/20 border border-primary/30 flex items-center justify-center text-primary">
+              <div className="w-7 h-7 rounded-lg bg-primary/10 border border-primary/30 flex items-center justify-center text-primary">
                 <UserCheck className="w-4 h-4" />
               </div>
               <span>Patient & Doctor Information</span>
@@ -476,7 +476,7 @@ export const POSTab: React.FC<POSTabProps> = ({
                 id="btn-new-bill-reset"
                 type="button"
                 onClick={handleStartNewBill}
-                className="text-primary bg-primary/20 border border-primary/30 px-3 py-1.5 rounded-xl text-xs font-semibold hover:bg-primary/30 flex items-center gap-1.5 transition backdrop-blur-md cursor-pointer"
+                className="text-primary bg-primary/10 border border-primary/30 px-3 py-1.5 rounded-xl text-xs font-semibold hover:bg-primary/15 flex items-center gap-1.5 transition backdrop-blur-md cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5 text-primary" /> + New Bill
               </button>
@@ -484,16 +484,16 @@ export const POSTab: React.FC<POSTabProps> = ({
                 id="btn-pos-wa-invite"
                 type="button"
                 onClick={handleSendWhatsAppInvite}
-                className="text-emerald-700 dark:text-emerald-300 bg-emerald-500/20 border border-emerald-500/30 px-3 py-1.5 rounded-xl text-xs font-semibold hover:bg-emerald-500/30 flex items-center gap-1.5 transition backdrop-blur-md cursor-pointer"
+                className="text-emerald-800 dark:text-emerald-300 bg-emerald-500/20 border border-emerald-500/30 px-3 py-1.5 rounded-xl text-xs font-semibold hover:bg-emerald-500/30 flex items-center gap-1.5 transition backdrop-blur-md cursor-pointer"
               >
-                <MessageCircle className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> WhatsApp Channel
+                <MessageCircle className="w-3.5 h-3.5 text-emerald-800 dark:text-emerald-400" /> WhatsApp Channel
               </button>
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
             <div className="lg:col-span-2">
-              <label className="font-medium text-text-muted block mb-1 text-xs">
+              <label htmlFor="pos-phone" className="font-medium text-text-muted block mb-1 text-xs">
                 Mobile number
               </label>
               <input
@@ -529,7 +529,7 @@ export const POSTab: React.FC<POSTabProps> = ({
             </div>
 
             <div className="lg:col-span-2">
-              <label className="font-medium text-text-muted block mb-1 text-xs">
+              <label htmlFor="pos-pname" className="font-medium text-text-muted block mb-1 text-xs">
                 Patient name
               </label>
               <input
@@ -544,7 +544,7 @@ export const POSTab: React.FC<POSTabProps> = ({
             </div>
 
             <div>
-              <label className="font-medium text-text-muted block mb-1 text-xs">Age</label>
+              <label htmlFor="pos-age" className="font-medium text-text-muted block mb-1 text-xs">Age</label>
               <input
                 type="number"
                 id="pos-age"
@@ -557,7 +557,7 @@ export const POSTab: React.FC<POSTabProps> = ({
             </div>
 
             <div>
-              <label className="font-medium text-text-muted block mb-1 text-xs">Gender</label>
+              <label htmlFor="pos-gender" className="font-medium text-text-muted block mb-1 text-xs">Gender</label>
               <select
                 id="pos-gender"
                 aria-label="Gender"
@@ -573,7 +573,7 @@ export const POSTab: React.FC<POSTabProps> = ({
             </div>
 
             <div className="lg:col-span-2">
-              <label className="font-medium text-text-muted block mb-1 text-xs">
+              <label htmlFor="pos-paddr" className="font-medium text-text-muted block mb-1 text-xs">
                 Address
               </label>
               <input
@@ -588,7 +588,7 @@ export const POSTab: React.FC<POSTabProps> = ({
             </div>
 
             <div className="lg:col-span-3">
-              <label className="font-medium text-text-muted block mb-1 text-xs">
+              <label htmlFor="pos-doc" className="font-medium text-text-muted block mb-1 text-xs">
                 Doctor Reference
               </label>
               <div className="flex gap-2">
@@ -688,7 +688,7 @@ export const POSTab: React.FC<POSTabProps> = ({
                 id="btn-open-ai-finder"
                 type="button"
                 onClick={() => triggerAIFinder(searchQuery)}
-                className="bg-primary/20 hover:bg-primary/30 text-primary border border-primary/40 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-md transition backdrop-blur-md cursor-pointer"
+                className="bg-primary/10 hover:bg-primary/15 text-primary border border-primary/40 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-md transition backdrop-blur-md cursor-pointer"
               >
                 <Sparkles className="w-3.5 h-3.5 text-primary" />
                 <span>AI Salt Finder</span>
@@ -699,7 +699,7 @@ export const POSTab: React.FC<POSTabProps> = ({
                 type="button"
                 onClick={() => setShowCameraScanner(true)}
                 title="Scan a barcode or QR code with your camera. A USB/handheld barcode scanner works automatically without clicking anything."
-                className="bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-md transition backdrop-blur-md cursor-pointer"
+                className="bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-800 dark:text-emerald-300 border border-emerald-500/40 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-md transition backdrop-blur-md cursor-pointer"
               >
                 <ScanLine className="w-3.5 h-3.5" />
                 <span>Scan Barcode</span>
@@ -709,8 +709,8 @@ export const POSTab: React.FC<POSTabProps> = ({
                 <span
                   className={`text-[11px] font-semibold px-2.5 py-1 rounded-lg border flex items-center gap-1.5 animate-in fade-in ${
                     scanFeedback.ok
-                      ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
-                      : 'bg-amber-500/15 border-amber-500/30 text-amber-700 dark:text-amber-300'
+                      ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-800 dark:text-emerald-300'
+                      : 'bg-amber-500/15 border-amber-500/30 text-amber-800 dark:text-amber-300'
                   }`}
                 >
                   <BarcodeIcon className="w-3 h-3" />
@@ -733,7 +733,7 @@ export const POSTab: React.FC<POSTabProps> = ({
           />
 
           {/* Items Table */}
-          <div className="overflow-y-auto max-h-80 border border-border rounded-2xl bg-surface backdrop-blur-md">
+          <div tabIndex={0} className="overflow-y-auto max-h-80 border border-border rounded-2xl bg-surface backdrop-blur-md">
             <table className="w-full text-left border-collapse text-xs">
               <thead className="bg-bg text-[11px] font-semibold text-text-muted uppercase sticky top-0 backdrop-blur-md">
                 <tr>
@@ -786,7 +786,7 @@ export const POSTab: React.FC<POSTabProps> = ({
                         <td className="p-3">
                           <span
                             className={`font-bold ${
-                              isLowStock ? 'text-rose-600 dark:text-rose-400' : 'text-text'
+                              isLowStock ? 'text-rose-700 dark:text-rose-400' : 'text-text'
                             }`}
                           >
                             {Number(formatAmount(item.stock))} {isMed ? 'packs' : 'units'}
@@ -794,8 +794,8 @@ export const POSTab: React.FC<POSTabProps> = ({
                           <span
                             className={`block text-[10px] font-semibold ${
                               item.stock > 0
-                                ? 'text-emerald-600 dark:text-emerald-400'
-                                : 'text-rose-600 dark:text-rose-400'
+                                ? 'text-emerald-800 dark:text-emerald-400'
+                                : 'text-rose-700 dark:text-rose-400'
                             }`}
                           >
                             {item.stock > 0 ? 'In Stock' : 'Out of Stock'}
@@ -803,7 +803,7 @@ export const POSTab: React.FC<POSTabProps> = ({
                           <span className="block text-[10px] text-text-muted">
                             Rack: <b className="text-text">{item.rack}</b>
                             {expiry !== 'ok' && (
-                              <span className={`font-bold ml-1.5 ${expiry === 'expired' || expiry === 'invalid' ? 'text-danger' : 'text-amber-700 dark:text-amber-300'}`}>
+                              <span className={`font-bold ml-1.5 ${expiry === 'expired' || expiry === 'invalid' ? 'text-danger' : 'text-amber-800 dark:text-amber-300'}`}>
                                 • {expiry === 'invalid' ? `Unreadable expiry ${med.expiry}` : expiry === 'expired' ? `Expired ${med.expiry}` : expiry === 'near' ? `Expires ${med.expiry}` : 'No expiry recorded'}
                               </span>
                             )}
@@ -819,7 +819,7 @@ export const POSTab: React.FC<POSTabProps> = ({
                               type="button"
                               disabled={blocked || locked}
                               onClick={() => handleAddToCart(item, 'strip', 1)}
-                              className="bg-primary/20 hover:bg-primary/30 text-primary border border-primary/40 px-2.5 py-1 rounded-lg text-[11px] font-bold transition flex items-center gap-0.5 cursor-pointer backdrop-blur-sm disabled:opacity-40 disabled:cursor-not-allowed"
+                              className="bg-primary/10 hover:bg-primary/15 text-primary border border-primary/40 px-2.5 py-1 rounded-lg text-[11px] font-bold transition flex items-center gap-0.5 cursor-pointer backdrop-blur-sm disabled:opacity-40 disabled:cursor-not-allowed"
                             >
                               <Plus className="w-3 h-3" /> Strip
                             </button>
@@ -828,7 +828,7 @@ export const POSTab: React.FC<POSTabProps> = ({
                                 type="button"
                                 disabled={blocked || locked}
                                 onClick={() => handlePromptLoose(item as Medicine)}
-                                className="bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 px-2 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer backdrop-blur-sm"
+                                className="bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-800 dark:text-emerald-300 border border-emerald-500/40 px-2 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer backdrop-blur-sm"
                               >
                                 + Loose
                               </button>
@@ -839,7 +839,7 @@ export const POSTab: React.FC<POSTabProps> = ({
                                 onClick={() => setBarcodeTargetId(item.id)}
                                 aria-label={`Barcode for ${item.name}`}
                                 title={item.barcode ? 'View / print barcode' : 'Generate a barcode for this item'}
-                                className="bg-primary/10 hover:bg-primary/25 text-primary border border-primary/30 p-1 rounded-lg transition cursor-pointer backdrop-blur-sm"
+                                className="bg-primary/10 hover:bg-primary/15 text-primary border border-primary/30 p-1 rounded-lg transition cursor-pointer backdrop-blur-sm"
                               >
                                 <BarcodeIcon className="w-3 h-3" />
                               </button>
@@ -861,14 +861,14 @@ export const POSTab: React.FC<POSTabProps> = ({
         <div className="space-y-4">
           <div className="flex justify-between items-center pb-3 border-b border-border">
             <h3 className="font-bold text-text text-base flex items-center gap-2">
-              <div className="w-7 h-7 rounded-lg bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+              <div className="w-7 h-7 rounded-lg bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-800 dark:text-emerald-400">
                 <Zap className="w-4 h-4" />
               </div>
               <span>Cart Items</span>
             </h3>
             <span
               id="cart-item-count"
-              className="bg-primary/20 border border-primary/30 text-primary text-xs px-3 py-0.5 rounded-full font-bold font-mono"
+              className="bg-primary/10 border border-primary/30 text-primary text-xs px-3 py-0.5 rounded-full font-bold font-mono"
             >
               {cart.length} {cart.length === 1 ? 'Item' : 'Items'}
             </span>
@@ -905,7 +905,7 @@ export const POSTab: React.FC<POSTabProps> = ({
                   >
                     <div className="flex justify-between items-start">
                       <div className="space-y-0.5">
-                        <p className={`font-semibold text-xs ${isReturn ? 'text-rose-600 dark:text-rose-400' : 'text-text'}`}>
+                        <p className={`font-semibold text-xs ${isReturn ? 'text-rose-700 dark:text-rose-400' : 'text-text'}`}>
                           {c.name}
                         </p>
                         <div className="flex items-center gap-2 text-[10px] text-text-muted font-mono">
@@ -917,7 +917,7 @@ export const POSTab: React.FC<POSTabProps> = ({
                       <button
                         type="button"
                         onClick={() => handleRemoveItem(c.cartId)}
-                        className="text-rose-600 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300 p-1 rounded-lg hover:bg-rose-500/20 transition cursor-pointer"
+                        className="text-rose-700 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300 p-1 rounded-lg hover:bg-rose-500/20 transition cursor-pointer"
                         title="Remove Item"
                         aria-label={`Remove ${c.name}`}
                       >
@@ -965,7 +965,7 @@ export const POSTab: React.FC<POSTabProps> = ({
                       <div className="text-right">
                         <span
                           className={`font-bold font-mono text-xs ${
-                            isReturn ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'
+                            isReturn ? 'text-rose-700 dark:text-rose-400' : 'text-emerald-800 dark:text-emerald-400'
                           }`}
                         >
                           {currencySymbol} {formatAmount(rowTotal)}
@@ -994,7 +994,7 @@ export const POSTab: React.FC<POSTabProps> = ({
                 <Percent className="w-3.5 h-3.5 text-primary" />
                 <span>Discount:</span>
               </span>
-              <span className="font-mono font-bold text-amber-600 dark:text-amber-400">
+              <span className="font-mono font-bold text-amber-800 dark:text-amber-400">
                 - {currencySymbol} {formatAmount(totals.discount)}
               </span>
             </div>

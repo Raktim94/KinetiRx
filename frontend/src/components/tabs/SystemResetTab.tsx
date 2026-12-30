@@ -419,13 +419,13 @@ export const SystemResetTab: React.FC<SystemResetTabProps> = ({
       <div className="p-6 rounded-3xl bg-danger/8 backdrop-blur-2xl border border-danger/30 shadow-2xl flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1.5">
-            <div className="w-8 h-8 rounded-xl bg-danger/20 border border-danger/40 flex items-center justify-center text-danger">
+            <div className="w-8 h-8 rounded-xl bg-danger/10 border border-danger/40 flex items-center justify-center text-danger">
               <RotateCcw className="w-4 h-4" />
             </div>
             <h3 className="text-xl font-bold text-text tracking-tight">
               System Factory Reset & 5-Day Backup Hub
             </h3>
-            <span className="bg-rose-500/20 text-rose-700 dark:text-rose-300 text-xs px-2.5 py-0.5 rounded-full font-bold border border-rose-500/30">
+            <span className="bg-rose-500/20 text-rose-800 dark:text-rose-300 text-xs px-2.5 py-0.5 rounded-full font-bold border border-rose-500/30">
               Admin Only
             </span>
           </div>
@@ -437,13 +437,13 @@ export const SystemResetTab: React.FC<SystemResetTabProps> = ({
         {/* Security Lock Badge */}
         <div className="flex items-center gap-3">
           {isUnlocked ? (
-            <div className="flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs font-bold shadow-lg">
-              <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+            <div className="flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-800 dark:text-emerald-300 text-xs font-bold shadow-lg">
+              <ShieldCheck className="w-4 h-4 text-emerald-800 dark:text-emerald-400" />
               <span>Admin Authorized</span>
             </div>
           ) : (
-            <div className="flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-rose-500/20 border border-rose-500/40 text-rose-700 dark:text-rose-300 text-xs font-bold shadow-lg animate-pulse">
-              <Lock className="w-4 h-4 text-rose-600 dark:text-rose-400" />
+            <div className="flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-rose-500/20 border border-rose-500/40 text-rose-800 dark:text-rose-300 text-xs font-bold shadow-lg animate-pulse">
+              <Lock className="w-4 h-4 text-rose-700 dark:text-rose-400" />
               <span>Admin Locked</span>
             </div>
           )}
@@ -461,9 +461,9 @@ export const SystemResetTab: React.FC<SystemResetTabProps> = ({
         >
           <div className="flex items-center gap-2.5">
             {statusMessage.type === 'success' ? (
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+              <CheckCircle2 className="w-4 h-4 text-emerald-800 dark:text-emerald-400" />
             ) : (
-              <AlertTriangle className="w-4 h-4 text-rose-600 dark:text-rose-400" />
+              <AlertTriangle className="w-4 h-4 text-rose-700 dark:text-rose-400" />
             )}
             <span>{statusMessage.text}</span>
           </div>
@@ -480,7 +480,7 @@ export const SystemResetTab: React.FC<SystemResetTabProps> = ({
       {!isUnlocked && (
         <div className="p-6 rounded-3xl bg-surface/5 backdrop-blur-2xl border border-rose-500/30 shadow-2xl space-y-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-rose-500/20 border border-rose-500/30 flex items-center justify-center text-rose-600 dark:text-rose-400">
+            <div className="w-10 h-10 rounded-2xl bg-rose-500/20 border border-rose-500/30 flex items-center justify-center text-rose-700 dark:text-rose-400">
               <KeyRound className="w-5 h-5" />
             </div>
             <div>
@@ -525,7 +525,7 @@ export const SystemResetTab: React.FC<SystemResetTabProps> = ({
           </div>
 
           {passError && (
-            <p className="text-xs text-rose-600 dark:text-rose-400 font-medium flex items-center gap-1.5 mt-1">
+            <p className="text-xs text-rose-700 dark:text-rose-400 font-medium flex items-center gap-1.5 mt-1">
               <AlertTriangle className="w-3.5 h-3.5" />
               <span>{passError}</span>
             </p>
@@ -538,7 +538,7 @@ export const SystemResetTab: React.FC<SystemResetTabProps> = ({
       {isUnlocked && masterPinStatus && (
         <div className="p-6 rounded-3xl bg-surface/5 backdrop-blur-2xl border border-amber-500/30 shadow-2xl space-y-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-600 dark:text-amber-400">
+            <div className="w-10 h-10 rounded-2xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-800 dark:text-amber-400">
               <ShieldAlert className="w-5 h-5" />
             </div>
             <div>
@@ -553,7 +553,7 @@ export const SystemResetTab: React.FC<SystemResetTabProps> = ({
 
           {masterPinStatus.isSet ? (
             masterPinVerified ? (
-              <p className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1.5">
+              <p className="text-xs text-emerald-800 dark:text-emerald-400 font-semibold flex items-center gap-1.5">
                 <CheckCircle2 className="w-4 h-4" />
                 <span>Master PIN verified — reset controls unlocked.</span>
               </p>
@@ -587,7 +587,7 @@ export const SystemResetTab: React.FC<SystemResetTabProps> = ({
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
               <div>
-                <label className="font-medium text-text-muted block mb-1 text-xs">New Master PIN (4–8 digits)</label>
+                <label htmlFor="input-new-master-pin" className="font-medium text-text-muted block mb-1 text-xs">New Master PIN (4–8 digits)</label>
                 <input
                   type="password"
                   inputMode="numeric"
@@ -598,7 +598,7 @@ export const SystemResetTab: React.FC<SystemResetTabProps> = ({
                 />
               </div>
               <div>
-                <label className="font-medium text-text-muted block mb-1 text-xs">Confirm PIN</label>
+                <label htmlFor="input-new-master-pin-confirm" className="font-medium text-text-muted block mb-1 text-xs">Confirm PIN</label>
                 <input
                   type="password"
                   inputMode="numeric"
@@ -622,7 +622,7 @@ export const SystemResetTab: React.FC<SystemResetTabProps> = ({
           )}
 
           {masterPinError && (
-            <p className="text-xs text-rose-600 dark:text-rose-400 font-medium flex items-center gap-1.5">
+            <p className="text-xs text-rose-700 dark:text-rose-400 font-medium flex items-center gap-1.5">
               <AlertTriangle className="w-3.5 h-3.5" />
               <span>{masterPinError}</span>
             </p>
@@ -637,7 +637,7 @@ export const SystemResetTab: React.FC<SystemResetTabProps> = ({
           onClick={() => setActiveSubTab('reset_wizard')}
           className={`px-4 py-2 rounded-2xl text-xs font-bold flex items-center gap-2 transition cursor-pointer ${
             activeSubTab === 'reset_wizard'
-              ? 'bg-rose-600 text-text shadow-lg border border-rose-400/30'
+              ? 'bg-rose-700 text-white shadow-lg border border-rose-400/30'
               : 'bg-surface/5 text-text-muted hover:text-text hover:bg-surface/10 border border-border'
           }`}
         >
@@ -666,7 +666,7 @@ export const SystemResetTab: React.FC<SystemResetTabProps> = ({
           onClick={() => setActiveSubTab('file_transfer')}
           className={`px-4 py-2 rounded-2xl text-xs font-bold flex items-center gap-2 transition cursor-pointer ${
             activeSubTab === 'file_transfer'
-              ? 'bg-purple-600 text-text shadow-lg border border-purple-400/30'
+              ? 'bg-purple-700 text-white shadow-lg border border-purple-400/30'
               : 'bg-surface/5 text-text-muted hover:text-text hover:bg-surface/10 border border-border'
           }`}
         >
@@ -679,7 +679,7 @@ export const SystemResetTab: React.FC<SystemResetTabProps> = ({
           onClick={() => setActiveSubTab('s3_backup')}
           className={`px-4 py-2 rounded-2xl text-xs font-bold flex items-center gap-2 transition cursor-pointer ${
             activeSubTab === 's3_backup'
-              ? 'bg-emerald-600 text-text shadow-lg border border-emerald-400/30'
+              ? 'bg-emerald-700 text-white shadow-lg border border-emerald-400/30'
               : 'bg-surface/5 text-text-muted hover:text-text hover:bg-surface/10 border border-border'
           }`}
         >
@@ -707,7 +707,7 @@ export const SystemResetTab: React.FC<SystemResetTabProps> = ({
               </div>
               <div className="p-3 rounded-2xl bg-surface/5 border border-border">
                 <p className="text-[10px] text-text-muted">Sales Invoices</p>
-                <p className="text-base font-bold text-emerald-600 dark:text-emerald-400 font-mono mt-0.5">{salesHistory.length}</p>
+                <p className="text-base font-bold text-emerald-800 dark:text-emerald-400 font-mono mt-0.5">{salesHistory.length}</p>
               </div>
               <div className="p-3 rounded-2xl bg-surface/5 border border-border">
                 <p className="text-[10px] text-text-muted">Patients</p>
@@ -719,7 +719,7 @@ export const SystemResetTab: React.FC<SystemResetTabProps> = ({
               </div>
               <div className="p-3 rounded-2xl bg-surface/5 border border-border">
                 <p className="text-[10px] text-text-muted">Expenses</p>
-                <p className="text-base font-bold text-orange-600 dark:text-orange-400 font-mono mt-0.5">{expenses.length}</p>
+                <p className="text-base font-bold text-orange-800 dark:text-orange-400 font-mono mt-0.5">{expenses.length}</p>
               </div>
               <div className="p-3 rounded-2xl bg-surface/5 border border-border">
                 <p className="text-[10px] text-text-muted">Staff Accounts</p>
@@ -733,7 +733,7 @@ export const SystemResetTab: React.FC<SystemResetTabProps> = ({
             <div className="p-6 rounded-3xl bg-surface/5 backdrop-blur-2xl border border-border shadow-2xl space-y-5">
               <div className="flex items-center justify-between border-b border-border pb-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-primary/20 border border-primary/30 flex items-center justify-center text-primary">
+                  <div className="w-10 h-10 rounded-2xl bg-primary/10 border border-primary/30 flex items-center justify-center text-primary">
                     <Store className="w-5 h-5" />
                   </div>
                   <div>
@@ -745,15 +745,15 @@ export const SystemResetTab: React.FC<SystemResetTabProps> = ({
                     </p>
                   </div>
                 </div>
-                <span className="text-xs bg-primary/20 text-primary px-3 py-1 rounded-xl border border-primary/30 font-semibold hidden sm:inline">
+                <span className="text-xs bg-primary/10 text-primary px-3 py-1 rounded-xl border border-primary/30 font-semibold hidden sm:inline">
                   Step 1: Fill New Details
                 </span>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
                 <div>
-                  <label className="font-semibold text-text-muted block mb-1.5">
-                    Organization / Pharmacy Name <span className="text-rose-600 dark:text-rose-400">*</span>
+                  <label htmlFor="new-org-name" className="font-semibold text-text-muted block mb-1.5">
+                    Organization / Pharmacy Name <span className="text-rose-700 dark:text-rose-400">*</span>
                   </label>
                   <input
                     type="text"
@@ -767,7 +767,7 @@ export const SystemResetTab: React.FC<SystemResetTabProps> = ({
                 </div>
 
                 <div>
-                  <label className="font-semibold text-text-muted block mb-1.5">
+                  <label htmlFor="new-org-subtitle" className="font-semibold text-text-muted block mb-1.5">
                     Tagline / Subtitle / Specialization
                   </label>
                   <input
@@ -781,8 +781,8 @@ export const SystemResetTab: React.FC<SystemResetTabProps> = ({
                 </div>
 
                 <div>
-                  <label className="font-semibold text-text-muted block mb-1.5">
-                    Primary Phone / WhatsApp Number <span className="text-rose-600 dark:text-rose-400">*</span>
+                  <label htmlFor="new-org-phone" className="font-semibold text-text-muted block mb-1.5">
+                    Primary Phone / WhatsApp Number <span className="text-rose-700 dark:text-rose-400">*</span>
                   </label>
                   <input
                     type="text"
@@ -796,7 +796,7 @@ export const SystemResetTab: React.FC<SystemResetTabProps> = ({
                 </div>
 
                 <div>
-                  <label className="font-semibold text-text-muted block mb-1.5">
+                  <label htmlFor="new-org-dl" className="font-semibold text-text-muted block mb-1.5">
                     Drug License Number (D.L. No.)
                   </label>
                   <input
@@ -810,7 +810,7 @@ export const SystemResetTab: React.FC<SystemResetTabProps> = ({
                 </div>
 
                 <div>
-                  <label className="font-semibold text-text-muted block mb-1.5">
+                  <label htmlFor="new-org-gstin" className="font-semibold text-text-muted block mb-1.5">
                     GSTIN Number
                   </label>
                   <input
@@ -824,7 +824,7 @@ export const SystemResetTab: React.FC<SystemResetTabProps> = ({
                 </div>
 
                 <div>
-                  <label className="font-semibold text-text-muted block mb-1.5">
+                  <label htmlFor="new-org-cash" className="font-semibold text-text-muted block mb-1.5">
                     Opening Cash in Drawer (₹)
                   </label>
                   <input
@@ -838,8 +838,8 @@ export const SystemResetTab: React.FC<SystemResetTabProps> = ({
                 </div>
 
                 <div className="md:col-span-2">
-                  <label className="font-semibold text-text-muted block mb-1.5">
-                    Complete Shop / Facility Address <span className="text-rose-600 dark:text-rose-400">*</span>
+                  <label htmlFor="new-org-address" className="font-semibold text-text-muted block mb-1.5">
+                    Complete Shop / Facility Address <span className="text-rose-700 dark:text-rose-400">*</span>
                   </label>
                   <input
                     type="text"
@@ -853,7 +853,7 @@ export const SystemResetTab: React.FC<SystemResetTabProps> = ({
                 </div>
 
                 <div>
-                  <label className="font-semibold text-text-muted block mb-1.5">
+                  <label htmlFor="new-org-director" className="font-semibold text-text-muted block mb-1.5">
                     Director / Doctor In-Charge Name
                   </label>
                   <input
@@ -867,7 +867,7 @@ export const SystemResetTab: React.FC<SystemResetTabProps> = ({
                 </div>
 
                 <div>
-                  <label className="font-semibold text-text-muted block mb-1.5">
+                  <label htmlFor="new-org-newpass" className="font-semibold text-text-muted block mb-1.5">
                     Admin Master Password (Optional: Leave blank to retain current)
                   </label>
                   <input
@@ -885,14 +885,14 @@ export const SystemResetTab: React.FC<SystemResetTabProps> = ({
             {/* Confirmation & Reset Action Box */}
             <div className="p-6 rounded-3xl bg-rose-950/40 backdrop-blur-2xl border border-rose-500/40 shadow-2xl space-y-4">
               <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-rose-500/20 border border-rose-500/40 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 mt-0.5">
+                <div className="w-10 h-10 rounded-2xl bg-rose-500/20 border border-rose-500/40 text-rose-700 dark:text-rose-400 flex items-center justify-center shrink-0 mt-0.5">
                   <AlertOctagon className="w-5 h-5" />
                 </div>
                 <div>
                   <h4 className="text-sm font-bold text-rose-800 dark:text-rose-200">
                     Step 2: Confirm System Factory Reset & Automatic 5-Day Safety Snapshot
                   </h4>
-                  <p className="text-xs text-rose-700 dark:text-rose-300/80 leading-relaxed mt-0.5">
+                  <p className="text-xs text-rose-800 dark:text-rose-300/80 leading-relaxed mt-0.5">
                     Clicking execute will clear all demo/current inventory, invoices, expenses, patients, and OPD records. An automated full backup snapshot will be saved in your 5-day archive so you can restore it anytime if needed.
                   </p>
                 </div>
@@ -900,7 +900,7 @@ export const SystemResetTab: React.FC<SystemResetTabProps> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                 <div>
-                  <label className="font-semibold text-xs text-rose-800 dark:text-rose-200 block mb-1">
+                  <label htmlFor="input-confirm-reset" className="font-semibold text-xs text-rose-800 dark:text-rose-200 block mb-1">
                     Type <span className="font-mono bg-rose-500/30 px-1.5 py-0.5 rounded text-text">RESET</span> to confirm:
                   </label>
                   <input
@@ -979,7 +979,7 @@ export const SystemResetTab: React.FC<SystemResetTabProps> = ({
 
           {backupSnapshots.length === 0 ? (
             <div className="p-8 rounded-3xl bg-surface/5 backdrop-blur-xl border border-border text-center space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-primary/20 border border-primary/30 text-primary flex items-center justify-center mx-auto">
+              <div className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/30 text-primary flex items-center justify-center mx-auto">
                 <Database className="w-6 h-6" />
               </div>
               <h5 className="text-sm font-bold text-text">No Backup Snapshots Saved Yet</h5>
@@ -1016,12 +1016,12 @@ export const SystemResetTab: React.FC<SystemResetTabProps> = ({
                         <div className="flex items-center gap-2">
                           <h5 className="text-sm font-bold text-text">{snap.label}</h5>
                           {snap.reason === 'pre_reset_auto' && (
-                            <span className="bg-rose-500/20 text-rose-700 dark:text-rose-300 text-[10px] px-2 py-0.5 rounded-full font-semibold border border-rose-500/30">
+                            <span className="bg-rose-500/20 text-rose-800 dark:text-rose-300 text-[10px] px-2 py-0.5 rounded-full font-semibold border border-rose-500/30">
                               Pre-Reset Auto Backup
                             </span>
                           )}
                           {snap.reason === 'manual_snapshot' && (
-                            <span className="bg-primary/20 text-primary text-[10px] px-2 py-0.5 rounded-full font-semibold border border-primary/30">
+                            <span className="bg-primary/10 text-primary text-[10px] px-2 py-0.5 rounded-full font-semibold border border-primary/30">
                               Manual Snapshot
                             </span>
                           )}
@@ -1041,8 +1041,8 @@ export const SystemResetTab: React.FC<SystemResetTabProps> = ({
                             <span>Expired (&gt; 5 Days)</span>
                           </span>
                         ) : (
-                          <span className="bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs px-3 py-1 rounded-xl border border-emerald-500/30 font-semibold flex items-center gap-1.5">
-                            <Clock className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                          <span className="bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 text-xs px-3 py-1 rounded-xl border border-emerald-500/30 font-semibold flex items-center gap-1.5">
+                            <Clock className="w-3.5 h-3.5 text-emerald-800 dark:text-emerald-400" />
                             <span>Active: {remaining.text}</span>
                           </span>
                         )}
@@ -1057,7 +1057,7 @@ export const SystemResetTab: React.FC<SystemResetTabProps> = ({
                       </div>
                       <div>
                         <span className="text-text-muted block text-[10px]">Sales:</span>
-                        <span className="font-bold text-emerald-600 dark:text-emerald-400">{snap.counts.sales} Invoices</span>
+                        <span className="font-bold text-emerald-800 dark:text-emerald-400">{snap.counts.sales} Invoices</span>
                       </div>
                       <div>
                         <span className="text-text-muted block text-[10px]">Patients:</span>
@@ -1069,7 +1069,7 @@ export const SystemResetTab: React.FC<SystemResetTabProps> = ({
                       </div>
                       <div>
                         <span className="text-text-muted block text-[10px]">Expenses:</span>
-                        <span className="font-bold text-orange-600 dark:text-orange-400">{snap.counts.expenses} Records</span>
+                        <span className="font-bold text-orange-800 dark:text-orange-400">{snap.counts.expenses} Records</span>
                       </div>
                     </div>
 
@@ -1088,7 +1088,7 @@ export const SystemResetTab: React.FC<SystemResetTabProps> = ({
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => onDeleteSnapshot(snap.id)}
-                          className="px-3 py-1.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-700 dark:text-rose-300 rounded-xl text-xs flex items-center gap-1 transition cursor-pointer"
+                          className="px-3 py-1.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-800 dark:text-rose-300 rounded-xl text-xs flex items-center gap-1 transition cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                           <span>Delete</span>
@@ -1101,7 +1101,7 @@ export const SystemResetTab: React.FC<SystemResetTabProps> = ({
                             setRestorePass('');
                             setRestoreError(null);
                           }}
-                          className="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-text rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-lg transition cursor-pointer"
+                          className="px-4 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-lg transition cursor-pointer"
                         >
                           <RotateCcw className="w-3.5 h-3.5" />
                           <span>Restore This Backup</span>
@@ -1121,7 +1121,7 @@ export const SystemResetTab: React.FC<SystemResetTabProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Download JSON Backup */}
           <div className="p-6 rounded-3xl bg-surface/5 backdrop-blur-2xl border border-border shadow-2xl space-y-4">
-            <div className="w-10 h-10 rounded-2xl bg-primary/20 border border-primary/30 text-primary flex items-center justify-center">
+            <div className="w-10 h-10 rounded-2xl bg-primary/10 border border-primary/30 text-primary flex items-center justify-center">
               <Download className="w-5 h-5" />
             </div>
             <div>
@@ -1169,7 +1169,7 @@ export const SystemResetTab: React.FC<SystemResetTabProps> = ({
                 }
                 fileInputRef.current?.click();
               }}
-              className="w-full py-2.5 bg-purple-600 hover:bg-purple-500 text-text rounded-2xl text-xs font-bold flex items-center justify-center gap-2 shadow-lg transition cursor-pointer"
+              className="w-full py-2.5 bg-purple-700 hover:bg-purple-800 text-white rounded-2xl text-xs font-bold flex items-center justify-center gap-2 shadow-lg transition cursor-pointer"
             >
               <Upload className="w-4 h-4" />
               <span>Upload & Restore Backup File</span>
@@ -1183,7 +1183,7 @@ export const SystemResetTab: React.FC<SystemResetTabProps> = ({
         <div className="fixed inset-0 bg-[var(--color-overlay)] backdrop-blur-md z-50 flex items-center justify-center p-4">
           <div className="w-full max-w-lg bg-surface border border-emerald-500/40 rounded-3xl p-6 shadow-2xl space-y-4">
             <div className="flex items-center gap-3 border-b border-border pb-3">
-              <div className="w-10 h-10 rounded-2xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-2xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-800 dark:text-emerald-400 flex items-center justify-center">
                 <RotateCcw className="w-5 h-5" />
               </div>
               <div>
@@ -1195,7 +1195,7 @@ export const SystemResetTab: React.FC<SystemResetTabProps> = ({
             <div className="p-4 rounded-2xl bg-surface/5 border border-border space-y-2 text-xs">
               <p className="text-text-muted">
                 You are about to restore this backup created on{' '}
-                <span className="font-mono text-emerald-700 dark:text-emerald-300">
+                <span className="font-mono text-emerald-800 dark:text-emerald-300">
                   {new Date(snapshotToRestore.createdAt).toLocaleString()}
                 </span>
                 . Current data will be replaced by the snapshot's contents.
@@ -1212,7 +1212,7 @@ export const SystemResetTab: React.FC<SystemResetTabProps> = ({
               <label className="text-xs font-semibold text-text-muted block">
                 Enter Administrator Password to confirm restore:
               </label>
-              <input
+              <input aria-label="Enter Administrator Password to confirm restore"
                 type="password"
                 value={restorePass}
                 onChange={e => {
@@ -1223,7 +1223,7 @@ export const SystemResetTab: React.FC<SystemResetTabProps> = ({
                 className="w-full p-2.5 bg-bg border border-border rounded-xl text-text text-xs font-mono outline-none focus:border-emerald-400"
               />
               {restoreError && (
-                <p className="text-xs text-rose-600 dark:text-rose-400 flex items-center gap-1">
+                <p className="text-xs text-rose-700 dark:text-rose-400 flex items-center gap-1">
                   <AlertTriangle className="w-3.5 h-3.5" />
                   <span>{restoreError}</span>
                 </p>
@@ -1245,7 +1245,7 @@ export const SystemResetTab: React.FC<SystemResetTabProps> = ({
               <button
                 type="button"
                 onClick={handleConfirmRestore}
-                className="px-5 py-2 bg-emerald-600 hover:bg-emerald-500 text-text rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-lg transition cursor-pointer"
+                className="px-5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-lg transition cursor-pointer"
               >
                 <Check className="w-4 h-4" />
                 <span>Confirm & Restore</span>

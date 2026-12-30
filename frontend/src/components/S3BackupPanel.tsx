@@ -220,7 +220,7 @@ export const S3BackupPanel: React.FC = () => {
     <div className="p-5 rounded-3xl bg-surface border border-border shadow-xl space-y-5">
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-xl bg-primary/20 border border-primary/30 flex items-center justify-center text-primary">
+          <div className="w-8 h-8 rounded-xl bg-primary/10 border border-primary/30 flex items-center justify-center text-primary">
             <CloudUpload className="w-4 h-4" />
           </div>
           <div>
@@ -243,8 +243,8 @@ export const S3BackupPanel: React.FC = () => {
         <div
           className={`p-2.5 rounded-xl border text-xs font-semibold flex items-center gap-2 ${
             notice.ok
-              ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
-              : 'bg-rose-500/15 border-rose-500/30 text-rose-700 dark:text-rose-300'
+              ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-800 dark:text-emerald-300'
+              : 'bg-rose-500/15 border-rose-500/30 text-rose-800 dark:text-rose-300'
           }`}
         >
           {notice.ok ? <CheckCircle2 className="w-4 h-4 shrink-0" /> : <AlertTriangle className="w-4 h-4 shrink-0" />}
@@ -253,7 +253,7 @@ export const S3BackupPanel: React.FC = () => {
       )}
 
       {loadError && (
-        <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs">
+        <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-800 dark:text-rose-300 text-xs">
           {loadError}
         </div>
       )}
@@ -277,7 +277,7 @@ export const S3BackupPanel: React.FC = () => {
               <button
                 type="button"
                 onClick={handleRemoveDestination}
-                className="p-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/30 text-rose-600 dark:text-rose-400 transition cursor-pointer"
+                className="p-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/30 text-rose-700 dark:text-rose-400 transition cursor-pointer"
                 title="Remove destination"
               >
                 <Trash2 className="w-3.5 h-3.5" />
@@ -311,7 +311,7 @@ export const S3BackupPanel: React.FC = () => {
           </button>
         </div>
       ) : (
-        <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs">
+        <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs">
           No S3 backup destination configured yet. Add your own S3-compatible bucket below (AWS S3, Cloudflare R2, Backblaze B2, MinIO, RustFS — anything that speaks the S3 API).
         </div>
       )}
@@ -322,7 +322,7 @@ export const S3BackupPanel: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div className="sm:col-span-2">
               <label className="text-[11px] text-text-muted block mb-1">Endpoint URL *</label>
-              <input
+              <input aria-label="Endpoint URL"
                 type="text"
                 value={endpoint}
                 onChange={e => setEndpoint(e.target.value)}
@@ -333,7 +333,7 @@ export const S3BackupPanel: React.FC = () => {
             </div>
             <div>
               <label className="text-[11px] text-text-muted block mb-1">Bucket *</label>
-              <input
+              <input aria-label="Bucket"
                 type="text"
                 value={bucket}
                 onChange={e => setBucket(e.target.value)}
@@ -344,7 +344,7 @@ export const S3BackupPanel: React.FC = () => {
             </div>
             <div>
               <label className="text-[11px] text-text-muted block mb-1">Region</label>
-              <input
+              <input aria-label="Region"
                 type="text"
                 value={region}
                 onChange={e => setRegion(e.target.value)}
@@ -354,7 +354,7 @@ export const S3BackupPanel: React.FC = () => {
             </div>
             <div>
               <label className="text-[11px] text-text-muted block mb-1">Access Key ID *</label>
-              <input
+              <input aria-label="Access Key ID"
                 type="text"
                 value={accessKeyId}
                 onChange={e => setAccessKeyId(e.target.value)}
@@ -364,7 +364,7 @@ export const S3BackupPanel: React.FC = () => {
             </div>
             <div>
               <label className="text-[11px] text-text-muted block mb-1">Secret Access Key *</label>
-              <input
+              <input aria-label="Secret Access Key"
                 type="password"
                 value={secretAccessKey}
                 onChange={e => setSecretAccessKey(e.target.value)}
@@ -375,7 +375,7 @@ export const S3BackupPanel: React.FC = () => {
             </div>
             <div>
               <label className="text-[11px] text-text-muted block mb-1">Backup Interval (days)</label>
-              <input
+              <input aria-label="Backup Interval (days)"
                 type="number"
                 min="1"
                 max="30"
@@ -386,7 +386,7 @@ export const S3BackupPanel: React.FC = () => {
             </div>
             <div>
               <label className="text-[11px] text-text-muted block mb-1">Keep Last N Backups</label>
-              <input
+              <input aria-label="Keep Last N Backups"
                 type="number"
                 min="1"
                 max="30"
@@ -446,7 +446,7 @@ export const S3BackupPanel: React.FC = () => {
 
         {showUploadRestore && (
           <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 space-y-2">
-            <p className="text-[11px] text-rose-700 dark:text-rose-300 font-semibold flex items-center gap-1.5">
+            <p className="text-[11px] text-rose-800 dark:text-rose-300 font-semibold flex items-center gap-1.5">
               <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
               <span>This overwrites the live database with the contents of the uploaded file. This cannot be undone.</span>
             </p>
@@ -499,14 +499,14 @@ export const S3BackupPanel: React.FC = () => {
         {history.length === 0 ? (
           <p className="text-[11px] text-text-muted">No backups recorded yet.</p>
         ) : (
-          <div className="space-y-1.5 max-h-72 overflow-y-auto pr-1">
+          <div tabIndex={0} className="space-y-1.5 max-h-72 overflow-y-auto pr-1">
             {history.map(rec => (
               <div key={rec.id} className="p-2.5 rounded-xl bg-bg border border-border text-[11px] space-y-1.5">
                 <div className="flex items-center justify-between flex-wrap gap-1.5">
                   <div className="flex items-center gap-1.5">
-                    {rec.status === 'verified' && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />}
-                    {rec.status === 'failed' && <XCircle className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />}
-                    {rec.status === 'pending' && <RefreshCw className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 animate-spin" />}
+                    {rec.status === 'verified' && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-800 dark:text-emerald-400" />}
+                    {rec.status === 'failed' && <XCircle className="w-3.5 h-3.5 text-rose-700 dark:text-rose-400" />}
+                    {rec.status === 'pending' && <RefreshCw className="w-3.5 h-3.5 text-amber-800 dark:text-amber-400 animate-spin" />}
                     <span className="font-bold text-text">{formatDateTime(rec.startedAt)}</span>
                     <span className="text-text-muted font-mono">({rec.source})</span>
                   </div>
@@ -531,7 +531,7 @@ export const S3BackupPanel: React.FC = () => {
                         setConfirmRestoreId(confirmRestoreId === rec.id ? null : rec.id);
                         setConfirmText('');
                       }}
-                      className="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-700 dark:text-rose-300 text-[10px] font-bold flex items-center gap-1 transition cursor-pointer"
+                      className="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-800 dark:text-rose-300 text-[10px] font-bold flex items-center gap-1 transition cursor-pointer"
                     >
                       <RotateCcw className="w-3 h-3" />
                       <span>Restore</span>
@@ -541,12 +541,12 @@ export const S3BackupPanel: React.FC = () => {
                 <div className="text-text-muted font-mono flex flex-wrap gap-x-3">
                   <span>{formatBytes(rec.sizeBytes)}</span>
                   {rec.sha256 && <span>sha256: {rec.sha256.slice(0, 12)}…</span>}
-                  {rec.error && <span className="text-rose-600 dark:text-rose-400">{rec.error}</span>}
+                  {rec.error && <span className="text-rose-700 dark:text-rose-400">{rec.error}</span>}
                 </div>
 
                 {confirmRestoreId === rec.id && (
                   <div className="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/30 space-y-2">
-                    <p className="text-rose-700 dark:text-rose-300 font-semibold flex items-center gap-1.5">
+                    <p className="text-rose-800 dark:text-rose-300 font-semibold flex items-center gap-1.5">
                       <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
                       <span>This overwrites the live database with this backup. This cannot be undone.</span>
                     </p>

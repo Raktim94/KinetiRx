@@ -123,12 +123,12 @@ export const PatientsTab: React.FC<PatientsTabProps> = ({
         <div>
           <div className="flex items-center gap-2.5 flex-wrap">
             <h2 className="text-xl sm:text-2xl font-bold text-text flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-primary/15 border border-primary/30 flex items-center justify-center text-primary">
+              <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/30 flex items-center justify-center text-primary">
                 <IdCard className="w-5 h-5" />
               </div>
               <span>Patient Profile Master Database</span>
             </h2>
-            <span className="bg-primary/15 border border-primary/30 text-primary text-xs font-mono px-3 py-0.5 rounded-full font-bold">
+            <span className="bg-primary/10 border border-primary/30 text-primary text-xs font-mono px-3 py-0.5 rounded-full font-bold">
               {totalPatientsCount} Registered Patients
             </span>
           </div>
@@ -221,7 +221,7 @@ export const PatientsTab: React.FC<PatientsTabProps> = ({
 
       {/* 4. PATIENT PROFILES TABLE */}
       <div className="glass-panel rounded-3xl overflow-hidden text-xs text-text">
-        <div className="overflow-x-auto">
+        <div tabIndex={0} className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead className="bg-surface-elevated border-b border-border text-[11px] font-bold text-text-muted uppercase backdrop-blur-md">
               <tr>
@@ -278,15 +278,15 @@ export const PatientsTab: React.FC<PatientsTabProps> = ({
                       <div className="flex items-center justify-center gap-1.5">
                         <button
                           onClick={() => handleSendWhatsAppGroupInvite(p)}
-                          className="text-emerald-700 dark:text-emerald-300 bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/30 px-2.5 py-1.5 rounded-xl font-semibold text-xs flex items-center gap-1 transition backdrop-blur-sm cursor-pointer"
+                          className="text-emerald-800 dark:text-emerald-300 bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/30 px-2.5 py-1.5 rounded-xl font-semibold text-xs flex items-center gap-1 transition backdrop-blur-sm cursor-pointer"
                           title="Send WhatsApp Community Invite"
                         >
-                          <MessageCircle className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                          <MessageCircle className="w-3.5 h-3.5 text-emerald-800 dark:text-emerald-400" />
                           <span>WhatsApp</span>
                         </button>
                         <button
                           onClick={() => onViewPatientProfile(p)}
-                          className="text-primary bg-primary/15 hover:bg-primary/25 border border-primary/30 px-2.5 py-1.5 rounded-xl font-semibold text-xs flex items-center gap-1 transition backdrop-blur-sm cursor-pointer"
+                          className="text-primary bg-primary/10 hover:bg-primary/15 border border-primary/30 px-2.5 py-1.5 rounded-xl font-semibold text-xs flex items-center gap-1 transition backdrop-blur-sm cursor-pointer"
                           title="View Complete Patient CV & History"
                         >
                           <Eye className="w-3.5 h-3.5 text-primary" />

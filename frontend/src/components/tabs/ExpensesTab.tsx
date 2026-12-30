@@ -71,7 +71,7 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
       <div className="p-6 rounded-3xl bg-surface backdrop-blur-xl border border-border shadow-xl flex justify-between items-center flex-wrap gap-4 text-text">
         <div>
           <h3 className="text-base font-bold text-text flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-orange-500/20 border border-orange-500/30 flex items-center justify-center text-orange-600 dark:text-orange-400">
+            <div className="w-8 h-8 rounded-xl bg-orange-500/20 border border-orange-500/30 flex items-center justify-center text-orange-800 dark:text-orange-400">
               <Wallet className="w-4 h-4" />
             </div>
             <span>Daily Expenditure Register</span>
@@ -82,7 +82,7 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
         </div>
 
         <div className="flex items-center gap-3 flex-wrap">
-          <div className="bg-orange-500/20 border border-orange-500/30 px-3.5 py-2 rounded-2xl text-xs font-bold text-orange-700 dark:text-orange-300 backdrop-blur-md">
+          <div className="bg-orange-500/20 border border-orange-500/30 px-3.5 py-2 rounded-2xl text-xs font-bold text-orange-800 dark:text-orange-300 backdrop-blur-md">
             Today's Logged: <span className="font-mono text-sm text-orange-800 dark:text-orange-200">{currencySymbol} {formatAmount(todayExpensesSum)}</span>
           </div>
 
@@ -92,7 +92,7 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
 
           <button
             onClick={handleExportCSV}
-            className="bg-emerald-600 hover:bg-emerald-500 text-text font-bold px-3.5 py-2 rounded-2xl text-xs flex items-center gap-1.5 shadow-lg transition cursor-pointer"
+            className="bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-3.5 py-2 rounded-2xl text-xs flex items-center gap-1.5 shadow-lg transition cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Export Excel</span>
@@ -101,7 +101,7 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
           <button
             id="btn-log-expense"
             onClick={onOpenAddExpenseModal}
-            className="bg-orange-600 hover:bg-orange-500 text-text px-4 py-2 rounded-2xl text-xs font-bold flex items-center gap-1.5 shadow-lg transition cursor-pointer"
+            className="bg-orange-700 hover:bg-orange-800 text-white px-4 py-2 rounded-2xl text-xs font-bold flex items-center gap-1.5 shadow-lg transition cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>+ Log Daily Expense</span>
@@ -113,6 +113,7 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
       <div className="flex justify-between items-center flex-wrap gap-3">
         <div className="flex items-center gap-3 flex-wrap">
           <select
+            aria-label="Filter by category"
             value={selectedCat}
             onChange={e => setSelectedCat(e.target.value)}
             className="p-2.5 bg-surface border border-border rounded-2xl text-xs text-text outline-none focus:border-orange-400 font-medium"
@@ -128,7 +129,7 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
           </select>
 
           <div className="flex items-center gap-1.5 bg-surface border border-border px-3 py-1.5 rounded-2xl text-xs text-text-muted">
-            <Calendar className="w-3.5 h-3.5 text-orange-600 dark:text-orange-400" />
+            <Calendar className="w-3.5 h-3.5 text-orange-800 dark:text-orange-400" />
             <input
               type="date"
               value={selectedDate}
@@ -162,7 +163,7 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
       </div>
 
       <div className="glass-panel rounded-3xl overflow-hidden text-xs text-text">
-        <div className="overflow-x-auto">
+        <div tabIndex={0} className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead className="bg-surface-elevated border-b border-border text-[11px] font-semibold text-text-muted uppercase backdrop-blur-md">
               <tr>
@@ -185,7 +186,7 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
                   <tr key={e.id} className="hover:bg-bg transition">
                     <td className="p-3.5 font-mono text-text-muted">{e.date}</td>
                     <td className="p-3.5">
-                      <span className="bg-warning/15 text-warning border border-warning/30 font-semibold px-2.5 py-1 rounded-full text-[11px]">
+                      <span className="bg-warning/10 text-warning border border-warning/30 font-semibold px-2.5 py-1 rounded-full text-[11px]">
                         {e.cat}
                       </span>
                     </td>
@@ -198,7 +199,7 @@ export const ExpensesTab: React.FC<ExpensesTabProps> = ({
                         <button
                           type="button"
                           onClick={() => handleDeleteExpense(e.id, Number(e.amt))}
-                          className="p-1.5 bg-danger/15 hover:bg-danger/25 text-danger border border-danger/30 rounded-lg transition cursor-pointer"
+                          className="p-1.5 bg-danger/10 hover:bg-danger/15 text-danger border border-danger/30 rounded-lg transition cursor-pointer"
                           title="Delete Expense Record"
                         >
                           <Trash2 className="w-3.5 h-3.5" />

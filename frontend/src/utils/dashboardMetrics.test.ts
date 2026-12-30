@@ -15,16 +15,13 @@ test('invoice totals outrank collected-cash register totals and manual totals st
   assert.equal(dashboardSales([], register, '2026-12-29').total, 250);
   assert.equal(dashboardSales([sale({})], register, '2026-12-30').total, 0);
 });
-test('batch alerts exclude services, sold-out batches and expiry outside six months', () => {
-  const items = [med({ id: 'expired', expiry: '2026-11' }), med({ id: 'current', expiry: '2026-12' }), med({ id: 'edge', expiry: '2027-06' }), med({ id: 'later', expiry: '2027-07' }), med({ id: 'service', isLabTest: true }), med({ id: 'untracked', trackStock: false }), med({ id: 'zero', stock: 0 }), med({ id: 'missing', expiry: '' })];
-  const result = inventoryAttention(items, '2026-12-31');
-  assert.deepEqual(result.expired.map(m => m.id), ['expired']);
+test('batch alerts exclude services, sold-out batches and expiry outside the store horizon', () => {
+  const items = [med({ id: 'expired', expiry: '2026-11' }), med({ id: 'garbled', expiry: '99/99' }), med({ id: 'current', expiry: '2026-12' }), med({ id: 'edge', expiry: '2027-03-31' }), med({ id: 'later', expiry: '2027-04-01' }), med({ id: 'service', isLabTest: true }), med({ id: 'untracked', trackStock: false }), med({ id: 'zero', stock: 0 }), med({ id: 'missing', expiry: '' })];
+  const result = inventoryAttention(items, '2026-12-31', 10, 90);
+  assert.deepEqual(result.expired.map(m => m.id), ['expired', 'garbled']);
   assert.deepEqual(result.expiring.map(m => m.id), ['current', 'edge']);
   assert.deepEqual(result.out.map(m => m.id), ['zero']);
   assert.deepEqual(result.missingExpiry.map(m => m.id), ['missing']);
-});
-test('month-end horizon does not roll over to a seventh month', () => {
-  assert.equal(inventoryAttention([med({ expiry: '2027-03' })], '2026-08-31').expiring.length, 0);
 });
 test('low-stock threshold is configurable, positive-stock only', () => {
   const result = inventoryAttention([med({ stock: 0 }), med({ stock: 3 }), med({ stock: 6 })], '2026-12-29', 5);

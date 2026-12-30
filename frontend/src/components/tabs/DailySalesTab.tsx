@@ -394,7 +394,7 @@ export const DailySalesTab: React.FC<DailySalesTabProps> = ({
     <div className="space-y-6">
       {/* SUCCESS NOTIFICATION TOAST */}
       {saveFeedback && (
-        <div className="p-3.5 rounded-2xl bg-success/15 border border-success/40 text-success flex items-center justify-between text-xs shadow-lg animate-fadeIn">
+        <div className="p-3.5 rounded-2xl bg-success/10 border border-success/40 text-success flex items-center justify-between text-xs shadow-lg animate-fadeIn">
           <div className="flex items-center gap-2 font-semibold">
             <CheckCircle2 className="w-4 h-4 text-success" />
             <span>{saveFeedback}</span>
@@ -416,7 +416,7 @@ export const DailySalesTab: React.FC<DailySalesTabProps> = ({
         >
           <div className="flex justify-between items-center border-b border-border pb-3 flex-wrap gap-2">
             <div className="flex items-center gap-2.5">
-              <span className="bg-warning/15 border border-warning/40 text-warning font-bold px-2.5 py-1 rounded-full text-[10px] tracking-wider uppercase flex items-center gap-1.5">
+              <span className="bg-warning/10 border border-warning/40 text-warning font-bold px-2.5 py-1 rounded-full text-[10px] tracking-wider uppercase flex items-center gap-1.5">
                 <ShieldAlert className="w-3.5 h-3.5" /> ADMIN EXCLUSIVE
               </span>
               <h3 className="text-base font-bold text-text">
@@ -459,7 +459,7 @@ export const DailySalesTab: React.FC<DailySalesTabProps> = ({
         <div className="flex justify-between items-center border-b border-border pb-4 flex-wrap gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-xl bg-warning/15 border border-warning/30 flex items-center justify-center text-warning">
+              <div className="w-8 h-8 rounded-xl bg-warning/10 border border-warning/30 flex items-center justify-center text-warning">
                 <Calculator className="w-4 h-4" />
               </div>
               <h3 className="text-base font-bold text-text">Daily Sales & Cash Drawer Register</h3>
@@ -506,7 +506,7 @@ export const DailySalesTab: React.FC<DailySalesTabProps> = ({
                 onClick={handleSelectToday}
                 className={`px-2.5 py-1 rounded-xl text-[11px] font-bold transition cursor-pointer ${
                   isTodaySelected
-                    ? 'bg-success/20 text-success border border-success/40'
+                    ? 'bg-success/10 text-success border border-success/40'
                     : 'bg-bg hover:bg-border text-text-muted'
                 }`}
                 title="Jump to Today"
@@ -520,7 +520,7 @@ export const DailySalesTab: React.FC<DailySalesTabProps> = ({
               id="btn-auto-sync-bills"
               type="button"
               onClick={handleAutoSyncFromBills}
-              className="bg-primary/10 hover:bg-primary/20 text-primary border border-primary/40 px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
+              className="bg-primary/10 hover:bg-primary/15 text-primary border border-primary/40 px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
               title="Automatically calculate sales, PhonePe, and expenses from today's invoices"
             >
               <RefreshCw className="w-3.5 h-3.5" />
@@ -559,7 +559,7 @@ export const DailySalesTab: React.FC<DailySalesTabProps> = ({
                 setSaveFeedback(`Daily Register & Drawer balance successfully reset to ${currencySymbol}0.00!`);
                 setTimeout(() => setSaveFeedback(null), 3500);
               }}
-              className="bg-danger/10 hover:bg-danger/20 text-danger border border-danger/40 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
+              className="bg-danger/10 hover:bg-danger/15 text-danger border border-danger/40 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
               title="Reset register figures and drawer cash to 0"
             >
               <RotateCcw className="w-3.5 h-3.5" />
@@ -594,7 +594,7 @@ export const DailySalesTab: React.FC<DailySalesTabProps> = ({
               onClick={handleToggleEdit}
               className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer ${
                 isEditing
-                  ? 'bg-warning/20 text-warning border border-warning/50 hover:bg-warning/30'
+                  ? 'bg-warning/10 text-warning border border-warning/50 hover:bg-warning/15'
                   : 'bg-surface-elevated text-text border border-border hover:bg-bg'
               }`}
             >
@@ -749,7 +749,7 @@ export const DailySalesTab: React.FC<DailySalesTabProps> = ({
             {/* Total In Hand Before Deductions */}
             <div className="p-4 rounded-2xl bg-surface-elevated border border-border space-y-2">
               <label className="font-medium text-text-muted block">
-                Total Gross In Hand <span className="text-text-muted/70 font-normal">(Opening Balance + Sales)</span>
+                Total Gross In Hand <span className="text-text-muted font-normal">(Opening Balance + Sales)</span>
               </label>
               <div id="calc-total-gross" className="text-2xl font-bold text-text mt-2 font-mono">
                 {currencySymbol} {formatAmount(grossInHand)}
@@ -833,7 +833,7 @@ export const DailySalesTab: React.FC<DailySalesTabProps> = ({
                       setSaveFeedback(`Expenses auto-synced to ${currencySymbol}${formatAmount(updated)} from ${dayExpensesList.length} vouchers.`);
                       setTimeout(() => setSaveFeedback(null), 3000);
                     }}
-                    className="text-[10px] text-warning hover:text-text bg-warning/15 border border-warning/30 px-1.5 py-0.5 rounded-lg transition cursor-pointer"
+                    className="text-[10px] text-warning hover:text-text bg-warning/10 border border-warning/30 px-1.5 py-0.5 rounded-lg transition cursor-pointer"
                     title="Auto-calculate total from daily expenditure vouchers"
                   >
                     Sync Vouchers ({currencySymbol}{formatAmount(dayExpensesCalculated)})
@@ -910,7 +910,7 @@ export const DailySalesTab: React.FC<DailySalesTabProps> = ({
         {/* NET FINAL PHYSICAL CASH IN DRAWER */}
         <div className="p-6 bg-success/12 border border-success/30 rounded-3xl flex justify-between items-center flex-wrap gap-4 shadow-xl">
           <div className="flex items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-success/20 border border-success/40 text-success flex items-center justify-center shadow-lg">
+            <div className="w-14 h-14 rounded-2xl bg-success/10 border border-success/40 text-success flex items-center justify-center shadow-lg">
               <Vault className="w-7 h-7" />
             </div>
             <div>
@@ -934,7 +934,7 @@ export const DailySalesTab: React.FC<DailySalesTabProps> = ({
             <button
               type="button"
               onClick={() => setShowDenomModal(!showDenomModal)}
-              className="bg-success/15 hover:bg-success/25 text-success border border-success/40 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
+              className="bg-success/10 hover:bg-success/15 text-success border border-success/40 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
             >
               <Coins className="w-3.5 h-3.5" />
               <span>{showDenomModal ? 'Hide Tally' : 'Tally Notes'}</span>
@@ -1098,7 +1098,7 @@ export const DailySalesTab: React.FC<DailySalesTabProps> = ({
 
         {/* VIEW 1: DAY SALES INVOICES */}
         {activeDayView === 'sales' && (
-          <div className="overflow-y-auto max-h-72 border border-border rounded-2xl bg-surface-elevated">
+          <div tabIndex={0} className="overflow-y-auto max-h-72 border border-border rounded-2xl bg-surface-elevated">
             <table className="w-full text-left text-xs">
               <thead className="bg-surface-elevated font-semibold text-text-muted uppercase sticky top-0">
                 <tr>
@@ -1134,10 +1134,10 @@ export const DailySalesTab: React.FC<DailySalesTabProps> = ({
                         <span
                           className={`border px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
                             s.mode === 'Cash'
-                              ? 'bg-success/15 text-success border-success/30'
+                              ? 'bg-success/10 text-success border-success/30'
                               : s.mode === 'PhonePe' || s.mode.toLowerCase().includes('upi')
-                              ? 'bg-danger/15 text-danger border-danger/30'
-                              : 'bg-primary/15 text-primary border-primary/30'
+                              ? 'bg-danger/10 text-danger border-danger/30'
+                              : 'bg-primary/10 text-primary border-primary/30'
                           }`}
                         >
                           {s.mode}
@@ -1173,7 +1173,7 @@ export const DailySalesTab: React.FC<DailySalesTabProps> = ({
                                 paymentMode: s.mode,
                               });
                             }}
-                            className="px-2 py-1 bg-primary/10 hover:bg-primary/20 text-primary border border-primary/30 rounded-lg text-[11px] font-bold transition cursor-pointer"
+                            className="px-2 py-1 bg-primary/10 hover:bg-primary/15 text-primary border border-primary/30 rounded-lg text-[11px] font-bold transition cursor-pointer"
                           >
                             Print PDF
                           </button>
@@ -1190,7 +1190,7 @@ export const DailySalesTab: React.FC<DailySalesTabProps> = ({
         {/* VIEW 2: DAY EXPENDITURES LIST */}
         {activeDayView === 'expenses' && (
           <div className="space-y-3">
-            <div className="overflow-y-auto max-h-72 border border-border rounded-2xl bg-surface-elevated">
+            <div tabIndex={0} className="overflow-y-auto max-h-72 border border-border rounded-2xl bg-surface-elevated">
               <table className="w-full text-left text-xs">
                 <thead className="bg-surface-elevated font-semibold text-text-muted uppercase sticky top-0">
                   <tr>
@@ -1213,7 +1213,7 @@ export const DailySalesTab: React.FC<DailySalesTabProps> = ({
                       <tr key={e.id} className="hover:bg-bg transition">
                         <td className="p-3 font-mono text-text-muted">{e.date}</td>
                         <td className="p-3">
-                          <span className="bg-warning/15 text-warning border border-warning/30 font-semibold px-2.5 py-1 rounded-full text-[11px]">
+                          <span className="bg-warning/10 text-warning border border-warning/30 font-semibold px-2.5 py-1 rounded-full text-[11px]">
                             {e.cat}
                           </span>
                         </td>
@@ -1225,7 +1225,7 @@ export const DailySalesTab: React.FC<DailySalesTabProps> = ({
                           <button
                             type="button"
                             onClick={() => handleDeleteExpense(e.id, e.amt)}
-                            className="p-1.5 bg-danger/15 hover:bg-danger/25 text-danger border border-danger/30 rounded-lg transition cursor-pointer"
+                            className="p-1.5 bg-danger/10 hover:bg-danger/15 text-danger border border-danger/30 rounded-lg transition cursor-pointer"
                             title="Delete Expense Voucher"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -1256,7 +1256,7 @@ export const DailySalesTab: React.FC<DailySalesTabProps> = ({
           <div className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs items-end">
               <div>
-                <label className="font-medium text-text-muted block mb-1">From Date</label>
+                <label htmlFor="filter-sales-from" className="font-medium text-text-muted block mb-1">From Date</label>
                 <input
                   type="date"
                   id="filter-sales-from"
@@ -1267,7 +1267,7 @@ export const DailySalesTab: React.FC<DailySalesTabProps> = ({
               </div>
 
               <div>
-                <label className="font-medium text-text-muted block mb-1">To Date</label>
+                <label htmlFor="filter-sales-to" className="font-medium text-text-muted block mb-1">To Date</label>
                 <input
                   type="date"
                   id="filter-sales-to"
@@ -1331,7 +1331,7 @@ export const DailySalesTab: React.FC<DailySalesTabProps> = ({
                         <td className="p-3 font-mono">{s.qty}</td>
                         <td className="p-3 text-text-muted">{s.patient || s.cust}</td>
                         <td className="p-3 font-medium">
-                          <span className="bg-primary/15 text-primary border border-primary/30 px-2.5 py-0.5 rounded-full text-[11px]">
+                          <span className="bg-primary/10 text-primary border border-primary/30 px-2.5 py-0.5 rounded-full text-[11px]">
                             {s.mode}
                           </span>
                         </td>

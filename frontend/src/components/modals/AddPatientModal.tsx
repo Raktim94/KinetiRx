@@ -172,7 +172,7 @@ export const AddPatientModal: React.FC<AddPatientModalProps> = ({
               <label className="font-semibold text-text-muted block mb-1">
                 Full Name *
               </label>
-              <input
+              <input aria-label="Full Name"
                 type="text"
                 value={name}
                 onChange={e => setName(e.target.value)}
@@ -189,7 +189,7 @@ export const AddPatientModal: React.FC<AddPatientModalProps> = ({
               <label className="font-semibold text-text-muted block mb-1">
                 Mobile Number *
               </label>
-              <input
+              <input aria-label="Mobile Number"
                 type="text"
                 value={phone}
                 onChange={e => setPhone(e.target.value)}
@@ -201,7 +201,7 @@ export const AddPatientModal: React.FC<AddPatientModalProps> = ({
 
             <div>
               <label className="font-semibold text-text-muted block mb-1">Age</label>
-              <input
+              <input aria-label="Age"
                 type="number"
                 value={age}
                 onChange={e => setAge(e.target.value)}
@@ -212,7 +212,7 @@ export const AddPatientModal: React.FC<AddPatientModalProps> = ({
 
             <div>
               <label className="font-semibold text-text-muted block mb-1">Gender</label>
-              <select
+              <select aria-label="Gender"
                 value={gender}
                 onChange={e => setGender(e.target.value)}
                 className="w-full p-2.5 bg-surface border border-border rounded-xl text-text outline-none focus:border-primary"
@@ -228,7 +228,7 @@ export const AddPatientModal: React.FC<AddPatientModalProps> = ({
             <label className="font-semibold text-text-muted block mb-1">
               Full Address
             </label>
-            <input
+            <input aria-label="Full Address"
               type="text"
               value={addr}
               onChange={e => setAddr(e.target.value)}
@@ -273,7 +273,7 @@ export const AddPatientModal: React.FC<AddPatientModalProps> = ({
               <label className="font-semibold text-text-muted block mb-1">
                 Medical Notes / Reason
               </label>
-              <input
+              <input aria-label="Medical Notes / Reason"
                 type="text"
                 value={reason}
                 onChange={e => setReason(e.target.value)}
@@ -286,13 +286,13 @@ export const AddPatientModal: React.FC<AddPatientModalProps> = ({
               <label className="font-semibold text-text-muted block mb-1">
                 Initial Due Amount
               </label>
-              <input
+              <input aria-label="Initial Due Amount"
                 type="number"
                 step="0.01"
                 value={initialDue}
                 onChange={e => setInitialDue(e.target.value)}
                 placeholder="0.00"
-                className="w-full p-2.5 bg-surface border border-border rounded-xl font-mono text-rose-600 dark:text-rose-400 font-bold outline-none focus:border-primary"
+                className="w-full p-2.5 bg-surface border border-border rounded-xl font-mono text-rose-700 dark:text-rose-400 font-bold outline-none focus:border-primary"
               />
             </div>
           </div>
@@ -307,7 +307,7 @@ export const AddPatientModal: React.FC<AddPatientModalProps> = ({
             </button>
             <button
               type="submit"
-              className="px-5 py-2 bg-teal-600 hover:bg-teal-500 text-text font-bold rounded-xl shadow-lg transition flex items-center gap-1.5 cursor-pointer"
+              className="px-5 py-2 bg-teal-700 hover:bg-teal-800 text-white font-bold rounded-xl shadow-lg transition flex items-center gap-1.5 cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>Save Patient Profile</span>

@@ -217,3 +217,16 @@ test('manual stock entry never invents an expiry or a batch', async ({ page, api
   await expect(form).toBeVisible();
   expect((await api('GET', '/medicines')).some(m => m.name === name)).toBe(false);
 });
+
+test('a pasted bill with missing figures adds nothing to stock', async ({ page, api }) => {
+  const name = unique('SCANNED').toUpperCase();
+  await signIn(page);
+  await go(page, 'OCR Purchase Bills');
+  await page.getByRole('button', { name: /Paste Text/ }).click();
+  await page.locator('textarea').first().fill(`Distributor: Synthetic Supply\n${name}, qty: 10, mrp: 30, batch: N/A, exp: N/A`);
+  await page.getByRole('button', { name: /Process|Extract|Parse|Read/ }).first().click();
+  await expect(page.getByText(/Needs a batch/)).toBeVisible();
+  await page.getByRole('button', { name: /Add to Stock|Integrate|Commit|Confirm/i }).first().click();
+  await expect(page.getByText(/Nothing was added/)).toBeVisible();
+  expect((await api('GET', '/medicines')).some(m => m.name === name)).toBe(false);
+});

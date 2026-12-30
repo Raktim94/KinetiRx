@@ -36,3 +36,26 @@ export function pickBatch<T extends Batch & { stock: number; recalled?: boolean;
     (a, b) => rank(a) - rank(b) || (normalizeExpiry(a.expiry) || '9999').localeCompare(normalizeExpiry(b.expiry) || '9999')
   )[0];
 }
+
+const NONE = /^\s*n\/?a\s*$/i;
+
+/** A scan writes N/A for "not on the bill": that is not a reading. */
+export const scanned = (v: string | undefined) => (NONE.test(v || '') ? '' : (v || '').trim());
+
+/** Someone typing N/A confirms there is none; a blank was never read. */
+export const confirmed = (v: string | undefined) => (NONE.test(v || '') ? '' : (v || '').trim());
+
+/** What a scanned line still needs before it may become stock. */
+export function missingScanFields(
+  item: { name: string; qty: number; mrp: number; batch: string; exp: string },
+  today: string,
+): string {
+  return [
+    !item.name.trim() && 'name',
+    !(Number(item.qty) > 0) && 'quantity',
+    !(Number(item.mrp) > 0) && 'MRP',
+    !(item.batch || '').trim() && 'a batch (type N/A if it has none)',
+    !(item.exp || '').trim() ? 'an expiry (type N/A if it has none)'
+      : expiryState(item.exp, today) === 'invalid' && 'a readable expiry',
+  ].filter(Boolean).join(', ');
+}

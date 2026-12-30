@@ -53,7 +53,7 @@ import {
 import { Distributor, ExpenseRecord, InvoiceConfig, Medicine } from '../../types';
 import { exportToCSV } from '../../utils/exportCsv';
 import { expiryState, normalizeExpiry } from '../../utils/checkout';
-import { sameBatch, sameProduct } from '../../utils/stock';
+import { sameBatch, sameProduct, confirmed, missingScanFields, scanned } from '../../utils/stock';
 import { formatFullDateWithDay, getTodayISODate } from '../../utils/dateUtils';
 import { ocrApi } from '../../lib/api';
 import { getCurrencySymbol } from '../../utils/currency';
@@ -386,8 +386,8 @@ export const InwardOCRTab: React.FC<InwardOCRTabProps> = ({
               if (pLower.includes('qty:')) qty = parseFloat(p.split(':')[1]) || qty;
               else if (pLower.includes('rate:')) rate = parseFloat(p.split(':')[1]) || rate;
               else if (pLower.includes('mrp:')) mrp = parseFloat(p.split(':')[1]) || mrp;
-              else if (pLower.includes('batch:')) batch = p.split(':')[1]?.trim() || batch;
-              else if (pLower.includes('exp:')) exp = p.split(':')[1]?.trim() || exp;
+              else if (pLower.includes('batch:')) batch = scanned(p.split(':')[1]) || batch;
+              else if (pLower.includes('exp:')) exp = scanned(p.split(':')[1]) || exp;
               else if (pLower.includes('pack:')) pack = p.split(':')[1]?.trim() || pack;
               else if (!isNaN(parseFloat(p))) {
                 if (!qty) qty = parseFloat(p);
@@ -624,8 +624,8 @@ export const InwardOCRTab: React.FC<InwardOCRTabProps> = ({
               pack: tokens[1] || '',
               hsn: hsn || '',
               dmrp,
-              batch: batch || '',
-              exp: exp || '',
+              batch: scanned(batch),
+              exp: scanned(exp),
               mrp,
               rate,
               disc,
@@ -666,13 +666,9 @@ export const InwardOCRTab: React.FC<InwardOCRTabProps> = ({
   // RECONCILIATION HELPER: Check which items exist or are missing
   // -------------------------------------------------------------
   const sameStock = (m: Medicine, item: ScannedInvoiceItem) =>
-    sameBatch(m, { name: item.name, batch: item.batch, expiry: item.exp, tabsPerStrip: item.tabsPerStrip });
+    sameBatch(m, { name: item.name, batch: confirmed(item.batch), expiry: item.exp, tabsPerStrip: item.tabsPerStrip });
 
-  const missingFields = (item: ScannedInvoiceItem) =>
-    [!item.name.trim() && 'name', !(Number(item.qty) > 0) && 'quantity', !(Number(item.mrp) > 0) && 'MRP',
-      expiryState(item.exp, getTodayISODate()) === 'invalid' && 'a readable expiry']
-      .filter(Boolean)
-      .join(', ');
+  const missingFields = (item: ScannedInvoiceItem) => missingScanFields(item, getTodayISODate());
 
   const reconcileScannedItems = (items: ScannedInvoiceItem[]): ScannedInvoiceItem[] => {
     return items.map(item => {
@@ -770,7 +766,7 @@ export const InwardOCRTab: React.FC<InwardOCRTabProps> = ({
             dist: data.distributor,
             salt: item.salt || '',
             hsn: item.hsn || '',
-            batch: item.batch || '',
+            batch: confirmed(item.batch),
             pack: item.pack || '10*10',
             group: 'General Inward',
             rack: item.rack || '',

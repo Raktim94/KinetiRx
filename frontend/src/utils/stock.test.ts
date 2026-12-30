@@ -1,3 +1,4 @@
+import { confirmed, missingScanFields, scanned } from './stock.ts';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { expiryState, normalizeExpiry } from './checkout.ts';
@@ -35,4 +36,15 @@ test('a scan picks the earliest sellable batch', () => {
     '2026-12-30'
   );
   assert.equal(picked?.batch, 'first');
+});
+
+test('an incomplete or zero-value scanned line cannot become stock', () => {
+  const line = { name: 'Synthetic', qty: 10, mrp: 30, batch: 'B1', exp: '2028-01' };
+  assert.equal(missingScanFields(line, '2026-12-30'), '');
+  assert.match(missingScanFields({ ...line, qty: 0, mrp: 0 }, '2026-12-30'), /quantity, MRP/);
+  assert.match(missingScanFields({ ...line, batch: '', exp: '' }, '2026-12-30'), /batch.*expiry/);
+  assert.match(missingScanFields({ ...line, exp: '31/31' }, '2026-12-30'), /readable expiry/);
+  // Typed by a person: confirmed none. Written by a scan: not read.
+  assert.equal(missingScanFields({ ...line, batch: 'N/A', exp: 'N/A' }, '2026-12-30'), '');
+  assert.deepEqual([scanned('N/A'), confirmed('n/a'), confirmed(' B2 ')], ['', '', 'B2']);
 });

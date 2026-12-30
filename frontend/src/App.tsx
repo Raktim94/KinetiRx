@@ -100,7 +100,7 @@ import {
 } from './lib/api';
 import { useSyncedList, useSyncedSingleton } from './hooks/useSyncedResource';
 import { useDailyRegister } from './hooks/useDailyRegister';
-import { formatAmount, setRegion } from './utils/region';
+import { formatAmount, setRegion, displayLocale } from './utils/region';
 import { useSaveStatus } from './hooks/saveStatus';
 import { useLiveSync } from './hooks/useLiveSync';
 import { mergeNew, syncFrom } from './utils/salesSync';
@@ -532,10 +532,10 @@ export function App() {
     const expires = new Date(now.getTime() + 5 * 24 * 60 * 60 * 1000);
     const snapLabel =
       label ||
-      `Snapshot (${now.toLocaleDateString('en-IN', {
+      `Snapshot (${now.toLocaleDateString(displayLocale(), {
         day: '2-digit',
         month: 'short',
-      })} ${now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })})`;
+      })} ${now.toLocaleTimeString(displayLocale(), { hour: '2-digit', minute: '2-digit' })})`;
 
     const newSnapshot: SystemBackupSnapshot = {
       id: `snap_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,

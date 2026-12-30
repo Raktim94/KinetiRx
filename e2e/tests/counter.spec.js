@@ -1,4 +1,4 @@
-import { test, expect, signIn, go, addMedicine, unique, PASSWORD } from './app.js';
+import { test, expect, signIn, go, addMedicine, unique, nextYear, PASSWORD } from './app.js';
 
 const sold = async (api, medicine) =>
   (await api('GET', '/sales')).filter(s => s.items.includes(medicine.name));
@@ -180,4 +180,40 @@ test('a factory reset deletes nothing unless a server backup was downloaded', as
   expect(warning.message()).toContain('Nothing was deleted');
   await warning.accept();
   expect((await api('GET', '/medicines')).some(m => m.id === med.id)).toBe(true);
+});
+
+test('the earliest batch is picked first, and archives print names as text', async ({ page, api }) => {
+  const name = `${unique('Fefo')} <b>x</b>`;
+  await addMedicine(api, { name, batch: 'LATE', expiry: '2029-01' });
+  const early = await addMedicine(api, { name, batch: 'EARLY', expiry: nextYear() });
+  await api('POST', '/checkout', {
+    idempotencyKey: unique('k'), lines: [{ medicineId: early.id, unit: 'pack', qty: 1 }], payment: { method: 'cash' },
+  });
+  await signIn(page);
+  await go(page, 'POS');
+  await page.locator('#pos-search-input').fill(name);
+  await page.keyboard.press('Enter');
+  await expect(page.getByText(/B: EARLY/)).toBeVisible();
+  await go(page, 'Settings');
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: /PDF Batch/ }).click();
+  const { readFile } = await import('node:fs/promises');
+  const html = await readFile(await (await download).path(), 'utf8');
+  expect(html).toContain('&lt;b&gt;');
+  expect(html).not.toContain('<b>x</b>');
+  expect(html).toContain("default-src 'none'");
+});
+
+test('manual stock entry never invents an expiry or a batch', async ({ page, api }) => {
+  const name = unique('Manual');
+  await signIn(page);
+  await go(page, 'Medicine Stock');
+  await page.getByRole('button', { name: /Add New Stock/ }).click();
+  const form = page.getByRole('dialog');
+  await form.getByLabel('Medicine Name').fill(name);
+  await expect(form.getByLabel('Expiry Date (YYYY-MM)')).toHaveValue('');
+  await expect(form.getByLabel('Batch Number')).toHaveValue('');
+  await form.locator('button[type=submit]').click();
+  await expect(form).toBeVisible();
+  expect((await api('GET', '/medicines')).some(m => m.name === name)).toBe(false);
 });

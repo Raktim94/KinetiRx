@@ -1,3 +1,4 @@
+import { displayLocale } from '../utils/region';
 import React from 'react';
 import { Calendar, KeyRound, LogOut, Menu, Moon, PlusCircle, Sparkles, Sun, User, Zap } from 'lucide-react';
 import { CurrentUser, TabId } from '../types';
@@ -45,7 +46,7 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenLoginModal,
   onOpenChangePassword,
   onLogout,
-  todayDate = new Date().toLocaleDateString('en-IN', {
+  todayDate = new Date().toLocaleDateString(displayLocale(), {
     day: '2-digit',
     month: 'short',
     year: 'numeric',

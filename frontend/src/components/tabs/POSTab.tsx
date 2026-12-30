@@ -483,7 +483,10 @@ export const POSTab: React.FC<POSTabProps> = ({
       doctorGroupFilter === 'all' ||
       ('group' in item && item.group === doctorGroupFilter);
     return matchQuery && matchDoctorGroup;
-  });
+  })
+    // Same product: the batch that expires first is listed first.
+    .sort((a, b) => a.name.localeCompare(b.name)
+      || (('expiry' in a && (a as Medicine).expiry) || '9999').localeCompare(('expiry' in b && (b as Medicine).expiry) || '9999'));
 
   const filteredItemsPage = useRowLimit(filteredItems);
   return (

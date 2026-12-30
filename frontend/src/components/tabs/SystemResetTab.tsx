@@ -1,3 +1,4 @@
+import { displayLocale } from '../../utils/region';
 import React, { useState, useEffect } from 'react';
 import { Overlay } from '../Overlay';
 import {
@@ -992,14 +993,14 @@ export const SystemResetTab: React.FC<SystemResetTabProps> = ({
             <div className="grid grid-cols-1 gap-4">
               {backupSnapshots.map(snap => {
                 const remaining = getRemainingTimeText(snap.expiresAt);
-                const createdDate = new Date(snap.createdAt).toLocaleString('en-IN', {
+                const createdDate = new Date(snap.createdAt).toLocaleString(displayLocale(), {
                   day: '2-digit',
                   month: 'short',
                   year: 'numeric',
                   hour: '2-digit',
                   minute: '2-digit',
                 });
-                const expiresDate = new Date(snap.expiresAt).toLocaleString('en-IN', {
+                const expiresDate = new Date(snap.expiresAt).toLocaleString(displayLocale(), {
                   day: '2-digit',
                   month: 'short',
                   year: 'numeric',

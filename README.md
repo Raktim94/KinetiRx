@@ -333,3 +333,10 @@ A "verified" backup means the upload checksum matched. To prove it restores, cre
 ## Spreadsheet exports
 
 In CSV exports, any text cell that a spreadsheet could run as a formula (starting with `=`, `+`, `-`, `@`, a tab or a carriage return, including after spaces) is prefixed with an apostrophe. Plain numbers are unchanged.
+
+## Dispensing safeguards and limits
+
+- Expired, unreadable-expiry and recalled batches cannot be sold. There is no override: correct the record or lift the recall.
+- Batches of one product are listed earliest expiry first; Enter and barcode scans pick the earliest sellable one.
+- A return is restocked only when the cashier chooses to, and only against its own invoice.
+- KinetiRx does **not** implement prescription validation, controlled-drug registers or any country's scheduled-medicine rules. Do not rely on it for those.

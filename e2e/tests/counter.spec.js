@@ -1,4 +1,4 @@
-import { test, expect, signIn, go, addMedicine, unique } from './app.js';
+import { test, expect, signIn, go, addMedicine, unique, PASSWORD } from './app.js';
 
 const sold = async (api, medicine) =>
   (await api('GET', '/sales')).filter(s => s.items.includes(medicine.name));
@@ -160,4 +160,24 @@ test('a till that lost its connection catches up', async ({ page, api, context }
   await expect(page.getByText(desc)).toHaveCount(0);
   await context.setOffline(false);
   await expect(page.getByText(desc).first()).toBeVisible({ timeout: 30_000 });
+});
+
+test('a factory reset deletes nothing unless a server backup was downloaded', async ({ page, api }) => {
+  const med = await addMedicine(api);
+  await signIn(page);
+  await go(page, 'Settings');
+  await page.locator('#btn-goto-system-reset').click();
+  await page.locator('#input-admin-pass-unlock').fill(PASSWORD);
+  await page.locator('#btn-unlock-admin-reset').click();
+  await page.locator('#new-org-name').fill('Synthetic Pharmacy');
+  await page.locator('#new-org-phone').fill('+919000000000');
+  await page.locator('#new-org-address').fill('Synthetic Street');
+  await page.locator('#input-confirm-reset').fill('RESET');
+  await page.route('**/api/backup/download', route => route.fulfill({ status: 500, body: '{}' }));
+  const warned = page.waitForEvent('dialog');
+  await page.locator('#btn-execute-factory-reset').click();
+  const warning = await warned;
+  expect(warning.message()).toContain('Nothing was deleted');
+  await warning.accept();
+  expect((await api('GET', '/medicines')).some(m => m.id === med.id)).toBe(true);
 });

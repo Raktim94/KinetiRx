@@ -290,7 +290,7 @@ export const SystemResetTab: React.FC<SystemResetTabProps> = ({
     setConfirmResetText('');
     setStatusMessage({
       type: 'success',
-      text: 'System successfully reset! 5-Day backup saved. Fresh organization initialized.',
+      text: 'Downloading a server backup, then resetting. Wait for the confirmation.',
     });
   };
 
@@ -424,14 +424,14 @@ export const SystemResetTab: React.FC<SystemResetTabProps> = ({
               <RotateCcw className="w-4 h-4" />
             </div>
             <h3 className="text-xl font-bold text-text tracking-tight">
-              System Factory Reset & 5-Day Backup Hub
+              Factory reset and backups
             </h3>
             <span className="bg-rose-500/20 text-rose-800 dark:text-rose-300 text-xs px-2.5 py-0.5 rounded-full font-bold border border-rose-500/30">
               Admin Only
             </span>
           </div>
           <p className="text-xs text-text-muted max-w-2xl leading-relaxed">
-            Reset the software for new organization handover, clear demo records, configure initial store parameters, and manage 5-day rolling safety backups with one-click restore.
+            Reset the software for new organization handover, clear demo records, configure initial store parameters, and manage server backups.
           </p>
         </div>
 
@@ -656,7 +656,7 @@ export const SystemResetTab: React.FC<SystemResetTabProps> = ({
           }`}
         >
           <History className="w-3.5 h-3.5" />
-          <span>5-Day Rolling Backups & Restore</span>
+          <span>Browser snapshots</span>
           <span className="bg-surface/20 text-text text-[10px] px-1.5 py-0.2 rounded-full font-mono">
             {backupSnapshots.length}
           </span>
@@ -699,7 +699,7 @@ export const SystemResetTab: React.FC<SystemResetTabProps> = ({
           <div className="p-5 rounded-3xl bg-surface/5 backdrop-blur-xl border border-border shadow-xl">
             <h4 className="text-xs font-bold uppercase tracking-wider text-text-muted mb-3 flex items-center gap-2">
               <Database className="w-4 h-4 text-primary" />
-              <span>Current System Data Summary (Will be backed up for 5 Days before wipe)</span>
+              <span>Current System Data Summary (download a server backup before wiping)</span>
             </h4>
             <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-3 text-center">
               <div className="p-3 rounded-2xl bg-surface/5 border border-border">
@@ -891,10 +891,10 @@ export const SystemResetTab: React.FC<SystemResetTabProps> = ({
                 </div>
                 <div>
                   <h4 className="text-sm font-bold text-rose-800 dark:text-rose-200">
-                    Step 2: Confirm System Factory Reset & Automatic 5-Day Safety Snapshot
+                    Step 2: Confirm factory reset
                   </h4>
                   <p className="text-xs text-rose-800 dark:text-rose-300/80 leading-relaxed mt-0.5">
-                    Clicking execute will clear all demo/current inventory, invoices, expenses, patients, and OPD records. An automated full backup snapshot will be saved in your 5-day archive so you can restore it anytime if needed.
+                    This deletes medicines, patients, balances, expenses, orders and OPD records. Invoices are kept. A full server backup is downloaded to this computer first; if that fails, nothing is deleted. Keep the file: restoring it is the only way back.
                   </p>
                 </div>
               </div>
@@ -932,7 +932,7 @@ export const SystemResetTab: React.FC<SystemResetTabProps> = ({
                     }`}
                   >
                     <RotateCcw className="w-4 h-4" />
-                    <span>Execute Factory Reset & Save 5-Day Backup</span>
+                    <span>Download a backup and reset</span>
                   </button>
                 </div>
               </div>
@@ -948,10 +948,10 @@ export const SystemResetTab: React.FC<SystemResetTabProps> = ({
             <div>
               <h4 className="text-sm font-bold text-text flex items-center gap-2">
                 <History className="w-4 h-4 text-primary" />
-                <span>5-Day Active Backup Snapshots</span>
+                <span>Snapshots in this browser</span>
               </h4>
               <p className="text-xs text-text-muted">
-                Snapshots created during reset or manual capture. Stored for 5 days with instant one-click restore.
+                Copies kept in this browser only, not on the server. They do not restore invoices and are not a replacement for server backups.
               </p>
             </div>
 
@@ -985,7 +985,7 @@ export const SystemResetTab: React.FC<SystemResetTabProps> = ({
               </div>
               <h5 className="text-sm font-bold text-text">No Backup Snapshots Saved Yet</h5>
               <p className="text-xs text-text-muted max-w-md mx-auto">
-                Whenever you perform a factory reset, or click "Take Snapshot Now", a full 5-day backup is created here automatically.
+                "Take Snapshot Now" keeps a copy in this browser only, including patient details. It is not a backup: use a server backup file for that.
               </p>
             </div>
           ) : (

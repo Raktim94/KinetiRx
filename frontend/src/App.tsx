@@ -94,6 +94,7 @@ import {
   opdVisitsApi,
   patientsApi,
   salesApi,
+  backupApi,
   setUnauthorizedHandler,
   worksheetTasksApi,
 } from './lib/api';
@@ -698,27 +699,39 @@ export function App() {
   ) => {
     if (!currentUser) return;
 
-    handleCreateSnapshot(
-      `Pre-Reset Automatic Backup (${new Date().toLocaleDateString('en-IN', {
-        day: '2-digit',
-        month: 'short',
-      })} ${new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })})`,
-      'pre_reset_auto'
-    );
+    // Nothing is deleted until a full server backup is on this computer. A
+    // browser snapshot cannot hold a large shop and cannot restore invoices.
+    try {
+      const { blob } = await backupApi.downloadLocal();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `kinetirx-before-reset-${getTodayISODate()}.sql.gz`;
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      showError('Nothing was deleted: the server backup could not be downloaded first.', err);
+      return;
+    }
 
     try {
-      await Promise.all([
-        ...medicines.map(m => medicinesApi.remove(m.id).catch(() => undefined)),
-        ...patients.map(p => patientsApi.remove(p.id).catch(() => undefined)),
-        ...patientsDue.map(p => dueKhataAsPatientRecordApi.remove(p.id).catch(() => undefined)),
-        ...expenses.map(e => expensesApi.remove(e.id).catch(() => undefined)),
-        ...neededMeds.map(n => neededMedsApi.remove(n.id).catch(() => undefined)),
-        ...opdVisits.map(o => opdVisitsApi.remove(o.id).catch(() => undefined)),
-        ...marketingCampaigns.map(c => marketingCampaignsApi.remove(c.id).catch(() => undefined)),
-        ...worksheetTasks.map(t => worksheetTasksApi.remove(t.id).catch(() => undefined)),
-        ...distributors.map(d => distributorsApi.remove(d.id).catch(() => undefined)),
-        ...employees.filter(e => e.id !== currentUser.id).map(e => employeesApi.remove(e.id).catch(() => undefined)),
+      const removals = await Promise.allSettled([
+        ...medicines.map(m => medicinesApi.remove(m.id)),
+        ...patients.map(p => patientsApi.remove(p.id)),
+        ...patientsDue.map(p => dueKhataAsPatientRecordApi.remove(p.id)),
+        ...expenses.map(e => expensesApi.remove(e.id)),
+        ...neededMeds.map(n => neededMedsApi.remove(n.id)),
+        ...opdVisits.map(o => opdVisitsApi.remove(o.id)),
+        ...marketingCampaigns.map(c => marketingCampaignsApi.remove(c.id)),
+        ...worksheetTasks.map(t => worksheetTasksApi.remove(t.id)),
+        ...distributors.map(d => distributorsApi.remove(d.id)),
+        ...employees.filter(e => e.id !== currentUser.id).map(e => employeesApi.remove(e.id)),
       ]);
+      // Deleting one record can remove another (a patient and their balance).
+      const failed = removals.filter(
+        r => r.status === 'rejected' && !(r.reason instanceof ApiError && r.reason.status === 404)
+      );
+      if (failed.length) throw (failed[0] as PromiseRejectedResult).reason;
 
       const finalDirectorName = onboardingData.directorName?.trim() || 'Admin (Director)';
       const finalStoreName = onboardingData.storeName?.trim() || 'NEW HEALTHCARE & PHARMACY CENTRE';

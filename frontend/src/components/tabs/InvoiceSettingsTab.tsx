@@ -944,7 +944,7 @@ export const InvoiceSettingsTab: React.FC<InvoiceSettingsTabProps> = ({
             className="btn-danger px-5 py-2.5 rounded-2xl text-xs shrink-0"
           >
             <RotateCcw className="w-4 h-4" />
-            <span>Open Reset & 5-Day Backup Hub</span>
+            <span>Open reset and backups</span>
           </button>
         )}
       </div>

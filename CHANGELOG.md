@@ -35,6 +35,7 @@ Upgrading runs migrations 0012–0016 at startup. Take a backup first.
 - Faster with large data: long lists show 100 rows at a time, and after a sale each till fetches only the new sales (migration 0017).
 - Fixed: stock import read an MRP of 1,200 as 1.
 - Printed and downloaded documents cannot run scripts or load anything from the network.
+- Fixed: the patient profile's visit history showed no dates and empty BP and fee columns, and stock details showed a blank category.
 - Temporary passwords are random and must be changed, enforced by the server.
 - Breaking: `POST /api/sales` returns 410; the MCP `create_sale` tool takes `lines` and `paymentMethod`.
 

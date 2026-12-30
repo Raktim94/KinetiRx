@@ -143,8 +143,8 @@ export const UniversalDetailsModal: React.FC<UniversalDetailsModalProps> = ({
   const filteredMeds = medicines.filter(
     m =>
       m.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (m.generic || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (m.category || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (m.salt || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (m.group || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
       (m.rack || '').toLowerCase().includes(searchTerm.toLowerCase())
   );
 
@@ -544,8 +544,8 @@ export const UniversalDetailsModal: React.FC<UniversalDetailsModalProps> = ({
                           <span className="text-[10px] text-text-muted">{m.dist || 'Standard'}</span>
                         </td>
                         <td className="p-3">
-                          <span className="text-text-muted block">{m.generic}</span>
-                          <span className="text-[10px] text-primary font-medium">{m.category}</span>
+                          <span className="text-text-muted block">{m.salt}</span>
+                          <span className="text-[10px] text-primary font-medium">{m.group}</span>
                         </td>
                         <td className="p-3 font-mono">
                           <span className="text-sky-700 dark:text-sky-300 font-bold">{m.rack}</span>
@@ -693,21 +693,17 @@ export const UniversalDetailsModal: React.FC<UniversalDetailsModalProps> = ({
                           <tr>
                             <th className="p-2.5">Visit Date</th>
                             <th className="p-2.5">Doctor</th>
-                            <th className="p-2.5">BP / Vitals</th>
+                            <th className="p-2.5">Tests</th>
                             <th className="p-2.5">Next Re-visit</th>
-                            <th className="p-2.5 text-right">Fees ({currencySymbol})</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-border text-text">
                           {patientOPD.map(v => (
                             <tr key={v.id} className="hover:bg-surface transition">
-                              <td className="p-2.5 font-mono text-text-muted">{v.date}</td>
+                              <td className="p-2.5 font-mono text-text-muted">{v.vdate}</td>
                               <td className="p-2.5 font-bold text-primary">{v.doc}</td>
-                              <td className="p-2.5 font-mono text-text-muted">{v.bp || '--'} mmHg</td>
+                              <td className="p-2.5 font-mono text-text-muted">{v.btest || '--'}</td>
                               <td className="p-2.5 font-mono text-emerald-800 dark:text-emerald-300">{v.rvdate || '--'}</td>
-                              <td className="p-2.5 font-mono font-bold text-text text-right">
-                                {currencySymbol} {formatAmount(Number(v.fee || 0))}
-                              </td>
                             </tr>
                           ))}
                         </tbody>

@@ -4,12 +4,10 @@ import React, { useState } from 'react';
  * Renders long lists a page at a time: thousands of table rows made every
  * keystroke at the counter take seconds. Totals and exports use all rows.
  */
-// The element type is left to the caller's list (an untyped list stays untyped).
-export function useRowLimit<L extends any>(rows: L, step = 100) {
-  const list = rows as any;
+export function useRowLimit<T>(rows: T[], step = 100) {
   const [limit, setLimit] = useState(step);
-  const hidden = Math.max(0, list.length - limit);
-  return { shown: (hidden ? list.slice(0, limit) : list) as L, hidden, showMore: () => setLimit(limit + step) };
+  const hidden = Math.max(0, rows.length - limit);
+  return { shown: hidden ? rows.slice(0, limit) : rows, hidden, showMore: () => setLimit(limit + step) };
 }
 
 export const MoreRows: React.FC<{ hidden: number; onMore: () => void }> = ({ hidden, onMore }) =>

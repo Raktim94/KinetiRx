@@ -819,14 +819,14 @@ export const POSTab: React.FC<POSTabProps> = ({
                         <td className="p-3">
                           <span className="font-bold text-text block">{item.name}</span>
                           <span className="text-[10px] text-text-muted">
-                            {item.company} | {'pack' in item ? item.pack : 'Diagnostic Lab'}
+                            {item.company} | {(item as Medicine).pack || 'Diagnostic Lab'}
                           </span>
                         </td>
                         <td className="p-3">
                           <span className="font-medium text-text-muted block">{item.salt}</span>
                           {'group' in item && (
                             <span className="text-[10px] text-primary font-semibold">
-                              {item.group}
+                              {(item as Medicine).group}
                             </span>
                           )}
                         </td>

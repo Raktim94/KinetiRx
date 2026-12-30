@@ -977,7 +977,6 @@ export function App() {
                 cart={cart}
                 setCart={setCart}
                 invoiceConfig={invoiceConfig}
-                salesHistory={salesHistory}
                 patientsDue={patientsDue}
                 patients={patients}
                 onSaleComplete={result => {

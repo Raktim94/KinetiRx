@@ -191,7 +191,7 @@ export const SystemResetTab: React.FC<SystemResetTabProps> = ({
     subtitle: invoiceConfig.subtitle || '',
     phone: invoiceConfig.phone || '',
     address: invoiceConfig.addr || '',
-    gstin: invoiceConfig.gstin || invoiceConfig.gst || '',
+    gstin: invoiceConfig.gst || '',
     dlNo: invoiceConfig.dl || '',
     currency: invoiceConfig.currency || 'INR',
     openingCash: 0,

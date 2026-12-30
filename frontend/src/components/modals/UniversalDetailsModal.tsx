@@ -136,7 +136,9 @@ export const UniversalDetailsModal: React.FC<UniversalDetailsModalProps> = ({
   const phonePeOnline = dailyRegister.phonePe ?? dailyRegister.upiSales ?? 0;
   const recordedExpenses = dailyRegister.expenses ?? dailyRegister.totalExpenses ?? 0;
   const bankDeposit = dailyRegister.bankShift ?? 0;
-  const netDrawerCash = expectedDrawerCash(dailyRegister) ?? 0;
+  const drawer = expectedDrawerCash(dailyRegister);
+  const netDrawerCash = drawer ?? 0;
+  const cashText = (value: number) => (drawer === undefined ? 'Unavailable' : `${currencySymbol} ${formatAmount(value)}`);
   const cashReceipts = netDrawerCash - openingBD + recordedExpenses + bankDeposit;
 
   // 6. Stock SKUs
@@ -217,7 +219,7 @@ export const UniversalDetailsModal: React.FC<UniversalDetailsModalProps> = ({
               <div>
                 <h3 className="text-sm font-bold text-text">Daily Cash Drawer Reconciliation</h3>
                 <p className="text-[11px] text-emerald-800 dark:text-emerald-300 font-bold">
-                  Expected Cash In Drawer: {currencySymbol} {formatAmount(netDrawerCash)}
+                  Expected Cash In Drawer: {cashText(netDrawerCash)}
                 </p>
               </div>
             </div>
@@ -485,7 +487,7 @@ export const UniversalDetailsModal: React.FC<UniversalDetailsModalProps> = ({
                 <div className="bg-success/10 p-4 rounded-2xl border border-success/20 backdrop-blur-md">
                   <span className="text-[10px] text-success uppercase font-bold">+ Recorded Cash Receipts</span>
                   <h4 className="text-base font-bold text-success font-mono mt-1">
-                    {currencySymbol} {formatAmount(cashReceipts)}
+                    {cashText(cashReceipts)}
                   </h4>
                 </div>
                 <div className="bg-warning/10 p-4 rounded-2xl border border-warning/20 backdrop-blur-md">
@@ -502,7 +504,7 @@ export const UniversalDetailsModal: React.FC<UniversalDetailsModalProps> = ({
                     Expected Drawer Cash, Before Physical Count
                   </span>
                   <h3 className="text-3xl font-extrabold font-mono text-success mt-1">
-                    {currencySymbol} {formatAmount(netDrawerCash)}
+                    {cashText(netDrawerCash)}
                   </h3>
                 </div>
                 <div className="text-right text-xs">

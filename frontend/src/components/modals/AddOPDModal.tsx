@@ -185,7 +185,12 @@ export const AddOPDModal: React.FC<AddOPDModalProps> = ({
     // already known — reserve the real, collision-safe ID now, right before
     // it's actually persisted.
     if (!matchedPatient && patientId === autoFilledIdRef.current) {
-      finalPatientId = await reserveNextPatientId(patients);
+      try {
+        finalPatientId = await reserveNextPatientId();
+      } catch {
+        alert('The server did not answer, so no patient ID was reserved. Nothing was saved. Try again.');
+        return;
+      }
       setPatientId(finalPatientId);
       autoFilledIdRef.current = finalPatientId;
     }

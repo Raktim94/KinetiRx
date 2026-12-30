@@ -203,10 +203,13 @@ export const AddNeedMedModal: React.FC<AddNeedMedModalProps> = ({
       return;
     }
 
-    // Reserved atomically from the backend (falls back to a local guess if
-    // offline) so two terminals quick-creating a patient at the same time
-    // can never be handed the same ID — see reserveNextPatientId.
-    const nextId = await reserveNextPatientId(patients);
+    let nextId: string;
+    try {
+      nextId = await reserveNextPatientId();
+    } catch {
+      alert('The server did not answer, so no patient ID was reserved. Nothing was saved. Try again.');
+      return;
+    }
     const createdPatient: PatientRecord = {
       id: nextId,
       name: newPatientName.trim(),

@@ -50,3 +50,7 @@ test('an item reorder point overrides the store default', () => {
 test('fractional packs from loose dispensing still trigger reorder attention', () => {
   assert.equal(inventoryAttention([med({ stock: 0.5 })], '2026-12-29').low.length, 1);
 });
+
+test('drawer cash is unavailable for a day with unrecorded payments', () => {
+  assert.equal(expectedDrawerCash({ prevBD: 5, todaySell: 130, unrecordedPayments: true } as DailyRegister), undefined);
+});

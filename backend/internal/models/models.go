@@ -206,6 +206,9 @@ type DailyRegister struct {
 	CashDifference      float64        `json:"cashDifference"`
 	IsDrawerClosed      bool           `json:"isDrawerClosed"`
 	UpdatedAt           time.Time      `json:"updatedAt"`
+	// UnrecordedPayments: the day has invoices from before payments were
+	// recorded, so its drawer cash cannot be worked out.
+	UnrecordedPayments bool `json:"unrecordedPayments,omitempty"`
 }
 
 // NeededMedOrder is a request to order a medicine from a distributor.

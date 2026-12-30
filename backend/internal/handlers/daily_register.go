@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"context"
 	"errors"
 	"time"
 
@@ -80,8 +81,10 @@ func (d *Deps) GetDailyRegister(c *gin.Context) {
 		`SELECT `+dailyRegisterColumns+` FROM daily_registers WHERE business_date = $1`, day))
 	if errors.Is(err, pgx.ErrNoRows) {
 		date := day.Format(isoDate)
-		httpx.OK(c, models.DailyRegister{Date: &date, Denominations: map[string]int{}})
-		return
+		r, err = models.DailyRegister{Date: &date, Denominations: map[string]int{}}, nil
+	}
+	if err == nil {
+		err = d.markUnrecorded(c.Request.Context(), &r, day)
 	}
 	if err != nil {
 		httpx.Internal(c, "Failed to load daily register")
@@ -137,7 +140,16 @@ func (d *Deps) PutDailyRegister(c *gin.Context) {
 		return
 	}
 	d.Events.Publish("dailyRegister")
+	if err := d.markUnrecorded(c.Request.Context(), &r, day); err != nil {
+		httpx.Internal(c, "Saved, but the register could not be read back")
+		return
+	}
 	httpx.OK(c, r)
+}
+
+func (d *Deps) markUnrecorded(ctx context.Context, r *models.DailyRegister, day time.Time) error {
+	return d.DB.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM sales_history WHERE date = $1 AND business_date IS NULL)`,
+		day.Format(isoDate)).Scan(&r.UnrecordedPayments)
 }
 
 type registerSummary struct {

@@ -95,7 +95,7 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
       <section className="dashboard-summary" aria-label="Pharmacy totals">
         {button('Sales today', money(total), `${number(rows.length)} recorded ${rows.length === 1 ? 'sale' : 'sales'}`, saleAction, !canOpen(onOpenSalesDetails), 'dash-kpi-sales')}
         {button('Customer balances', money(due), `${number(dueCount)} ${dueCount === 1 ? 'customer' : 'customers'} with outstanding balances`, open(onOpenDueDetails, 'total_due', 'due-khata'), !canOpen(onOpenDueDetails), 'dash-kpi-due')}
-        {button('Expected drawer cash', drawerCash === undefined ? 'Register not open' : money(drawerCash), drawerCash === undefined ? 'Open today’s register to reconcile cash' : 'Register estimate, before a physical count', onOpenCashDetails || (() => navigate?.('daily-sales')), !(onOpenCashDetails || navigate), 'dash-kpi-cash')}
+        {button('Expected drawer cash', drawerCash === undefined ? (currentRegister?.unrecordedPayments ? 'Unavailable' : 'Register not open') : money(drawerCash), drawerCash === undefined ? (currentRegister?.unrecordedPayments ? 'Some sales today have no payment record. Count the drawer.' : 'Open today’s register to reconcile cash') : 'Register estimate, before a physical count', onOpenCashDetails || (() => navigate?.('daily-sales')), !(onOpenCashDetails || navigate), 'dash-kpi-cash')}
       </section>
 
       <div className="dashboard-workspace">
@@ -107,7 +107,11 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
             <div><dt>Out of stock</dt><dd>{number(stock.out.length)}</dd></div>
             <div><dt>Low stock</dt><dd>{number(stock.low.length)}</dd></div>
           </dl>
-          <p className="dashboard-muted">Low stock: more than 0, up to 10 packs. Services and untracked items excluded.</p>
+          <p className="dashboard-muted">Low stock: more than 0, up to the item’s reorder point (store default {getRegion().reorderPoint} packs). Services and untracked items excluded.</p>
+          {(() => {
+            const n = [...stock.low, ...stock.out].filter(m => !m.dist && !m.distributor).length;
+            return n > 0 && <p className="dashboard-notice">{number(n)} low or out of stock {n === 1 ? 'item has' : 'items have'} no supplier recorded.</p>;
+          })()}
           {stock.missingExpiry.length > 0 && <p className="dashboard-notice">{number(stock.missingExpiry.length)} stocked {stock.missingExpiry.length === 1 ? 'item needs' : 'items need'} a valid expiry date. <button type="button" onClick={stockAction} disabled={!canOpen(onOpenStockDetails)}>Review items</button></p>}
           {expiryRows.length ? <>
             <ul className="dashboard-batch-list">{expiryRows.slice(0, 5).map(m => <li key={m.id}>

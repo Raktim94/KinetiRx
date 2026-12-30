@@ -69,25 +69,11 @@ export function getNextSequentialPatientId(patients: PatientRecord[] = []): stri
 }
 
 /**
- * Atomically reserves the next sequential patient ID from the backend
- * (patient_id_seq — see backend/migrations/0009_patient_id_sequence),
- * falling back to the local highest-number-in-list guess only if the
- * request fails (e.g. offline). Prefer this over
- * getNextSequentialPatientId() anywhere the ID is about to be assigned to a
- * *new* patient record — scanning a locally loaded list for "highest number
- * seen + 1" let two devices compute the same ID and collide on the
- * patients.id primary key, with the loser's record silently failing to
- * persist (see useSyncedList: a failed create only surfaces an error toast,
- * it doesn't roll back the optimistic local state).
+ * The server hands out patient IDs so two tills never get the same one. If it
+ * cannot be reached, nothing is saved: a guessed ID could belong to someone else.
  */
-export async function reserveNextPatientId(patients: PatientRecord[] = []): Promise<string> {
-  try {
-    const { id } = await nextPatientIdApi.reserve();
-    return id;
-  } catch (err) {
-    console.warn('Could not reserve a server-assigned patient ID, using local fallback:', err);
-    return getNextSequentialPatientId(patients);
-  }
+export async function reserveNextPatientId(): Promise<string> {
+  return (await nextPatientIdApi.reserve()).id;
 }
 
 /**

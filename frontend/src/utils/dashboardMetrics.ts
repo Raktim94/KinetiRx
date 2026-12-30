@@ -65,7 +65,7 @@ export function dailyTrend(sales: SalesRecord[], expenses: ExpenseRecord[], date
  * payment: all money received, less everything that did not arrive as cash.
  */
 export function expectedDrawerCash(register?: DailyRegister): number | undefined {
-  if (!register) return undefined;
+  if (!register || register.unrecordedPayments) return undefined;
   return amount(register.prevBD ?? register.openingCash) + amount(register.todaySell)
     - amount(register.phonePe) - amount(register.cardSales)
     - amount(register.expenses ?? register.totalExpenses) - amount(register.bankShift);

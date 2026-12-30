@@ -36,6 +36,9 @@ Upgrading runs migrations 0012–0016 at startup. Take a backup first.
 - Fixed: stock import read an MRP of 1,200 as 1.
 - Printed and downloaded documents cannot run scripts or load anything from the network.
 - Fixed: the patient profile's visit history showed no dates and empty BP and fee columns, and stock details showed a blank category.
+- Drawer cash shows as unavailable on a day with invoices that have no payment record.
+- A patient ID is never guessed: if the server does not answer, nothing is saved.
+- Dashboard shows the real reorder rule and how many low items have no supplier.
 - Temporary passwords are random and must be changed, enforced by the server.
 - Breaking: `POST /api/sales` returns 410; the MCP `create_sale` tool takes `lines` and `paymentMethod`.
 

@@ -215,6 +215,7 @@ export interface ExpenseRecord {
 }
 
 export interface DailyRegisterState {
+  unrecordedPayments?: boolean;
   date?: string;
   /** Sent back on save; the server refuses a save based on an older copy. */
   version?: number;

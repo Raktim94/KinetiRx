@@ -85,7 +85,12 @@ export const AddPatientModal: React.FC<AddPatientModalProps> = ({
     // collision-safe ID now, right before it's actually persisted.
     let finalId = stripPatientIdPrefix(patientId) || getLocalFallbackId();
     if (patientId === autoFilledIdRef.current) {
-      finalId = await reserveNextPatientId(existingPatients);
+      try {
+        finalId = await reserveNextPatientId();
+      } catch {
+        alert('The server did not answer, so no patient ID was reserved. Nothing was saved. Try again.');
+        return;
+      }
       setPatientId(finalId);
       autoFilledIdRef.current = finalId;
     }

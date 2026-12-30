@@ -33,7 +33,7 @@ func RegisterRoutes(r *gin.Engine, d *Deps) {
 	// Live-sync SSE feed — verifies its own token (query param, since
 	// EventSource can't set headers) rather than using the Authenticate
 	// middleware; see EventsStream's doc comment.
-	api.GET("/events/stream", d.EventsStream)
+	api.GET("/events/stream", longRequest(0), d.EventsStream)
 
 	authed := api.Group("")
 	authed.Use(middleware.Authenticate(d.Tokens), d.requireCurrentAccount())
@@ -233,7 +233,7 @@ func RegisterRoutes(r *gin.Engine, d *Deps) {
 		// route here either exposes/alters where the org's full database can
 		// be exfiltrated to, or overwrites the live database outright.
 		bk := authed.Group("/backup")
-		bk.Use(middleware.RequireAdmin())
+		bk.Use(middleware.RequireAdmin(), longRequest(30*time.Minute))
 		{
 			bk.GET("/config", d.GetBackupConfig)
 			bk.POST("/config", d.PutBackupConfig)

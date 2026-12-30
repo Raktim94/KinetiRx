@@ -30,6 +30,7 @@ Upgrading runs migrations 0012–0016 at startup. Take a backup first.
 - Contrast, field labels and keyboard scrolling fixed on the main screens (light and dark); clearer header on phones.
 - Fixed: a return without a new purchase could not be saved.
 - New special orders start as Pending until you mark them ordered.
+- Fixed: live updates stopped after a minute; large backups and bill photos were cut off or rejected.
 - Temporary passwords are random and must be changed, enforced by the server.
 - Breaking: `POST /api/sales` returns 410; the MCP `create_sale` tool takes `lines` and `paymentMethod`.
 

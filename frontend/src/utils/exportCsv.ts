@@ -1,5 +1,5 @@
 import { csvCell } from './csvCell';
-import { escHtml } from './printUtils';
+import { downloadHtml, escHtml } from './printUtils';
 import { whatsappNumber } from './phone';
 import { formatAmount } from './region.ts';
 import { InvoiceConfig, InvoicePrintData, SalesRecord } from '../types';
@@ -169,9 +169,7 @@ export function exportInvoicesHTML(
             <p style="margin: 4px 0 0 0; font-size: 12px; color: #94a3b8;">Filter: ${escHtml(dateRangeLabel)} | Total Invoices: ${invoices.length}</p>
           </div>
           <div class="no-print">
-            <button onclick="window.print()" style="background: #4f46e5; color: #ffffff; border: none; padding: 10px 18px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 13px;">
-              Print / Save as PDF
-            </button>
+            <span style="font-size: 13px;">To print or save as PDF, press Ctrl+P (⌘P on a Mac).</span>
           </div>
         </div>
         ${invoiceBlocks}
@@ -179,15 +177,7 @@ export function exportInvoicesHTML(
     </html>
   `;
 
-  const blob = new Blob([fullHTML], { type: 'text/html;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.setAttribute('href', url);
-  link.setAttribute('download', `${filename}_${new Date().toISOString().slice(0, 10)}.html`);
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
+  downloadHtml(fullHTML, `${filename}_${new Date().toISOString().slice(0, 10)}.html`);
 }
 
 // Export Invoices as JSON Backup

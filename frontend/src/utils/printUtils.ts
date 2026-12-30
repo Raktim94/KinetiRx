@@ -10,6 +10,10 @@ export function escHtml(value: string | number | undefined | null): string {
   ));
 }
 
+// Printed and downloaded documents are data only: no script, no network.
+const POLICY = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:">`;
+const withPolicy = (html: string) => html.replace('<head>', `<head>${POLICY}`);
+
 let sharedPrintFrame: HTMLIFrameElement | null = null;
 
 function getSharedPrintFrame(): HTMLIFrameElement {
@@ -45,11 +49,11 @@ export function printHtml(html: string): void {
       win.print();
     };
     frame.addEventListener('load', triggerPrint);
-    frame.srcdoc = html;
+    frame.srcdoc = withPolicy(html);
   } catch {
     const popup = window.open('', '_blank');
     if (popup) {
-      popup.document.write(html);
+      popup.document.write(withPolicy(html));
       popup.document.close();
       popup.focus();
       popup.print();
@@ -60,7 +64,7 @@ export function printHtml(html: string): void {
 }
 
 export function downloadHtml(html: string, filename: string): void {
-  const blob = new Blob([html], { type: 'text/html' });
+  const blob = new Blob([withPolicy(html)], { type: 'text/html' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;

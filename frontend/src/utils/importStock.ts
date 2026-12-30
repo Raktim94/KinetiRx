@@ -231,8 +231,13 @@ export function mapRowsToMedicines(rows: Record<string, string>[]): ImportResult
   rows.forEach((row, idx) => {
     const rowNum = idx + 2; // header is row 1
     const name = findValue(row, 'name').trim();
+    // Spreadsheets write 1,200.00: parseFloat would read that as 1.
+    const num = (field: keyof typeof FIELD_ALIASES) => {
+      const raw = findValue(row, field).replace(/[,\s%]/g, '');
+      return raw === '' ? 0 : Number(raw);
+    };
     const mrpRaw = findValue(row, 'mrp');
-    const mrp = parseFloat(mrpRaw);
+    const mrp = num('mrp');
 
     if (!name) {
       errors.push(`Row ${rowNum}: missing item name — skipped.`);
@@ -240,6 +245,12 @@ export function mapRowsToMedicines(rows: Record<string, string>[]): ImportResult
     }
     if (!mrpRaw || isNaN(mrp) || mrp <= 0) {
       errors.push(`Row ${rowNum} (${name}): missing/invalid Selling MRP — skipped.`);
+      return;
+    }
+
+    const bad = (['rate', 'omrp', 'gst', 'disc'] as const).find(f => !(num(f) >= 0));
+    if (bad) {
+      errors.push(`Row ${rowNum} (${name}): invalid ${bad} "${findValue(row, bad)}" — skipped.`);
       return;
     }
 
@@ -274,12 +285,12 @@ export function mapRowsToMedicines(rows: Record<string, string>[]): ImportResult
       group: 'General',
       rack: findValue(row, 'rack').trim() || (isLabTest ? 'LAB-CHAMBER' : 'RACK-GEN'),
       stock,
-      rate: parseFloat(findValue(row, 'rate')) || 0,
-      omrp: parseFloat(findValue(row, 'omrp')) || 0,
+      rate: num('rate'),
+      omrp: num('omrp'),
       mrp,
       scheme: '0.00',
-      gst: parseFloat(findValue(row, 'gst')) || 0,
-      disc: parseFloat(findValue(row, 'disc')) || 0,
+      gst: num('gst'),
+      disc: num('disc'),
       tabsPerStrip,
       expiry,
       isLabTest,

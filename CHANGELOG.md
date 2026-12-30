@@ -33,6 +33,8 @@ Upgrading runs migrations 0012–0016 at startup. Take a backup first.
 - Fixed: live updates stopped after a minute; large backups and bill photos were cut off or rejected.
 - A till reconnects and reloads after a network drop, and no update is silently discarded.
 - Faster with large data: long lists show 100 rows at a time, and after a sale each till fetches only the new sales (migration 0017).
+- Fixed: stock import read an MRP of 1,200 as 1.
+- Printed and downloaded documents cannot run scripts or load anything from the network.
 - Temporary passwords are random and must be changed, enforced by the server.
 - Breaking: `POST /api/sales` returns 410; the MCP `create_sale` tool takes `lines` and `paymentMethod`.
 

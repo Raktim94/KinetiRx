@@ -1,4 +1,4 @@
-import { escHtml } from '../../utils/printUtils';
+import { escHtml, printHtml } from '../../utils/printUtils';
 import React, { useState } from 'react';
 import { Overlay } from '../Overlay';
 import { Barcode as BarcodeIcon, Printer, RefreshCw, ScanLine, X } from 'lucide-react';
@@ -69,19 +69,13 @@ export const BarcodeModal: React.FC<BarcodeModalProps> = ({
     const canvas = document.getElementById('barcode-label-canvas') as HTMLCanvasElement | null;
     if (!canvas) return;
     const dataUrl = canvas.toDataURL('image/png');
-    const printWindow = window.open('', '_blank', 'width=400,height=300');
-    if (!printWindow) return;
-    printWindow.document.write(`
-      <html>
+    printHtml(`<html>
         <head><title>Barcode Label — ${escHtml(medicine.name)}</title></head>
         <body style="margin:0;padding:16px;text-align:center;font-family:sans-serif;">
           <div style="font-weight:bold;font-size:13px;margin-bottom:6px;">${escHtml(medicine.name)}</div>
           <img src="${dataUrl}" style="max-width:100%;" />
-          <script>window.onload = () => { window.print(); window.close(); };</script>
         </body>
-      </html>
-    `);
-    printWindow.document.close();
+      </html>`);
   };
 
   return (

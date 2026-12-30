@@ -99,19 +99,41 @@ test('text in a product name is printed, never run', async ({ page, api }) => {
   expect(html).not.toContain('<img src=x');
 });
 
+test('a barcode label prints the name as text, with scripts and network blocked', async ({ page, api }) => {
+  const name = `${unique('Label')} <img src=x onerror="window.pwned=1">`;
+  await addMedicine(api, { name, barcode: String(Date.now()).padStart(13, '2').slice(-13) });
+  await signIn(page);
+  await go(page, 'Medicine Stock');
+  await page.getByPlaceholder(/search/i).first().fill(name.split(' <')[0]);
+  await page.getByRole('row', { name: new RegExp(name.split(' <')[0]) }).getByRole('button', { name: /barcode/i }).first().click();
+  await page.getByRole('dialog').getByRole('button', { name: /print/i }).click();
+  const printed = page.locator('iframe[aria-hidden="true"]');
+  await expect(printed).toHaveAttribute('srcdoc', /&lt;img/);
+  const html = await printed.getAttribute('srcdoc');
+  expect(html).toContain("default-src 'none'");
+  expect(html).not.toContain('<img src=x');
+  expect(html).not.toContain('<script');
+});
+
 test('an order is marked as ordered only when someone says so', async ({ page, api }) => {
   const item = unique('Order Item');
   const patient = unique('Private Person');
   await api('POST', '/needed-meds', { id: unique('nm'), med: item, name: patient, dist: item + ' Supplier', qty: 2, status: 'Pending' });
   await signIn(page);
   // WhatsApp opens as a blocked pop-up; printing does nothing.
-  await page.evaluate(() => { window.open = () => null; window.print = () => {}; });
+  await page.evaluate(() => { window.open = url => { window.shared = url; return null; }; window.print = () => {}; });
   await go(page, 'Special Need Orders');
   const status = async () => (await api('GET', '/needed-meds')).find(o => o.med === item).status;
   const card = page.locator('div').filter({ hasText: item + ' Supplier' }).filter({ has: page.getByRole('button', { name: /purchase order|Print PO/ }) }).last();
   await card.getByRole('button', { name: 'Create purchase order' }).click();
   await card.getByRole('button', { name: 'Print PO' }).click();
+  const printed = page.locator('iframe[aria-hidden="true"]');
+  await expect(printed).toHaveAttribute('srcdoc', new RegExp(item));
+  expect(await printed.getAttribute('srcdoc')).not.toContain(patient);
   await card.getByRole('button', { name: 'WhatsApp' }).click();
+  const shared = decodeURIComponent(await page.evaluate(() => window.shared));
+  expect(shared).toContain(item);
+  expect(shared).not.toContain(patient);
   const download = page.waitForEvent('download');
   await card.getByRole('button', { name: 'Download' }).click();
   const file = await (await download).path();

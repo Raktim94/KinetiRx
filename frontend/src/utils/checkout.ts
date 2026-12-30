@@ -55,12 +55,24 @@ export function settle(total: number, method: string, received: number | '', spl
   };
 }
 
-export type ExpiryState = 'expired' | 'near' | 'ok' | 'unknown';
+export type ExpiryState = 'expired' | 'near' | 'ok' | 'unknown' | 'invalid';
+
+/**
+ * Returns YYYY-MM or YYYY-MM-DD. Packs print MM/YY, and the 1.6.x scanner
+ * stored that unchanged. A placeholder ('', 'N/A') means unknown; unreadable
+ * text is returned unchanged so they can be flagged. Mirrors the server.
+ */
+export function normalizeExpiry(raw: string | undefined): string {
+  const s = (raw || '').trim();
+  if (/^(-*|n\/?a)$/i.test(s)) return '';
+  const m = /^(0?[1-9]|1[0-2])\s*[/-]\s*(\d{2}|\d{4})$/.exec(s);
+  return m ? `${m[2].length === 2 ? '20' : ''}${m[2]}-${m[1].padStart(2, '0')}` : s;
+}
 
 /** today and expiry are calendar dates; a YYYY-MM expiry lasts to month end. */
 export function expiryState(expiry: string | undefined, today: string, warnDays = 90): ExpiryState {
-  const match = /^(\d{4})-(0[1-9]|1[0-2])(?:-(0[1-9]|[12]\d|3[01]))?$/.exec(expiry || '');
-  if (!match) return 'unknown';
+  const match = /^(\d{4})-(0[1-9]|1[0-2])(?:-(0[1-9]|[12]\d|3[01]))?$/.exec(normalizeExpiry(expiry));
+  if (!match) return normalizeExpiry(expiry) ? 'invalid' : 'unknown';
   const [, y, m, d] = match;
   const last = Date.UTC(Number(y), d ? Number(m) - 1 : Number(m), d ? Number(d) : 0);
   const [ty, tm, td] = today.split('-').map(Number);

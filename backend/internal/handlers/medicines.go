@@ -57,9 +57,11 @@ func (in *medicineInput) validate(previousExpiry string) string {
 		return "Reorder values cannot be negative"
 	}
 	if in.Expiry != "" && in.Expiry != previousExpiry {
-		if _, ok := lastUsableDay(in.Expiry); !ok {
+		expiry, ok := normalizeExpiry(in.Expiry)
+		if !ok {
 			return "Expiry must be YYYY-MM or YYYY-MM-DD, or empty if unknown"
 		}
+		in.Expiry = expiry
 	}
 	return ""
 }

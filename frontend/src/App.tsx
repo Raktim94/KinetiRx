@@ -52,6 +52,7 @@ import {
   UniversalDetailsModal,
 } from './components/modals/UniversalDetailsModal';
 import { getTodayISODate } from './utils/dateUtils';
+import { sameBatch, sameProduct } from './utils/stock';
 import {
   CartItem,
   DailyRegister,
@@ -1229,16 +1230,11 @@ export function App() {
         medicineGroups={medicineGroups}
         onSaveMedicine={m =>
           setMedicines(prev => {
-            // New stock of an item already on the shelf should top up that
-            // item's quantity, not create a second, duplicate-looking row —
-            // matched the same way InwardOCRTab's auto-scan already merges
-            // incoming stock: by name, or by batch number when both are set.
-            const existingIdx = prev.findIndex(
-              p =>
-                p.name.trim().toLowerCase() === m.name.trim().toLowerCase() ||
-                (m.batch && p.batch && p.batch.trim().toLowerCase() === m.batch.trim().toLowerCase())
-            );
-            if (existingIdx === -1) return [m, ...prev];
+            // Top up the same batch; a new batch gets its own row and keeps
+            // the product's barcode so a scan can pick the earliest expiry.
+            const existingIdx = prev.findIndex(p => sameBatch(p, m));
+            if (existingIdx === -1)
+              return [{ ...m, barcode: m.barcode || prev.find(p => p.barcode && sameProduct(p, m))?.barcode }, ...prev];
             const updated = [...prev];
             const current = updated[existingIdx];
             updated[existingIdx] = {
@@ -1247,8 +1243,6 @@ export function App() {
               rate: m.rate || current.rate,
               omrp: m.omrp || current.omrp,
               mrp: m.mrp || current.mrp,
-              batch: m.batch || current.batch,
-              expiry: m.expiry || current.expiry,
               hsn: m.hsn || current.hsn,
               gst: m.gst || current.gst,
               dist: m.dist || current.dist,

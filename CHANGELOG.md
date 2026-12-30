@@ -12,7 +12,7 @@ latest entry plus a link back here.
 
 ## 1.7.0
 
-Upgrading runs migrations 0012–0015 at startup. Take a backup first.
+Upgrading runs migrations 0012–0016 at startup. Take a backup first.
 
 - Sales are saved in one server transaction that can be retried safely; stock is exact down to loose units.
 - Returns against the original invoice, credit collection, a payment ledger and one cash register per date.
@@ -21,6 +21,9 @@ Upgrading runs migrations 0012–0015 at startup. Take a backup first.
 - Country, locale, time zone, tax mode and reorder settings.
 - Spreadsheet-formula and HTML injection closed in exports and prints; supplier orders omit patient names by default.
 - Restoring an older backup over a newer schema works, and backups can be restore-tested.
+- Expiry printed as MM/YY (saved by the 1.6.x scanner) now blocks expired stock and is rewritten to YYYY-MM.
+- Receiving stock no longer merges different batches or medicines; batches share a barcode and a scan picks the earliest expiry.
+- A return cannot be credited against another customer's balance.
 - Temporary passwords are random and must be changed, enforced by the server.
 - Breaking: `POST /api/sales` returns 410; the MCP `create_sale` tool takes `lines` and `paymentMethod`.
 

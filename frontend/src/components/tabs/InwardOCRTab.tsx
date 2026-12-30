@@ -51,6 +51,8 @@ import {
 } from 'lucide-react';
 import { Distributor, ExpenseRecord, InvoiceConfig, Medicine } from '../../types';
 import { exportToCSV } from '../../utils/exportCsv';
+import { expiryState, normalizeExpiry } from '../../utils/checkout';
+import { sameBatch, sameProduct } from '../../utils/stock';
 import { formatFullDateWithDay, getTodayISODate } from '../../utils/dateUtils';
 import { ocrApi } from '../../lib/api';
 import { getCurrencySymbol } from '../../utils/currency';
@@ -663,12 +665,11 @@ export const InwardOCRTab: React.FC<InwardOCRTabProps> = ({
   // RECONCILIATION HELPER: Check which items exist or are missing
   // -------------------------------------------------------------
   const sameStock = (m: Medicine, item: ScannedInvoiceItem) =>
-    m.name.trim().toLowerCase() === item.name.trim().toLowerCase() &&
-    (!item.batch || !m.batch || m.batch.trim().toLowerCase() === item.batch.trim().toLowerCase());
+    sameBatch(m, { name: item.name, batch: item.batch, expiry: item.exp, tabsPerStrip: item.tabsPerStrip });
 
   const missingFields = (item: ScannedInvoiceItem) =>
     [!item.name.trim() && 'name', !(Number(item.qty) > 0) && 'quantity', !(Number(item.mrp) > 0) && 'MRP',
-      item.exp && !/^\d{4}-(0[1-9]|1[0-2])(-\d{2})?$/.test(item.exp) && 'expiry as YYYY-MM']
+      expiryState(item.exp, getTodayISODate()) === 'invalid' && 'a readable expiry']
       .filter(Boolean)
       .join(', ');
 
@@ -749,8 +750,6 @@ export const InwardOCRTab: React.FC<InwardOCRTabProps> = ({
             rate: Number(item.rate) || current.rate,
             mrp: Number(item.mrp) || current.mrp,
             omrp: item.dmrp !== undefined && item.dmrp > 0 ? item.dmrp : current.omrp,
-            batch: item.batch || current.batch,
-            expiry: item.exp || current.expiry,
             hsn: item.hsn || current.hsn,
             pack: item.pack || current.pack,
             dist: data.distributor,
@@ -782,7 +781,8 @@ export const InwardOCRTab: React.FC<InwardOCRTabProps> = ({
             gst: Number(item.gst || 0),
             disc: Number(item.disc || 0),
             tabsPerStrip: item.tabsPerStrip || 10,
-            expiry: item.exp || '',
+            expiry: normalizeExpiry(item.exp),
+            barcode: nextList.find(m => m.barcode && sameProduct(m, item))?.barcode,
           };
           nextList.unshift(newMedicine);
         }

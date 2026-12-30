@@ -2,6 +2,9 @@ package handlers
 
 import (
 	"fmt"
+	"regexp"
+	"strconv"
+	"strings"
 	"time"
 	_ "time/tzdata" // store timezones must work in minimal container images
 )
@@ -36,13 +39,44 @@ func businessDate(timezone, clientDate string, now time.Time) (time.Time, error)
 	return day, nil
 }
 
-// lastUsableDay reads an expiry of the form YYYY-MM (usable to the end of the
-// month) or YYYY-MM-DD. ok is false when no valid expiry is recorded.
+// monthYear matches the expiry as printed on packs (04/27, 4-2027), which the
+// invoice scanner of 1.6.x stored unchanged.
+var monthYear = regexp.MustCompile(`^(0?[1-9]|1[0-2])\s*[/-]\s*(\d{2}|\d{4})$`)
+
+var noExpiry = regexp.MustCompile(`(?i)^(-*|n/?a)$`)
+
+// normalizeExpiry returns YYYY-MM or YYYY-MM-DD. A placeholder without digits
+// ("", "N/A") means unknown and becomes empty. ok is false for any other text
+// that cannot be read as a date.
+func normalizeExpiry(expiry string) (string, bool) {
+	s := strings.TrimSpace(expiry)
+	if noExpiry.MatchString(s) {
+		return "", true
+	}
+	if m := monthYear.FindStringSubmatch(s); m != nil {
+		month, _ := strconv.Atoi(m[1])
+		year, _ := strconv.Atoi(m[2])
+		if len(m[2]) == 2 {
+			year += 2000
+		}
+		return fmt.Sprintf("%04d-%02d", year, month), true
+	}
+	for _, layout := range []string{isoDate, "2006-01"} {
+		if _, err := time.Parse(layout, s); err == nil {
+			return s, true
+		}
+	}
+	return s, false
+}
+
+// lastUsableDay reads an expiry: a month is usable to its last day. ok is false
+// when no valid expiry is recorded.
 func lastUsableDay(expiry string) (day time.Time, ok bool) {
-	if d, err := time.Parse(isoDate, expiry); err == nil {
+	s, _ := normalizeExpiry(expiry)
+	if d, err := time.Parse(isoDate, s); err == nil {
 		return d, true
 	}
-	if d, err := time.Parse("2006-01", expiry); err == nil {
+	if d, err := time.Parse("2006-01", s); err == nil {
 		return d.AddDate(0, 1, -1), true
 	}
 	return time.Time{}, false
@@ -51,4 +85,11 @@ func lastUsableDay(expiry string) (day time.Time, ok bool) {
 func isExpired(expiry string, on time.Time) bool {
 	last, ok := lastUsableDay(expiry)
 	return ok && on.After(last)
+}
+
+// unreadableExpiry is true when something that looks like a date is recorded
+// but cannot be read, so the stock cannot be shown to be in date.
+func unreadableExpiry(expiry string) bool {
+	_, ok := normalizeExpiry(expiry)
+	return !ok
 }

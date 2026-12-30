@@ -103,7 +103,7 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
     if (filterType === 'meds') return !m.isLabTest && m.itemType !== 'lab_test';
     if (filterType === 'labs') return m.isLabTest || m.itemType === 'lab_test';
     if (filterType === 'low') return !m.isLabTest && isLowStock(m);
-    if (filterType === 'expiry') return !m.isLabTest && m.expiry <= '2026-12';
+    if (filterType === 'expiry') return !m.isLabTest && !['ok', 'unknown'].includes(expiryState(m.expiry, getTodayISODate(), getRegion().expiryWarningDays));
     return true;
   });
 
@@ -430,7 +430,7 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
                 const isLab = i.isLabTest || i.itemType === 'lab_test';
                 const isLow = !isLab && isLowStock(i);
                 const expiry = isLab ? 'ok' : expiryState(i.expiry, getTodayISODate(), getRegion().expiryWarningDays);
-                const isShortExpiry = expiry === 'expired' || expiry === 'near';
+                const isShortExpiry = expiry !== 'ok' && expiry !== 'unknown';
                 const stockVal = isLab
                   ? (i.trackStock ? (i.rate || i.mrp * 0.5) * i.stock : 0)
                   : (i.rate || i.mrp * 0.7) * i.stock;
@@ -534,7 +534,7 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
                           {i.expiry}
                           {isShortExpiry && (
                             <span className="block text-[9px] text-amber-600 dark:text-amber-400 font-bold uppercase">
-                              {expiry === 'expired' ? 'Expired' : 'Expiring Soon'}
+                              {expiry === 'expired' ? 'Expired' : expiry === 'invalid' ? 'Check expiry' : 'Expiring Soon'}
                             </span>
                           )}
                         </>

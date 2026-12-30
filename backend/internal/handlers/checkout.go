@@ -157,7 +157,7 @@ func checkout(ctx context.Context, tx pgx.Tx, in checkoutRequest, employee strin
 			return nil, invalidf("%s cannot be restocked: the stock item cannot be identified", r.Name)
 		case m.Recalled:
 			return nil, invalidf("%s is recalled and cannot be restocked", r.Name)
-		case isExpired(m.Expiry, day):
+		case isExpired(m.Expiry, day), unreadableExpiry(m.Expiry):
 			return nil, invalidf("%s has expired and cannot be restocked", r.Name)
 		}
 		if m.TrackStock {
@@ -208,6 +208,9 @@ func checkout(ctx context.Context, tx pgx.Tx, in checkoutRequest, employee strin
 	customer.PatientID = strings.TrimSpace(customer.PatientID)
 	if customer.PatientID == "" {
 		customer.PatientID = originalPatient
+	} else if originalPatient != "" && customer.PatientID != originalPatient {
+		// Otherwise the refund would settle another customer's balance.
+		return nil, invalidf("The returned invoice belongs to patient %s. Return it separately or select that customer", originalPatient)
 	}
 	if due > 0 && customer.Name == "" && customer.PatientID == "" {
 		return nil, invalidf("Credit needs a named customer")
@@ -443,6 +446,9 @@ func priceLines(in checkoutRequest, meds map[string]lockedMedicine, day time.Tim
 		isService := m.IsLabTest || m.ItemType == "lab_test"
 		if !isService && isExpired(m.Expiry, day) {
 			return nil, invalidf("%s (batch %s) expired %s and cannot be sold", m.Name, m.Batch, m.Expiry)
+		}
+		if !isService && unreadableExpiry(m.Expiry) {
+			return nil, invalidf("%s (batch %s) has an unreadable expiry %q: correct it in Inventory", m.Name, m.Batch, m.Expiry)
 		}
 		var units, gross int64
 		price := cur.minor(m.MRP)

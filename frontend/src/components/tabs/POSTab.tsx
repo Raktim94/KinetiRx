@@ -40,6 +40,7 @@ import { formatPatientId, stripPatientIdPrefix } from '../../utils/patientUtils'
 import { ApiError, checkoutApi } from '../../lib/api';
 import { formatAmount, roundMoney } from '../../utils/region';
 import { samePhone, toE164, whatsappNumber } from '../../utils/phone';
+import { pickBatch } from '../../utils/stock';
 import { billTotals, expiryState, lineGross, settle } from '../../utils/checkout';
 import { randomId } from '../../utils/random';
 import { ReturnItemsModal } from '../modals/ReturnItemsModal';
@@ -217,8 +218,8 @@ export const POSTab: React.FC<POSTabProps> = ({
       setCartNotice(`${item.name} is recalled and cannot be sold.`);
       return;
     }
-    if (!med.isLabTest && expiryState(med.expiry, today, warnDays) === 'expired') {
-      setCartNotice(`${item.name} (batch ${med.batch}) expired ${med.expiry} and cannot be sold.`);
+    if (!med.isLabTest && ['expired', 'invalid'].includes(expiryState(med.expiry, today, warnDays))) {
+      setCartNotice(`${item.name} (batch ${med.batch}) cannot be sold: expiry ${med.expiry} has passed or cannot be read.`);
       return;
     }
     setCartNotice('');
@@ -268,7 +269,7 @@ export const POSTab: React.FC<POSTabProps> = ({
     const trimmed = code.trim();
     if (!trimmed) return;
     const match: Medicine | LabTest | undefined =
-      medicines.find(m => m.barcode === trimmed) || labTests.find(t => t.barcode === trimmed);
+      pickBatch(medicines.filter(m => m.barcode === trimmed), today) || labTests.find(t => t.barcode === trimmed);
     if (match) {
       handleAddToCart(match, 'strip', 1);
       setScanFeedback({ ok: true, msg: `Added: ${match.name}` });
@@ -764,7 +765,7 @@ export const POSTab: React.FC<POSTabProps> = ({
                     const isLowStock = item.stock <= 5;
                     const med = item as Medicine;
                     const expiry = !('expiry' in item) || med.isLabTest ? 'ok' : expiryState(med.expiry, today, warnDays);
-                    const blocked = expiry === 'expired' || !!med.recalled;
+                    const blocked = expiry === 'expired' || expiry === 'invalid' || !!med.recalled;
 
                     return (
                       <tr key={item.id} className="hover:bg-surface transition text-text">
@@ -802,8 +803,8 @@ export const POSTab: React.FC<POSTabProps> = ({
                           <span className="block text-[10px] text-text-muted">
                             Rack: <b className="text-text">{item.rack}</b>
                             {expiry !== 'ok' && (
-                              <span className={`font-bold ml-1.5 ${expiry === 'expired' ? 'text-danger' : 'text-amber-700 dark:text-amber-300'}`}>
-                                • {expiry === 'expired' ? `Expired ${med.expiry}` : expiry === 'near' ? `Expires ${med.expiry}` : 'No expiry recorded'}
+                              <span className={`font-bold ml-1.5 ${expiry === 'expired' || expiry === 'invalid' ? 'text-danger' : 'text-amber-700 dark:text-amber-300'}`}>
+                                • {expiry === 'invalid' ? `Unreadable expiry ${med.expiry}` : expiry === 'expired' ? `Expired ${med.expiry}` : expiry === 'near' ? `Expires ${med.expiry}` : 'No expiry recorded'}
                               </span>
                             )}
                             {med.recalled && <span className="font-bold ml-1.5 text-danger">• Recalled</span>}

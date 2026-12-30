@@ -60,6 +60,18 @@ func (b *Bus) Publish(resource string) {
 		select {
 		case ch <- Event{Resource: resource}:
 		default:
+			// A slow listener missed something: replace its backlog with one
+			// "reload everything" so nothing is dropped silently.
+			for len(ch) > 0 {
+				select {
+				case <-ch:
+				default:
+				}
+			}
+			select {
+			case ch <- Event{Resource: "*"}:
+			default:
+			}
 		}
 	}
 }

@@ -77,7 +77,8 @@ func (d *Deps) EventsStream(c *gin.Context) {
 			fmt.Fprintf(c.Writer, "data: {\"resource\":%q}\n\n", ev.Resource)
 			flusher.Flush()
 		case <-heartbeat.C:
-			fmt.Fprint(c.Writer, ": ping\n\n")
+			// A data message, not a comment: the client watches for silence.
+			fmt.Fprint(c.Writer, "data: {\"resource\":\"ping\"}\n\n")
 			flusher.Flush()
 		}
 	}

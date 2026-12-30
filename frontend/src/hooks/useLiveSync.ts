@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { API_BASE_URL, getToken } from '../lib/api';
 
+const SILENCE_MS = 60_000;
+
 /**
  * Subscribes to the backend's Server-Sent Events feed (GET
  * /api/events/stream) so a second cashier/pharmacist/director counter's
@@ -28,19 +30,43 @@ export function useLiveSync(enabled: boolean, onResourceChanged: (resource: stri
     let retryTimer: ReturnType<typeof setTimeout> | null = null;
 
     let dropped = false;
+    let silence: ReturnType<typeof setTimeout> | null = null;
+
+    // A dead network can leave the stream looking open. The server sends
+    // something every 25 s, so a long silence means reconnect.
+    const watch = () => {
+      if (silence) clearTimeout(silence);
+      silence = setTimeout(restart, SILENCE_MS);
+    };
+
+    const stop = () => {
+      es?.close();
+      es = null;
+      if (retryTimer) clearTimeout(retryTimer);
+      if (silence) clearTimeout(silence);
+    };
+
+    const restart = () => {
+      stop();
+      dropped = true;
+      connect();
+    };
 
     const connect = () => {
       if (cancelled) return;
       const url = `${API_BASE_URL}/api/events/stream?token=${encodeURIComponent(token)}`;
       es = new EventSource(url);
+      watch();
 
       // Events sent while disconnected are lost, so everything is reloaded.
       es.onopen = () => {
         if (dropped) callbackRef.current('*');
         dropped = false;
+        watch();
       };
 
       es.onmessage = event => {
+        watch();
         try {
           const payload = JSON.parse(event.data) as { resource?: string };
           if (payload.resource) callbackRef.current(payload.resource);
@@ -50,21 +76,19 @@ export function useLiveSync(enabled: boolean, onResourceChanged: (resource: stri
       };
 
       es.onerror = () => {
-        es?.close();
-        es = null;
+        stop();
         dropped = true;
-        if (!cancelled) {
-          retryTimer = setTimeout(connect, 5000);
-        }
+        if (!cancelled) retryTimer = setTimeout(connect, 5000);
       };
     };
 
     connect();
+    window.addEventListener('online', restart);
 
     return () => {
       cancelled = true;
-      es?.close();
-      if (retryTimer) clearTimeout(retryTimer);
+      window.removeEventListener('online', restart);
+      stop();
     };
   }, [enabled]);
 }

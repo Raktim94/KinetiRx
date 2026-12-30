@@ -1,5 +1,6 @@
 import { formatAmount } from '../../utils/region';
 import React, { useRef, useState } from 'react';
+import { Overlay } from '../Overlay';
 import { AlertTriangle, CheckCircle2, Download, FileSpreadsheet, Upload, X } from 'lucide-react';
 import { Medicine } from '../../types';
 import { downloadImportTemplate, mapRowsToMedicines, parseImportFile } from '../../utils/importStock';
@@ -58,7 +59,7 @@ export const ImportStockModal: React.FC<ImportStockModalProps> = ({ isOpen, onCl
   };
 
   return (
-    <div className="fixed inset-0 bg-[var(--color-overlay)] backdrop-blur-md z-50 flex items-center justify-center p-4">
+    <Overlay onClose={onClose} className="fixed inset-0 bg-[var(--color-overlay)] backdrop-blur-md z-50 flex items-center justify-center p-4">
       <div className="glass-panel rounded-3xl max-w-lg w-full p-6 space-y-4 text-xs text-text max-h-[92vh] overflow-y-auto animate-in zoom-in-95">
         <div className="flex justify-between items-center border-b border-border pb-3">
           <h3 className="text-sm font-bold text-text flex items-center gap-2">
@@ -192,6 +193,6 @@ export const ImportStockModal: React.FC<ImportStockModalProps> = ({ isOpen, onCl
           )}
         </div>
       </div>
-    </div>
+    </Overlay>
   );
 };

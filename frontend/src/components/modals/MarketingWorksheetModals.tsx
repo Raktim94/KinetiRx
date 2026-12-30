@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Overlay } from '../Overlay';
 import { Megaphone, Plus, Wrench, X } from 'lucide-react';
 import { MarketingCampaign, WorksheetTask } from '../../types';
 import { getTodayISODate } from '../../utils/dateUtils';
@@ -57,7 +58,7 @@ export const MarketingModal: React.FC<MarketingModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 bg-[var(--color-overlay)] backdrop-blur-md z-50 flex items-center justify-center p-4">
+    <Overlay onClose={onClose} className="fixed inset-0 bg-[var(--color-overlay)] backdrop-blur-md z-50 flex items-center justify-center p-4">
       <div className="glass-panel rounded-3xl max-w-md w-full p-6 space-y-4 text-xs text-text animate-in zoom-in-95">
         <div className="flex justify-between items-center border-b border-border pb-3">
           <h3 className="text-sm font-bold text-text flex items-center gap-2">
@@ -139,7 +140,7 @@ export const MarketingModal: React.FC<MarketingModalProps> = ({
           </div>
         </form>
       </div>
-    </div>
+    </Overlay>
   );
 };
 
@@ -197,7 +198,7 @@ export const WorksheetModal: React.FC<WorksheetModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 bg-[var(--color-overlay)] backdrop-blur-md z-50 flex items-center justify-center p-4">
+    <Overlay onClose={onClose} className="fixed inset-0 bg-[var(--color-overlay)] backdrop-blur-md z-50 flex items-center justify-center p-4">
       <div className="glass-panel rounded-3xl max-w-md w-full p-6 space-y-4 text-xs text-text animate-in zoom-in-95">
         <div className="flex justify-between items-center border-b border-border pb-3">
           <h3 className="text-sm font-bold text-text flex items-center gap-2">
@@ -280,6 +281,6 @@ export const WorksheetModal: React.FC<WorksheetModalProps> = ({
           </div>
         </form>
       </div>
-    </div>
+    </Overlay>
   );
 };

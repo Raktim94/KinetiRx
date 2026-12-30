@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Barcode as BarcodeIcon,
   CheckCircle2,
@@ -40,7 +40,7 @@ import { formatPatientId, stripPatientIdPrefix } from '../../utils/patientUtils'
 import { ApiError, checkoutApi } from '../../lib/api';
 import { formatAmount, roundMoney } from '../../utils/region';
 import { samePhone, toE164, whatsappNumber } from '../../utils/phone';
-import { pickBatch } from '../../utils/stock';
+import { pickBatch, sameProduct } from '../../utils/stock';
 import { billTotals, expiryState, lineGross, settle } from '../../utils/checkout';
 import { randomId } from '../../utils/random';
 import { ReturnItemsModal } from '../modals/ReturnItemsModal';
@@ -56,7 +56,9 @@ const loadPending = (): CheckoutRequest | null => {
   }
 };
 
-const toPrintData = (sale: SalesRecord): InvoicePrintData => ({
+const toPrintData = (sale: SalesRecord): InvoicePrintData => {
+  const addedTax = Math.max(0, roundMoney((sale.total ?? 0) - (sale.subtotal ?? 0) * (1 - (sale.discountPercent ?? 0) / 100) + (sale.refundAmount ?? 0)));
+  return ({
   invNo: sale.invoiceNo || '',
   date: sale.date,
   patientId: sale.patientId || '',
@@ -72,8 +74,10 @@ const toPrintData = (sale: SalesRecord): InvoicePrintData => ({
   paidAmount: sale.paidAmount ?? 0,
   dueAmount: sale.dueAmount ?? 0,
   paymentMode: sale.mode,
-  addedTax: Math.max(0, roundMoney((sale.total ?? 0) - (sale.subtotal ?? 0) * (1 - (sale.discountPercent ?? 0) / 100) + (sale.refundAmount ?? 0))),
+  addedTax,
+  includedTax: addedTax ? 0 : sale.taxAmount ?? 0,
 });
+};
 
 export interface POSTabProps {
   medicines: Medicine[];
@@ -272,6 +276,8 @@ export const POSTab: React.FC<POSTabProps> = ({
       pickBatch(medicines.filter(m => m.barcode === trimmed), today) || labTests.find(t => t.barcode === trimmed);
     if (match) {
       handleAddToCart(match, 'strip', 1);
+      // A keyboard-wedge scanner also types into the focused search box.
+      setSearchQuery('');
       setScanFeedback({ ok: true, msg: `Added: ${match.name}` });
     } else {
       setSearchQuery(trimmed);
@@ -420,6 +426,41 @@ export const POSTab: React.FC<POSTabProps> = ({
     } else if (onOpenAIFinder) {
       onOpenAIFinder(q || searchQuery);
     }
+  };
+
+  // F2 jumps to the medicine search, F9 saves the bill.
+  const searchRef = useRef<HTMLInputElement>(null);
+  const saveRef = useRef(handleGenerateBill);
+  useEffect(() => {
+    saveRef.current = handleGenerateBill;
+  });
+  useEffect(() => {
+    searchRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      // Not while a dialog is open over the bill.
+      if (document.querySelector('dialog[open], [aria-modal="true"], .fixed.inset-0')) return;
+      if (e.key === 'F2') {
+        e.preventDefault();
+        searchRef.current?.select();
+        searchRef.current?.focus();
+      } else if (e.key === 'F9' && !e.repeat) {
+        e.preventDefault();
+        saveRef.current();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  // Enter in the search box adds the best batch of the first match.
+  const handleSearchEnter = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key !== 'Enter' || e.defaultPrevented || !searchQuery.trim()) return;
+    e.preventDefault();
+    const first = filteredItems[0];
+    if (!first) return;
+    const batches = (filteredItems as Medicine[]).filter(m => sameProduct(m, first));
+    handleAddToCart(pickBatch(batches, today) ?? first, 'strip', 1);
+    setSearchQuery('');
   };
 
   // Filter items list
@@ -676,6 +717,10 @@ export const POSTab: React.FC<POSTabProps> = ({
                 <input
                   type="text"
                   id="pos-search-input"
+                  ref={searchRef}
+                  onKeyDown={handleSearchEnter}
+                  aria-keyshortcuts="F2"
+                  title="F2 to search, Enter to add"
                 aria-label="Search by brand or salt"
                   value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
@@ -1175,6 +1220,7 @@ export const POSTab: React.FC<POSTabProps> = ({
             >
               <Printer className="w-4 h-4" aria-hidden />
               <span>{saving ? 'Saving…' : pending ? 'Retry saving this bill' : 'Save bill and print'}</span>
+              <kbd className="font-mono text-xs border border-current rounded px-1">F9</kbd>
             </button>
 
             <button

@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { Overlay } from '../Overlay';
 import { Check, Download, Eye, FileText, Image as ImageIcon, Printer, Sparkles, X } from 'lucide-react';
 import { InvoiceConfig, InvoicePrintData } from '../../types';
 import { buildInvoiceHtml, PrinterFormat, printInvoiceReceipt, resolvePrinterFormat } from '../../utils/receiptPrint';
@@ -47,7 +48,7 @@ export const InvoicePrintModal: React.FC<InvoicePrintModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 bg-[var(--color-overlay)] backdrop-blur-md z-50 flex items-center justify-center p-4">
+    <Overlay onClose={onClose} className="fixed inset-0 bg-[var(--color-overlay)] backdrop-blur-md z-50 flex items-center justify-center p-4">
       <div
         className={`glass-panel rounded-3xl w-full p-6 space-y-4 max-h-[92vh] overflow-y-auto text-xs text-text animate-in zoom-in-95 transition-all duration-300 ${
           cleanInvoiceOnly ? 'max-w-3xl' : 'max-w-2xl'
@@ -124,6 +125,7 @@ export const InvoicePrintModal: React.FC<InvoicePrintModalProps> = ({
             WYSIWYG preview rather than a differently-styled mockup. */}
         <div className="flex justify-center bg-slate-100 rounded-2xl border border-slate-300 p-4 overflow-auto">
           <iframe
+              tabIndex={-1}
             key={format}
             title="Invoice preview"
             srcDoc={previewHtml}
@@ -158,6 +160,7 @@ export const InvoicePrintModal: React.FC<InvoicePrintModalProps> = ({
 
           <div className="flex items-center gap-2">
             <button
+              data-autofocus
               onClick={handlePrint}
               className="btn text-primary-foreground bg-success border border-success hover:brightness-105"
             >
@@ -167,6 +170,6 @@ export const InvoicePrintModal: React.FC<InvoicePrintModalProps> = ({
           </div>
         </div>
       </div>
-    </div>
+    </Overlay>
   );
 };

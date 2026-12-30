@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Overlay } from '../Overlay';
 import {
   AlertOctagon,
   AlertTriangle,
@@ -1180,7 +1181,7 @@ export const SystemResetTab: React.FC<SystemResetTabProps> = ({
 
       {/* 5. RESTORE CONFIRMATION MODAL */}
       {snapshotToRestore && (
-        <div className="fixed inset-0 bg-[var(--color-overlay)] backdrop-blur-md z-50 flex items-center justify-center p-4">
+        <Overlay className="fixed inset-0 bg-[var(--color-overlay)] backdrop-blur-md z-50 flex items-center justify-center p-4">
           <div className="w-full max-w-lg bg-surface border border-emerald-500/40 rounded-3xl p-6 shadow-2xl space-y-4">
             <div className="flex items-center gap-3 border-b border-border pb-3">
               <div className="w-10 h-10 rounded-2xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-800 dark:text-emerald-400 flex items-center justify-center">
@@ -1252,7 +1253,7 @@ export const SystemResetTab: React.FC<SystemResetTabProps> = ({
               </button>
             </div>
           </div>
-        </div>
+        </Overlay>
       )}
     </div>
   );

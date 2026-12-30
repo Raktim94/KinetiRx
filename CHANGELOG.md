@@ -28,6 +28,8 @@ Upgrading runs migrations 0012–0016 at startup. Take a backup first.
 - Expiry warnings everywhere follow the store's setting.
 - Settings no longer claims to purge invoices; they are always kept.
 - Contrast, field labels and keyboard scrolling fixed on the main screens (light and dark); clearer header on phones.
+- Fixed: a return without a new purchase could not be saved.
+- New special orders start as Pending until you mark them ordered.
 - Temporary passwords are random and must be changed, enforced by the server.
 - Breaking: `POST /api/sales` returns 410; the MCP `create_sale` tool takes `lines` and `paymentMethod`.
 

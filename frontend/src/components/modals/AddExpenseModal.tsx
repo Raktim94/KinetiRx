@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Overlay } from '../Overlay';
 import { Calendar, DollarSign, Plus, Wallet, X } from 'lucide-react';
 import { ExpenseRecord } from '../../types';
 import { getTodayISODate } from '../../utils/dateUtils';
@@ -58,7 +59,7 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 bg-[var(--color-overlay)] backdrop-blur-md z-50 flex items-center justify-center p-4">
+    <Overlay onClose={onClose} className="fixed inset-0 bg-[var(--color-overlay)] backdrop-blur-md z-50 flex items-center justify-center p-4">
       <div className="glass-panel rounded-3xl max-w-md w-full p-6 space-y-4 text-xs text-text animate-in zoom-in-95">
         <div className="flex justify-between items-center border-b border-border pb-3">
           <h3 className="text-sm font-bold text-text flex items-center gap-2">
@@ -192,6 +193,6 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({
           </div>
         </form>
       </div>
-    </div>
+    </Overlay>
   );
 };

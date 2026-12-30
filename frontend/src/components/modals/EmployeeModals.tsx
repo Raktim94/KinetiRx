@@ -1,5 +1,6 @@
 import { temporaryPassword } from '../../utils/random';
 import React, { useEffect, useState } from 'react';
+import { Overlay } from '../Overlay';
 import { AlertCircle, CheckCircle2, Copy, Eye, EyeOff, KeyRound, Lock, Plus, ShieldCheck, Users, X } from 'lucide-react';
 import { Employee, TabType } from '../../types';
 import { ApiError, authApi, employeesApi } from '../../lib/api';
@@ -104,7 +105,7 @@ export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
 
   if (created) {
     return (
-      <div className="fixed inset-0 bg-[var(--color-overlay)] backdrop-blur-md z-50 flex items-center justify-center p-4">
+      <Overlay onClose={onClose} className="fixed inset-0 bg-[var(--color-overlay)] backdrop-blur-md z-50 flex items-center justify-center p-4">
         <div className="glass-panel rounded-3xl max-w-sm w-full p-6 space-y-4 text-xs text-text animate-in zoom-in-95">
           <div className="flex items-center gap-2 text-emerald-800 dark:text-emerald-400">
             <CheckCircle2 className="w-5 h-5" />
@@ -135,12 +136,12 @@ export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
             </button>
           </div>
         </div>
-      </div>
+      </Overlay>
     );
   }
 
   return (
-    <div className="fixed inset-0 bg-[var(--color-overlay)] backdrop-blur-md z-50 flex items-center justify-center p-4">
+    <Overlay onClose={onClose} className="fixed inset-0 bg-[var(--color-overlay)] backdrop-blur-md z-50 flex items-center justify-center p-4">
       <div className="glass-panel rounded-3xl max-w-lg w-full p-6 space-y-4 text-xs text-text max-h-[90vh] overflow-y-auto animate-in zoom-in-95">
         <div className="flex justify-between items-center border-b border-border pb-3">
           <h3 className="text-sm font-bold text-text flex items-center gap-2">
@@ -250,7 +251,7 @@ export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
           </div>
         </form>
       </div>
-    </div>
+    </Overlay>
   );
 };
 
@@ -322,7 +323,7 @@ export const EditEmployeeModal: React.FC<EditEmployeeModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 bg-[var(--color-overlay)] backdrop-blur-md z-50 flex items-center justify-center p-4">
+    <Overlay onClose={onClose} className="fixed inset-0 bg-[var(--color-overlay)] backdrop-blur-md z-50 flex items-center justify-center p-4">
       <div className="glass-panel rounded-3xl max-w-lg w-full p-6 space-y-4 text-xs text-text max-h-[90vh] overflow-y-auto animate-in zoom-in-95">
         <div className="flex justify-between items-center border-b border-border pb-3">
           <h3 className="text-sm font-bold text-text flex items-center gap-2">
@@ -407,7 +408,7 @@ export const EditEmployeeModal: React.FC<EditEmployeeModalProps> = ({
           </div>
         </form>
       </div>
-    </div>
+    </Overlay>
   );
 };
 
@@ -487,7 +488,7 @@ export const ChangeAdminPassModal: React.FC<ChangeAdminPassModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 bg-[var(--color-overlay)] backdrop-blur-md z-50 flex items-center justify-center p-4">
+    <Overlay onClose={onClose} className="fixed inset-0 bg-[var(--color-overlay)] backdrop-blur-md z-50 flex items-center justify-center p-4">
       <div className="glass-panel rounded-3xl max-w-sm w-full p-6 space-y-4 text-xs text-text animate-in zoom-in-95">
         <div className="flex justify-between items-center border-b border-border pb-3">
           <h3 className="text-sm font-bold text-text flex items-center gap-2">
@@ -616,6 +617,6 @@ export const ChangeAdminPassModal: React.FC<ChangeAdminPassModalProps> = ({
           </div>
         </form>
       </div>
-    </div>
+    </Overlay>
   );
 };

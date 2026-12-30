@@ -409,6 +409,8 @@ export interface InvoicePrintData {
   paymentMode: string;
   /** Tax charged on top of the line prices (tax-exclusive stores only). */
   addedTax?: number;
+  /** Tax already contained in the line prices. */
+  includedTax?: number;
 }
 
 export interface OrganizationOnboardingData {

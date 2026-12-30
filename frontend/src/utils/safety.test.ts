@@ -47,3 +47,10 @@ test('temporary passwords are long, unambiguous and do not repeat', () => {
   assert.equal(made.size, 500);
   for (const password of made) assert.match(password, /^[A-HJ-NP-Za-kmnp-z2-9]{14}$/);
 });
+
+test('a return on its own can be saved', () => {
+  assert.equal(settle(-32.5, 'cash', '').error, '');
+  assert.equal(settle(-32.5, 'upi', '').error, '');
+  assert.equal(settle(0, 'cash', '').error, '');
+  assert.notEqual(settle(10, 'cash', '', 11).error, '');
+});

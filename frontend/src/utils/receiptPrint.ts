@@ -79,7 +79,7 @@ function buildThermalHtml(config: InvoiceConfig, invoice: InvoicePrintData, widt
   <div class="center bold" style="font-size:${widthMm === 58 ? '12px' : '13px'};">${esc(config.name)}</div>
   <div class="center small">${esc(config.addr)}</div>
   <div class="center small">Ph: ${esc(config.phone)}</div>
-  <div class="center small">DL: ${esc(config.dl || 'N/A')} | ${!config.country || config.country === 'IN' ? 'GSTIN' : 'Tax ID'}: ${esc(config.gst || 'N/A')}</div>
+  <div class="center small">${[config.dl && `DL: ${esc(config.dl)}`, config.gst && `${!config.country || config.country === 'IN' ? 'GSTIN' : 'Tax ID'}: ${esc(config.gst)}`].filter(Boolean).join(' | ')}</div>
   <div class="divider"></div>
   <table>
     <tr><td>Inv#</td><td style="text-align:right;">${esc(invoice.invNo)}</td></tr>
@@ -100,6 +100,7 @@ function buildThermalHtml(config: InvoiceConfig, invoice: InvoicePrintData, widt
     <tr class="bold" style="font-size:${widthMm === 58 ? '11.5px' : '12.5px'};">
       <td>Grand Total</td><td style="text-align:right;">${money(invoice.grandTotal)}</td>
     </tr>
+    ${invoice.includedTax ? `<tr><td>Includes ${esc(config.taxLabel || 'tax')}</td><td style="text-align:right;">${money(invoice.includedTax)}</td></tr>` : ''}
     <tr><td>Paid</td><td style="text-align:right;">${money(invoice.paidAmount)}</td></tr>
     ${invoice.dueAmount > 0
       ? `<tr class="bold"><td>Due</td><td style="text-align:right;">${money(invoice.dueAmount)}</td></tr>`
@@ -168,7 +169,7 @@ function buildA4Html(config: InvoiceConfig, invoice: InvoicePrintData): string {
     <div class="header">
       <div>
         <div class="shop-name">${esc(config.name)}</div>
-        <div class="shop-sub">DL No: ${esc(config.dl || 'N/A')} | ${!config.country || config.country === 'IN' ? 'GSTIN' : 'Tax ID'}: ${esc(config.gst || 'N/A')}</div>
+        <div class="shop-sub">${[config.dl && `DL No: ${esc(config.dl)}`, config.gst && `${!config.country || config.country === 'IN' ? 'GSTIN' : 'Tax ID'}: ${esc(config.gst)}`].filter(Boolean).join(' | ')}</div>
         <div class="shop-sub">${esc(config.addr)} • ${esc(config.phone)}</div>
       </div>
       <div class="meta">
@@ -219,6 +220,7 @@ function buildA4Html(config: InvoiceConfig, invoice: InvoicePrintData): string {
           ? `<div class="row" style="color:#4338ca;font-weight:700;"><span>Discount (${invoice.discountPercent}%):</span><span>- ${currencySymbol} ${(invoice.subtotal * (invoice.discountPercent / 100)).toFixed(2)}</span></div>`
           : ''}
         ${invoice.addedTax ? `<div class="row"><span>${esc(config.taxLabel || 'Tax')} added:</span><span>${currencySymbol} ${formatAmount(invoice.addedTax)}</span></div>` : ''}
+        ${invoice.includedTax ? `<div class="row"><span>Includes ${esc(config.taxLabel || 'tax')}:</span><span>${currencySymbol} ${formatAmount(invoice.includedTax)}</span></div>` : ''}
         <div class="grand"><span>Grand Total:</span><span>${currencySymbol} ${formatAmount(invoice.grandTotal)}</span></div>
         <div class="row paid"><span>Paid:</span><span>${currencySymbol} ${formatAmount(invoice.paidAmount)}</span></div>
         ${invoice.dueAmount > 0

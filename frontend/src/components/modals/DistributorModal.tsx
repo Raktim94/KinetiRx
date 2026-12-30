@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { Overlay } from '../Overlay';
 import {
   AlertCircle,
   Building2,
@@ -324,7 +325,7 @@ export const DistributorModal: React.FC<DistributorModalProps> = ({
   const manualCount = distributors.length - ocrCount;
 
   return (
-    <div className="fixed inset-0 bg-[var(--color-overlay)] backdrop-blur-md z-50 flex items-center justify-center p-3 sm:p-4 animate-in fade-in">
+    <Overlay onClose={onClose} className="fixed inset-0 bg-[var(--color-overlay)] backdrop-blur-md z-50 flex items-center justify-center p-3 sm:p-4 animate-in fade-in">
       <div className="glass-panel rounded-3xl max-w-4xl w-full p-5 sm:p-6 space-y-4 text-xs text-text max-h-[90vh] flex flex-col justify-between animate-in zoom-in-95">
         {/* Header */}
         <div className="flex justify-between items-center border-b border-border pb-3">
@@ -759,7 +760,7 @@ export const DistributorModal: React.FC<DistributorModalProps> = ({
 
       {/* Edit Distributor Sub-Modal */}
       {editingDistributor && (
-        <div className="fixed inset-0 bg-[var(--color-overlay)] z-60 flex items-center justify-center p-4">
+        <Overlay onClose={onClose} className="fixed inset-0 bg-[var(--color-overlay)] z-60 flex items-center justify-center p-4">
           <div className="bg-surface rounded-3xl max-w-md w-full p-6 space-y-4 border border-border text-xs shadow-2xl">
             <div className="flex justify-between items-center border-b border-border pb-3">
               <h4 className="text-sm font-bold text-text flex items-center gap-2">
@@ -857,8 +858,8 @@ export const DistributorModal: React.FC<DistributorModalProps> = ({
               </div>
             </form>
           </div>
-        </div>
+        </Overlay>
       )}
-    </div>
+    </Overlay>
   );
 };

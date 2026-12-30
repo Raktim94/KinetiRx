@@ -1,5 +1,6 @@
 import { formatAmount } from '../../utils/region';
 import React, { useEffect, useRef, useState } from 'react';
+import { Overlay } from '../Overlay';
 import {
   AlertCircle,
   Building2,
@@ -1795,7 +1796,7 @@ INV NO: A002223, Date: 2026-08-19
 
       {/* 4. MODAL: EDIT SCANNED MEDICINE ROW */}
       {editingItemIdx !== null && editFormData && (
-        <div className="fixed inset-0 bg-[var(--color-overlay)] backdrop-blur-md z-50 flex items-center justify-center p-4">
+        <Overlay className="fixed inset-0 bg-[var(--color-overlay)] backdrop-blur-md z-50 flex items-center justify-center p-4">
           <div className="bg-surface-elevated backdrop-blur-2xl rounded-3xl shadow-2xl max-w-lg w-full p-6 space-y-4 border border-border text-xs text-text animate-in zoom-in-95">
             <div className="flex justify-between items-center border-b border-border pb-3">
               <h3 className="text-sm font-bold text-text flex items-center gap-2">
@@ -1922,7 +1923,7 @@ INV NO: A002223, Date: 2026-08-19
               </button>
             </div>
           </div>
-        </div>
+        </Overlay>
       )}
 
       {/* 5. RECENT INWARD HISTORY LOG (Session Track) */}

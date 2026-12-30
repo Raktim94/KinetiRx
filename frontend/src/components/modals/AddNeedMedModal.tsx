@@ -1,5 +1,6 @@
 import { formatAmount } from '../../utils/region';
 import React, { useEffect, useState, useRef } from 'react';
+import { Overlay } from '../Overlay';
 import {
   Building2,
   Check,
@@ -421,7 +422,8 @@ export const AddNeedMedModal: React.FC<AddNeedMedModalProps> = ({
       qty: totalCalculatedQty,
       items: validItems,
       notes: notes.trim() || undefined,
-      status: 'Distributor Ordered',
+      // Nothing has reached the supplier yet: "Mark as ordered" does that.
+      status: 'Pending',
     };
 
     onSaveNeedMed(newOrder);
@@ -449,7 +451,7 @@ export const AddNeedMedModal: React.FC<AddNeedMedModalProps> = ({
   });
 
   return (
-    <div className="fixed inset-0 bg-[var(--color-overlay)] backdrop-blur-md z-50 flex items-center justify-center p-3 sm:p-5">
+    <Overlay onClose={onClose} className="fixed inset-0 bg-[var(--color-overlay)] backdrop-blur-md z-50 flex items-center justify-center p-3 sm:p-5">
       <div className="glass-panel rounded-3xl max-w-2xl w-full p-5 sm:p-6 space-y-4 text-xs text-text animate-in zoom-in-95 max-h-[92vh] overflow-y-auto">
         <div className="flex justify-between items-center border-b border-border pb-3">
           <h3 className="text-sm font-bold text-text flex items-center gap-2">
@@ -1063,6 +1065,6 @@ export const AddNeedMedModal: React.FC<AddNeedMedModalProps> = ({
           </div>
         </form>
       </div>
-    </div>
+    </Overlay>
   );
 };

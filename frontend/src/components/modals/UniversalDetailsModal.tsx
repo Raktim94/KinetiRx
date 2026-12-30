@@ -1,5 +1,6 @@
 import { formatAmount } from '../../utils/region';
 import React, { useState } from 'react';
+import { Overlay } from '../Overlay';
 import {
   AlertTriangle,
   Banknote,
@@ -148,7 +149,7 @@ export const UniversalDetailsModal: React.FC<UniversalDetailsModalProps> = ({
   );
 
   return (
-    <div className="fixed inset-0 bg-[var(--color-overlay)] backdrop-blur-md z-50 flex items-center justify-center p-4">
+    <Overlay onClose={onClose} className="fixed inset-0 bg-[var(--color-overlay)] backdrop-blur-md z-50 flex items-center justify-center p-4">
       <div className="glass-panel rounded-3xl max-w-3xl w-full p-6 space-y-4 text-xs text-text max-h-[90vh] flex flex-col justify-between animate-in zoom-in-95">
         {/* Header */}
         <div className="flex justify-between items-center border-b border-border pb-3 flex-wrap gap-2">
@@ -742,6 +743,6 @@ export const UniversalDetailsModal: React.FC<UniversalDetailsModalProps> = ({
           </button>
         </div>
       </div>
-    </div>
+    </Overlay>
   );
 };

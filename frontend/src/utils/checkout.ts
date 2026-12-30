@@ -49,7 +49,7 @@ export function settle(total: number, method: string, received: number | '', spl
     change: method === 'cash' ? roundMoney(Math.max(0, given - owed)) : 0,
     due: roundMoney(Math.max(0, owed - given)),
     error:
-      split > total ? 'The second payment is more than the bill.'
+      split > 0 && split > total ? 'The second payment is more than the bill.'
       : method !== 'cash' && given > owed ? 'Only cash can be more than the bill total.'
       : '',
   };

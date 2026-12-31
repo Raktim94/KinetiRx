@@ -3,7 +3,7 @@ import { getTodayISODate } from '../../utils/dateUtils';
 import { expiryState } from '../../utils/checkout';
 import { isLowStock } from '../../utils/dashboardMetrics';
 import { formatAmount } from '../../utils/region';
-import React, { useState } from 'react';
+import React, { lazy, Suspense, useState } from 'react';
 import { MoreRows, useRowLimit } from '../MoreRows';
 import {
   AlertTriangle,
@@ -27,8 +27,8 @@ import {
 import { InvoiceConfig, Medicine } from '../../types';
 import { exportToCSV } from '../../utils/exportCsv';
 import { getCurrencySymbol } from '../../utils/currency';
-import { BarcodeModal } from '../modals/BarcodeModal';
-import { ImportStockModal } from '../modals/ImportStockModal';
+const BarcodeModal = lazy(() => import('../modals/BarcodeModal').then(x => ({ default: x.BarcodeModal })));
+const ImportStockModal = lazy(() => import('../modals/ImportStockModal').then(x => ({ default: x.ImportStockModal })));
 import { EditStockModal } from '../modals/EditStockModal';
 import { useBarcodeScanner } from '../../hooks/useBarcodeScanner';
 
@@ -587,13 +587,17 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
             <MoreRows hidden={filteredPage.hidden} onMore={filteredPage.showMore} />
       </div>
 
-      <BarcodeModal
-        isOpen={!!barcodeTarget}
-        onClose={() => setBarcodeTargetId(null)}
-        medicine={barcodeTarget}
-        medicines={medicines}
-        setMedicines={setMedicines}
-      />
+      {barcodeTarget && (
+        <Suspense fallback={null}>
+          <BarcodeModal
+            isOpen
+            onClose={() => setBarcodeTargetId(null)}
+            medicine={barcodeTarget}
+            medicines={medicines}
+            setMedicines={setMedicines}
+          />
+        </Suspense>
+      )}
 
       <EditStockModal
         isOpen={!!editTarget}
@@ -606,13 +610,17 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
         }}
       />
 
-      <ImportStockModal
-        isOpen={showImportModal}
-        onClose={() => setShowImportModal(false)}
-        onImport={imported => {
-          if (setMedicines) setMedicines(prev => [...imported, ...prev]);
-        }}
-      />
+      {showImportModal && (
+        <Suspense fallback={null}>
+          <ImportStockModal
+            isOpen
+            onClose={() => setShowImportModal(false)}
+            onImport={imported => {
+              if (setMedicines) setMedicines(prev => [...imported, ...prev]);
+            }}
+          />
+        </Suspense>
+      )}
     </div>
   );
 };

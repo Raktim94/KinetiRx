@@ -1,5 +1,5 @@
 import { formatAmount } from '../../utils/region';
-import React, { useState } from 'react';
+import React, { lazy, Suspense, useState } from 'react';
 import { MoreRows, useRowLimit } from '../MoreRows';
 import {
   Coins,
@@ -25,7 +25,7 @@ import { exportToCSV, formatWhatsAppPhone } from '../../utils/exportCsv';
 import { getCurrencySymbol } from '../../utils/currency';
 import { AddPatientModal } from '../modals/AddPatientModal';
 import { EditPatientModal } from '../modals/EditPatientModal';
-import { ScanPatientIdModal } from '../modals/ScanPatientIdModal';
+const ScanPatientIdModal = lazy(() => import('../modals/ScanPatientIdModal').then(x => ({ default: x.ScanPatientIdModal })));
 import { formatPatientId, stripPatientIdPrefix } from '../../utils/patientUtils';
 
 interface PatientsTabProps {
@@ -348,12 +348,16 @@ export const PatientsTab: React.FC<PatientsTabProps> = ({
       />
 
       {/* 5C. SCAN PATIENT ID MODAL (offline OCR) */}
-      <ScanPatientIdModal
-        isOpen={isScanIdOpen}
-        onClose={() => setIsScanIdOpen(false)}
-        patients={patients}
-        onFound={onViewPatientProfile}
-      />
+      {isScanIdOpen && (
+        <Suspense fallback={null}>
+          <ScanPatientIdModal
+            isOpen
+            onClose={() => setIsScanIdOpen(false)}
+            patients={patients}
+            onFound={onViewPatientProfile}
+          />
+        </Suspense>
+      )}
     </div>
   );
 };

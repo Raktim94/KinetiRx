@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { MoreRows, useRowLimit } from '../MoreRows';
 import {
   Barcode as BarcodeIcon,
@@ -34,8 +34,8 @@ import { initialLabTests } from '../../data/initialData';
 import { loadDoctors } from '../../data/doctors';
 import { getTodayISODate } from '../../utils/dateUtils';
 import { useBarcodeScanner } from '../../hooks/useBarcodeScanner';
-import { CameraScannerModal } from '../modals/CameraScannerModal';
-import { BarcodeModal } from '../modals/BarcodeModal';
+const CameraScannerModal = lazy(() => import('../modals/CameraScannerModal').then(x => ({ default: x.CameraScannerModal })));
+const BarcodeModal = lazy(() => import('../modals/BarcodeModal').then(x => ({ default: x.BarcodeModal })));
 import { getCurrencySymbol } from '../../utils/currency';
 import { formatPatientId, stripPatientIdPrefix } from '../../utils/patientUtils';
 import { ApiError, checkoutApi } from '../../lib/api';
@@ -771,16 +771,22 @@ export const POSTab: React.FC<POSTabProps> = ({
           </div>
 
           {showCameraScanner && (
-            <CameraScannerModal onClose={() => setShowCameraScanner(false)} onScan={handleBarcodeScan} />
+            <Suspense fallback={null}>
+              <CameraScannerModal onClose={() => setShowCameraScanner(false)} onScan={handleBarcodeScan} />
+            </Suspense>
           )}
 
-          <BarcodeModal
-            isOpen={!!barcodeTarget}
-            onClose={() => setBarcodeTargetId(null)}
-            medicine={barcodeTarget}
-            medicines={medicines}
-            setMedicines={setMedicines}
-          />
+          {barcodeTarget && (
+            <Suspense fallback={null}>
+              <BarcodeModal
+                isOpen
+                onClose={() => setBarcodeTargetId(null)}
+                medicine={barcodeTarget}
+                medicines={medicines}
+                setMedicines={setMedicines}
+              />
+            </Suspense>
+          )}
 
           {/* Items Table */}
           <div tabIndex={0} className="overflow-y-auto max-h-80 border border-border rounded-2xl bg-surface backdrop-blur-md">

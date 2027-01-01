@@ -567,7 +567,18 @@ export function App() {
       },
     };
 
-    setBackupSnapshots(prev => [newSnapshot, ...prev]);
+    // Write before reporting success: a full or blocked browser store must not
+    // look like a saved snapshot.
+    try {
+      localStorage.setItem('pcp_backup_snapshots_v1', JSON.stringify([newSnapshot, ...backupSnapshots]));
+    } catch (e) {
+      console.error('Failed to save backup snapshot to localStorage', e);
+      setSnapshotError(
+        'This browser could not store the snapshot (storage full or blocked). It was not saved: download a backup file instead.'
+      );
+      return null;
+    }
+    setBackupSnapshots([newSnapshot, ...backupSnapshots]);
     return newSnapshot;
   };
 

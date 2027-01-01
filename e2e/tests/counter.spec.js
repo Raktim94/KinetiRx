@@ -246,3 +246,23 @@ test('a browser snapshot keeps no patient or sales records', async ({ page, api 
   expect(await stored()).not.toContain(patient);
   expect(await stored()).not.toContain('salesHistory');
 });
+
+test('a snapshot the browser cannot store is not reported as created', async ({ page, api }) => {
+  await api('GET', '/medicines');
+  await page.addInitScript(() => {
+    const set = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'pcp_backup_snapshots_v1' && String(value).length > 2) throw new DOMException('full', 'QuotaExceededError');
+      return set.call(this, key, value);
+    };
+  });
+  await signIn(page);
+  await go(page, 'Settings');
+  await page.locator('#btn-goto-system-reset').click();
+  await page.locator('#input-admin-pass-unlock').fill(PASSWORD);
+  await page.locator('#btn-unlock-admin-reset').click();
+  await page.getByRole('button', { name: /Browser snapshots/ }).click();
+  await page.locator('#btn-create-instant-snapshot').click();
+  await expect(page.getByRole('alert').filter({ hasText: /could not store/ }).first()).toBeVisible();
+  expect(await page.locator('body').innerText()).not.toMatch(/created successfully/);
+});

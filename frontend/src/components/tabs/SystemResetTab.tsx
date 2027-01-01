@@ -75,7 +75,7 @@ interface SystemResetTabProps {
     newAdminPass: string
   ) => void;
   onRestoreSnapshot: (snapshot: SystemBackupSnapshot) => void;
-  onCreateManualSnapshot: (label?: string) => void;
+  onCreateManualSnapshot: (label?: string) => unknown;
   onDeleteSnapshot: (snapshotId: string) => void;
   onRestoreFromFile: (fileContent: string) => boolean;
   onNavigateToSettings?: () => void;
@@ -967,7 +967,7 @@ export const SystemResetTab: React.FC<SystemResetTabProps> = ({
               <button
                 id="btn-create-instant-snapshot"
                 onClick={() => {
-                  onCreateManualSnapshot(newSnapshotLabel.trim() || undefined);
+                  if (!onCreateManualSnapshot(newSnapshotLabel.trim() || undefined)) return;
                   setNewSnapshotLabel('');
                   setStatusMessage({ type: 'success', text: 'Instant backup snapshot created successfully!' });
                 }}
